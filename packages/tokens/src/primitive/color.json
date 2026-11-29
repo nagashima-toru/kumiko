@@ -1,0 +1,16 @@
+{
+  "color": {
+    "white": { "$value": "#ffffff", "$type": "color" },
+    "black": { "$value": "#000000", "$type": "color" },
+    "gray": {
+      "50": { "$value": "#f8fafc", "$type": "color" },
+      "200": { "$value": "#e2e8f0", "$type": "color" },
+      "900": { "$value": "#0f172a", "$type": "color" }
+    },
+    "blue": {
+      "500": { "$value": "#3b82f6", "$type": "color" },
+      "600": { "$value": "#2563eb", "$type": "color" },
+      "700": { "$value": "#1d4ed8", "$type": "color" }
+    }
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "name": "@kumiko-ds/tokens",
+  "version": "0.0.0",
+  "description": "kumiko デザインシステムのデザイントークン（CSS 変数・Tailwind v4 テーマ・TypeScript 定数）",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/tokens.d.ts",
+      "default": "./dist/tokens.js"
+    },
+    "./tokens.css": "./dist/tokens.css",
+    "./theme.css": "./dist/theme.css"
+  },
+  "files": [
+    "dist"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nagashima-toru/kumiko.git",
+    "directory": "packages/tokens"
+  },
+  "scripts": {
+    "build": "node build.mjs && tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "style-dictionary": "^5.8.0",
+    "vitest": "^5.1.2"
+  }
+}
