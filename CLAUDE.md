@@ -7,7 +7,7 @@
 
 - pnpm workspaces のモノレポ（Node は LTS）
 - `@kumiko-ds/tokens`（`packages/tokens`）: デザイントークン。依存なし
-- `@kumiko-ds/react`（`packages/react`）: React の部品。tokens と react（peer）に依存
+- `@kumiko-ds/react`（`packages/react`）: React の部品。tokens と react を peer に持つ（アプリが版を固定できるようにするため。開発用には devDependencies にも置く）
 - スコープ `@kumiko-ds` は仮置き（npm の組織は未作成）。変わりうるので、名前を文書やコードに散らさない
 
 ## 守ること
@@ -33,6 +33,8 @@
 - CSS 変数は `--ds-` を頭に付ける（`--ds-color-action-primary-hover`）
 - テーマは light が既定。dark は `src/themes/dark.json` で semantic を上書きし、`[data-theme="dark"]` に出力する
 - 出力は `packages/tokens/dist/`（git 管理外）: `tokens.css`（CSS 変数）・`theme.css`（Tailwind CSS v4 の `@theme`。semantic のみ登録）・`tokens.ts`（JS 用の定数と型）
+- `theme.css` は `--color-*: initial` で Tailwind 標準の色を消す（`bg-blue-600` などで生の色が使えないように）。余白は `p-4` などの基準を残す
+- `tokens.css` には primitive の CSS 変数も出る（semantic が `var()` で参照するため）が、アプリからの参照は禁止。フェーズ1で stylelint の禁止ルール（`--ds-color-(gray|blue|…)-\d+` など）を入れて検出する
 - Tailwind v3 のプリセット（`tailwind-preset.js`）は作らない
 
 ## 開発
@@ -47,4 +49,5 @@ pnpm format     # prettier --write
 - バージョンは Changesets（semver、0.x から）。変更を入れる PR には `pnpm changeset` で変更メモを足す
 - 各パッケージの `package.json` の `files` は `dist` のみ
 - 公開は GitHub Actions の `release.yml` から（手動起動。`NPM_TOKEN` が無ければ失敗で止まる）。最終的には npm の Trusted Publishing（OIDC、`--provenance`）にする
+- `release.yml` が作るバージョン更新 PR は `GITHUB_TOKEN` 由来のため CI が走らない。main のブランチ保護で `ci` を必須にするときは GitHub App のトークンに切り替える。また「Actions による PR 作成を許可」の設定がリポジトリに要る
 - Storybook（GitHub Pages）・部品（Button など）・Radix UI はフェーズ3で作る

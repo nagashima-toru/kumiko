@@ -45,6 +45,11 @@ describe('theme.css', () => {
     expect(css).toContain('--spacing-inset-md: var(--ds-space-inset-md);');
   });
 
+  it('Tailwind 標準の色を消す', async () => {
+    const css = await read('theme.css');
+    expect(css).toContain('--color-*: initial;');
+  });
+
   it('primitive は登録しない', async () => {
     const css = await read('theme.css');
     expect(css).not.toMatch(/--ds-color-(blue|gray|white|black)/);

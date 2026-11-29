@@ -2,7 +2,7 @@
 # - リリース待ちの changeset があれば「バージョン更新 PR」を作る（または更新する）
 # - その PR をマージしたあとにもう一度手動起動すると、npm に公開する
 # 公開には GitHub Secret `NPM_TOKEN` が要る。無ければ公開せず失敗で止まる。
-# Trusted Publishing（OIDC）へ移ったら NPM_TOKEN の確認と NODE_AUTH_TOKEN を外す。
+# Trusted Publishing（OIDC）へ移ったら NPM_TOKEN の確認と NPM_TOKEN・NODE_AUTH_TOKEN を外す。
 name: Release
 
 on:
@@ -51,5 +51,6 @@ jobs:
           commit: 'リリース: バージョン更新'
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }} # changesets/action が ~/.npmrc に書く
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
           NPM_CONFIG_PROVENANCE: 'true' # --provenance 相当（各パッケージの publishConfig にも設定済み）

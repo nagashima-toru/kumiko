@@ -40,7 +40,8 @@ StyleDictionary.registerFormat({
       return `  --${ns}-${rest.join('-')}: var(--${token.name});`;
     });
     // inline: ユーティリティが var(--ds-*) を直接参照し、[data-theme="dark"] の上書きに追従する
-    return `/* ${HEADER} */\n@theme inline {\n${lines.join('\n')}\n}\n`;
+    // --color-*: initial で Tailwind 標準の色を消し、色は semantic だけにする（余白は p-4 などの基準を残す）
+    return `/* ${HEADER} */\n@theme inline {\n  --color-*: initial;\n${lines.join('\n')}\n}\n`;
   },
 });
 
