@@ -112,7 +112,7 @@ describe('塗り（status の solid）の上の白い文字（WCAG 1.4.3）', ()
   const solids = () => [...tokens.values()].filter((t) => /^color-status-.+-solid$/.test(t.name));
   const inverse = () => tokens.get('color-text-inverse')!;
 
-  it('text-inverse の想定する背景に入れた塗りは、すべて 4.5:1 以上（各組み合わせのテストで確かめる）', () => {
+  it('text-inverse の想定する背景はすべて存在する（比は「文字のトークン」の各組み合わせで確かめる）', () => {
     for (const bg of inverse().on) expect(tokens.has(bg), bg).toBe(true);
   });
 
@@ -125,6 +125,20 @@ describe('塗り（status の solid）の上の白い文字（WCAG 1.4.3）', ()
       );
       expect(solid.description, solid.name).toContain('白い文字');
       expect(solid.description, solid.name).toContain('載せない');
+    }
+  });
+
+  it('solid の説明の「白い文字」の文に、比の実測値（3.65:1 など）を手で書かない（色を変えると古くなる。実測は Storybook が計算する）', () => {
+    // 基準の値（4.5:1・3:1・7:1）は書いてよい。それ以外の「数字:1」は実測値とみなす
+    const allowed = new Set(['4.5', '3', '7']);
+    for (const t of solids()) {
+      const sentence = /白い文字[^。]*。/.exec(t.description)?.[0] ?? '';
+      expect(sentence, t.name).not.toBe('');
+      const ratios = [...sentence.matchAll(/(\d+(?:\.\d+)?):1/g)].map((m) => m[1]!);
+      expect(
+        ratios.filter((r) => !allowed.has(r)),
+        t.name,
+      ).toEqual([]);
     }
   });
 

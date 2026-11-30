@@ -1,6 +1,12 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Page, Section } from './Page';
-import { contrastRatio, tokenByName, tokensWithBackground, type TokenInfo } from './tokens';
+import {
+  contrastRatio,
+  semanticTokens,
+  tokenByName,
+  tokensWithBackground,
+  type TokenInfo,
+} from './tokens';
 
 const meta = {
   title: 'アクセシビリティの基準',
@@ -27,7 +33,7 @@ const CRITERIA = [
   [
     '1.4.3 の注意（塗りの上の白い文字）',
     '白い文字を載せてよい塗りは、status の solid では danger-solid だけ',
-    'success-solid（3.65:1）・warning-solid（3.60:1）は白い文字が 4.5:1 に届かない。アイコンと線用で、文字は status-*-text を使う',
+    'success-solid・warning-solid は白い文字が 4.5:1 に届かない（比は下の「塗りの上の白い文字」で計算して表示）。アイコンと線用で、文字は status-*-text を使う',
   ],
   [
     '1.4.8 の一部（AAA）',
@@ -92,6 +98,15 @@ export const Standards: StoryObj = {
         .map((name) => ({ fg, bg: tokenByName(name) }))
         .filter((r): r is { fg: TokenInfo; bg: TokenInfo } => Boolean(r.bg)),
     );
+    const inverse = tokenByName('color-text-inverse');
+    const solidRows = semanticTokens('color-status-')
+      .filter((t) => t.name.endsWith('-solid') && t.hex && inverse?.hex)
+      .map((solid) => ({
+        solid,
+        ratio: contrastRatio(inverse!.hex!, solid.hex!),
+        // 載せてよいかは text-inverse の想定する背景（on）で決まる。比だけで判定しない
+        allowed: inverse!.on.includes(solid.name),
+      }));
     return (
       <Page
         title="アクセシビリティの基準"
@@ -116,6 +131,37 @@ export const Standards: StoryObj = {
           <div className="kd-grid">
             {rows.map(({ fg, bg }) => (
               <ContrastRow key={`${fg.name}-${bg.name}`} fg={fg} bg={bg} />
+            ))}
+          </div>
+        </Section>
+
+        <Section
+          title="塗りの上の白い文字（1.4.3）"
+          note="text-inverse と status の solid の比を、tokens.meta.json の値から計算して表示します（色を変えると自動で変わります）。4.5:1 に届かない塗りには白い文字を載せません。"
+        >
+          <div className="kd-grid">
+            {solidRows.map(({ solid, ratio, allowed }) => (
+              <div className="kd-card" key={solid.name}>
+                <div className="kd-name">{solid.name}</div>
+                <div
+                  className="kd-value"
+                  style={{ color: allowed ? undefined : 'var(--ds-color-status-danger-text)' }}
+                >
+                  白い文字との比 {ratio.toFixed(2)}:1{' '}
+                  {allowed
+                    ? '○ 載せてよい'
+                    : `× 載せない${ratio < 4.5 ? '（4.5:1 未満）' : '（text-inverse の背景に入っていない）'}`}
+                </div>
+                <p
+                  className="kd-sample"
+                  style={{
+                    background: `var(${solid.cssVar})`,
+                    color: 'var(--ds-color-text-inverse)',
+                  }}
+                >
+                  プロフィールを更新しました
+                </p>
+              </div>
             ))}
           </div>
         </Section>
