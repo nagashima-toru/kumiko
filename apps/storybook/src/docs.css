@@ -190,3 +190,25 @@ body {
 .kd-motion:active {
   transform: translateX(var(--ds-space-8));
 }
+
+/* グラフの色の並び（分類・量・差） */
+.kd-ramp {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: var(--ds-space-1);
+  margin-bottom: var(--ds-space-4);
+}
+
+.kd-ramp-step {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-space-1);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.kd-ramp-swatch {
+  height: var(--ds-space-8);
+  border-radius: var(--ds-radius-sm);
+}

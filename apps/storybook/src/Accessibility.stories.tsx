@@ -28,7 +28,7 @@ const CRITERIA = [
   [
     '1.4.11（AA）',
     'アイコン・線・部品の境界は 3:1 以上',
-    'border-control・action-focus-ring・status-*-solid。飾りの線（border-default・strong）は対象外',
+    'border-control・action-focus-ring・status-*-solid・グラフの系列の色（data-categorical-*）と量の 3〜5 番。飾りの線（border-default・strong）は対象外。量・差の淡い段階は値をラベル・表でも示す',
   ],
   [
     '1.4.3 の注意（塗りの上の白い文字）',
@@ -55,7 +55,7 @@ const CRITERIA = [
   [
     '1.4.1（A）',
     '色だけで意味を伝えない',
-    '注意（caution）と警告（warning）、成功・エラー（success / danger）は文言・アイコンを添える',
+    '注意（caution）と警告（warning）、成功・エラー（success / danger）は文言・アイコンを添える。グラフの系列には凡例か系列名のラベルを添える',
   ],
 ] as const;
 

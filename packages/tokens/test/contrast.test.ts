@@ -1,7 +1,7 @@
 import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { wcagContrast } from 'culori';
+import { converter, oklch, wcagContrast } from 'culori';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 // @ts-expect-error build.mjs は型定義を持たない JS ファイル
 import { build } from '../build.mjs';
@@ -46,7 +46,9 @@ const isNonTextToken = (t: Meta) =>
   t.layer === 'semantic' &&
   (t.name === 'color-action-focus-ring' ||
     t.name === 'color-border-control' ||
-    /^color-status-.+-solid$/.test(t.name));
+    /^color-status-.+-solid$/.test(t.name) ||
+    /^color-data-categorical-/.test(t.name) ||
+    /^color-data-sequential-[345]$/.test(t.name));
 
 const failuresOf = (fgs: Meta[], fallback: number) => {
   const failures: string[] = [];
@@ -173,5 +175,136 @@ describe('文字・フォーカス・動き・押せる大きさ', () => {
     expect(durations.length).toBeGreaterThan(0);
     expect(block).not.toMatch(/: 0ms;/);
     for (const t of durations) expect(block, t.name).toContain(`--ds-${t.name}: 0.01ms;`);
+  });
+});
+
+describe('グラフの色（color-data-*）', () => {
+  // 色の差は OKLab のユークリッド距離 ×100。色覚の違いは Machado・Oliveira・Fernandes（2009）の
+  // 強さ 1.0 の変換を線形 RGB にかけて作る（基準の 8・15 はこの変換に合わせた値）
+  const MACHADO = {
+    protan: [
+      [0.152286, 1.052583, -0.204868],
+      [0.114503, 0.786281, 0.099216],
+      [-0.003882, -0.048116, 1.051998],
+    ],
+    deutan: [
+      [0.367322, 0.860646, -0.227968],
+      [0.280085, 0.672501, 0.047413],
+      [-0.01182, 0.04294, 0.968881],
+    ],
+    tritan: [
+      [1.255528, -0.076749, -0.178779],
+      [-0.078411, 0.930809, 0.147602],
+      [0.004733, 0.691367, 0.3039],
+    ],
+  } as const;
+  type Kind = keyof typeof MACHADO;
+  const toLrgb = converter('lrgb');
+  const toOklab = converter('oklab');
+  const clamp = (v: number) => Math.min(1, Math.max(0, v));
+  const labOf = (hex: string, kind?: Kind) => {
+    const { r, g, b } = toLrgb(hex)!;
+    const rgb = kind ? MACHADO[kind].map(([x, y, z]) => clamp(x * r + y * g + z * b)) : [r, g, b];
+    const lab = toOklab({ mode: 'lrgb', r: rgb[0]!, g: rgb[1]!, b: rgb[2]! });
+    return [lab.l, lab.a, lab.b];
+  };
+  const deltaE = (a: string, b: string, kind?: Kind) => {
+    const [x, y] = [labOf(a, kind), labOf(b, kind)];
+    return 100 * Math.hypot(x[0]! - y[0]!, x[1]! - y[1]!, x[2]! - y[2]!);
+  };
+  /** 見分けやすさの基準: 色覚の違い（P 型・D 型・T 型）のシミュレーション後と、そのままの見え方 */
+  const CVD_MIN = 8;
+  const NORMAL_MIN = 15;
+  const hexOf = (name: string) => tokens.get(name)!.hex!;
+  const group = (prefix: string) =>
+    [...tokens.values()].filter((t) => t.layer === 'semantic' && t.name.startsWith(prefix));
+  const separationFailures = (a: string, b: string) => {
+    const cvd = Math.min(
+      ...(['protan', 'deutan', 'tritan'] as const).map((k) => deltaE(hexOf(a), hexOf(b), k)),
+    );
+    const normal = deltaE(hexOf(a), hexOf(b));
+    return cvd >= CVD_MIN && normal >= NORMAL_MIN
+      ? []
+      : [`${a} と ${b}: 色覚 ${cvd.toFixed(1)}・通常 ${normal.toFixed(1)}`];
+  };
+  const categorical = () => group('color-data-categorical-').map((t) => t.name);
+
+  it('分類の色は 8 色で、名前は 1〜8 の順', () => {
+    expect(categorical()).toEqual(
+      Array.from({ length: 8 }, (_, i) => `color-data-categorical-${i + 1}`),
+    );
+  });
+
+  it('分類の色は、隣り合う番号どうしが色覚の違い（P 型・D 型・T 型）があっても見分けられる', () => {
+    const names = categorical();
+    expect(names.slice(1).flatMap((name, i) => separationFailures(names[i]!, name))).toEqual([]);
+  });
+
+  it('分類の色の 1〜3 番は、どの 2 色も見分けられる（散布図など、どれも隣り合いうるグラフ用）', () => {
+    const [a, b, c] = categorical() as [string, string, string];
+    expect([
+      ...separationFailures(a, b),
+      ...separationFailures(a, c),
+      ...separationFailures(b, c),
+    ]).toEqual([]);
+  });
+
+  it('分類の色は、状態の塗り（status の solid）と同じ primitive を使わず、状態の系列と混ぜないと説明に書く', () => {
+    const solids = new Set(
+      group('color-status-')
+        .filter((t) => t.name.endsWith('-solid'))
+        .map((t) => t.ref),
+    );
+    for (const t of group('color-data-categorical-')) {
+      expect(solids.has(t.ref), t.name).toBe(false);
+      expect(t.description, t.name).toContain('1 つのグラフで混ぜない');
+    }
+  });
+
+  it('分類の色は surface-subtle を想定する背景に入れず、説明で置かないと書く', () => {
+    for (const t of group('color-data-categorical-')) {
+      expect(t.on, t.name).not.toContain('color-surface-subtle');
+      expect(t.description, t.name).toContain('surface-subtle の上には置かない');
+    }
+  });
+
+  it('量の段階は 1 色で、番号が大きいほど暗い。3〜5 番は 3:1 の対象', () => {
+    const steps = group('color-data-sequential-');
+    expect(steps.length).toBe(5);
+    for (const t of steps) expect(t.ref, t.name).not.toBeNull();
+    const lightness = steps.map((t) => oklch(t.hex!)!.l);
+    for (let i = 1; i < lightness.length; i++) {
+      expect(lightness[i]!, steps[i]!.name).toBeLessThan(lightness[i - 1]! - 0.06);
+    }
+    expect(new Set(steps.map((t) => t.ref!.replace(/-\d+$/, ''))).size).toBe(1);
+    expect(steps.filter((t) => t.minContrast === 3).map((t) => t.name)).toEqual(
+      [3, 4, 5].map((i) => `color-data-sequential-${i}`),
+    );
+  });
+
+  it('差の段階は、両側が同じ数で、同じ番号どうしの明るさがそろい、真ん中は色相を持たない', () => {
+    const keys = group('color-data-diverging-').map((t) =>
+      t.name.replace('color-data-diverging-', ''),
+    );
+    const low = keys
+      .filter((k) => k.startsWith('low-'))
+      .map((k) => k.slice(4))
+      .sort();
+    const high = keys
+      .filter((k) => k.startsWith('high-'))
+      .map((k) => k.slice(5))
+      .sort();
+    expect(low.length).toBeGreaterThan(0);
+    expect(high).toEqual(low);
+    expect(keys).toContain('mid');
+    const l = (k: string) => oklch(hexOf(`color-data-diverging-${k}`))!.l;
+    for (const k of low) {
+      expect(Math.abs(l(`low-${k}`) - l(`high-${k}`)), k).toBeLessThan(0.03);
+      if (k !== '1') {
+        expect(l(`low-${k}`)).toBeLessThan(l(`low-${Number(k) - 1}`));
+        expect(l(`high-${k}`)).toBeLessThan(l(`high-${Number(k) - 1}`));
+      }
+    }
+    expect(oklch(hexOf('color-data-diverging-mid'))!.c).toBeLessThan(0.02);
   });
 });
