@@ -60,10 +60,10 @@ function StatusSample({ id, label, text }: { id: string; label: string; text: st
 }
 
 /** 色の帯（並び順のまま）。グラフの色の順序・濃淡を一目で見るための見本 */
-function Ramp({ prefix }: { prefix: string }) {
+function Ramp({ prefix, label }: { prefix: string; label: string }) {
   const tokens = semanticTokens(prefix);
   return (
-    <div className="kd-ramp" role="img" aria-label={`${prefix}* の並び`}>
+    <div className="kd-ramp" role="img" aria-label={label}>
       {tokens.map((token) => (
         <div key={token.name} className="kd-ramp-step">
           <div className="kd-ramp-swatch" style={{ background: varOf(token) }} />
@@ -120,9 +120,9 @@ export const Semantic: StoryObj = {
         title="グラフ（並び）"
         note="分類（系列）・量の段階・差の段階。分類は 1 番から順に割り当て、8 系列を超えたら「その他」にまとめます。"
       >
-        <Ramp prefix="color-data-categorical-" />
-        <Ramp prefix="color-data-sequential-" />
-        <Ramp prefix="color-data-diverging-" />
+        <Ramp prefix="color-data-categorical-" label="分類（系列）の色の並び" />
+        <Ramp prefix="color-data-sequential-" label="量の段階の並び（淡→濃）" />
+        <Ramp prefix="color-data-diverging-" label="差の段階の並び（低い側→基準→高い側）" />
       </Section>
       <Section title="グラフの色の使い方（色だけで伝えない）">
         <ul className="kd-list">
@@ -131,9 +131,10 @@ export const Semantic: StoryObj = {
             1.4.1）。数値・ラベルの文字は系列の色ではなく text の色で書きます。
           </li>
           <li>
-            分類の色は、隣り合う番号どうしが色覚の違いがあっても見分けられることと、白地で 3:1
-            以上であることをテストで確かめています。散布図など、どの 2 色も隣り合いうるグラフでは 3
-            系列までにします。
+            分類の色は、隣り合う番号どうしが色覚の違い（P 型・D 型・T
+            型）があっても見分けられることと、白地・canvas で 3:1
+            以上であることをテストで確かめています。surface-subtle
+            の上には置きません。散布図など、どの 2 色も隣り合いうるグラフでは 3 系列までにします。
           </li>
           <li>
             量・差の淡い段階は背景に対して 3:1
