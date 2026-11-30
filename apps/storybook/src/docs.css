@@ -1,0 +1,192 @@
+/* トークンのページの見た目。色・余白などはすべて semantic のトークンを使う */
+body {
+  margin: 0;
+  background: var(--ds-color-surface-canvas);
+  color: var(--ds-color-text-primary);
+  font-family: var(--ds-font-family-sans);
+  font-size: var(--ds-font-size-sm);
+  line-height: var(--ds-line-height-sm);
+}
+
+.kd-page {
+  box-sizing: border-box;
+  max-width: 960px;
+  margin: 0 auto;
+  padding: var(--ds-space-4);
+}
+
+.kd-title {
+  margin: 0 0 var(--ds-space-1);
+  font-size: var(--ds-font-size-2xl);
+  line-height: var(--ds-line-height-2xl);
+  font-weight: var(--ds-font-weight-bold);
+}
+
+.kd-lead {
+  margin: 0 0 var(--ds-space-6);
+  color: var(--ds-color-text-secondary);
+}
+
+.kd-section {
+  margin-bottom: var(--ds-space-8);
+}
+
+.kd-heading {
+  margin: 0 0 var(--ds-space-3);
+  padding-bottom: var(--ds-space-2);
+  border-bottom: 1px solid var(--ds-color-border-default);
+  font-size: var(--ds-font-size-lg);
+  line-height: var(--ds-line-height-lg);
+  font-weight: var(--ds-font-weight-semibold);
+}
+
+.kd-note {
+  margin: 0 0 var(--ds-space-3);
+  color: var(--ds-color-text-secondary);
+}
+
+/* カードの一覧: 狭い画面では 1 列、広がると並ぶ */
+.kd-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+  gap: var(--ds-space-3);
+}
+
+.kd-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-space-2);
+  padding: var(--ds-space-3);
+  border: 1px solid var(--ds-color-border-default);
+  border-radius: var(--ds-radius-lg);
+  background: var(--ds-color-surface-default);
+  box-shadow: var(--ds-shadow-sm);
+  min-width: 0;
+}
+
+.kd-name {
+  font-family: var(--ds-font-family-mono);
+  font-size: var(--ds-font-size-xs);
+  line-height: var(--ds-line-height-xs);
+  font-weight: var(--ds-font-weight-semibold);
+  overflow-wrap: anywhere;
+}
+
+.kd-value {
+  font-family: var(--ds-font-family-mono);
+  font-size: var(--ds-font-size-xs);
+  line-height: var(--ds-line-height-xs);
+  color: var(--ds-color-text-strong);
+  overflow-wrap: anywhere;
+}
+
+.kd-desc {
+  margin: 0;
+  font-size: var(--ds-font-size-xs);
+  line-height: var(--ds-line-height-xs);
+  color: var(--ds-color-text-secondary);
+}
+
+.kd-swatch {
+  height: 48px;
+  border: 1px solid var(--ds-color-border-default);
+  border-radius: var(--ds-radius-md);
+}
+
+.kd-sample {
+  margin: 0;
+  padding: var(--ds-space-2) var(--ds-space-3);
+  border: 1px solid transparent;
+  border-radius: var(--ds-radius-md);
+}
+
+/* 余白: 値の幅の棒 */
+.kd-row {
+  display: grid;
+  grid-template-columns: 7.5rem 4rem 1fr;
+  align-items: center;
+  gap: var(--ds-space-3);
+  padding: var(--ds-space-1-5) 0;
+  border-bottom: 1px solid var(--ds-color-border-default);
+}
+
+.kd-bar {
+  height: 16px;
+  max-width: 100%;
+  border-radius: var(--ds-radius-sm);
+  background: var(--ds-color-action-primary-default);
+}
+
+.kd-type-row {
+  padding: var(--ds-space-3) 0;
+  border-bottom: 1px solid var(--ds-color-border-default);
+}
+
+.kd-type-meta {
+  margin-bottom: var(--ds-space-1);
+  font-family: var(--ds-font-family-mono);
+  font-size: var(--ds-font-size-xs);
+  line-height: var(--ds-line-height-xs);
+  color: var(--ds-color-text-secondary);
+}
+
+.kd-type-sample {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.kd-box {
+  height: 72px;
+  border: 1px solid var(--ds-color-border-default);
+  background: var(--ds-color-surface-default);
+}
+
+.kd-box-wrap {
+  padding: var(--ds-space-4);
+  border-radius: var(--ds-radius-lg);
+  background: var(--ds-color-surface-canvas);
+}
+
+.kd-list {
+  margin: 0;
+  padding-left: var(--ds-space-5);
+}
+
+.kd-list li {
+  margin-bottom: var(--ds-space-2);
+}
+
+.kd-demo-button {
+  align-self: flex-start;
+  min-height: var(--ds-size-target-default);
+  padding: 0 var(--ds-space-4);
+  border: 1px solid var(--ds-color-border-control);
+  border-radius: var(--ds-radius-md);
+  background: var(--ds-color-surface-default);
+  color: var(--ds-color-text-primary);
+  font: inherit;
+}
+
+.kd-target {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--ds-color-border-control);
+  border-radius: var(--ds-radius-sm);
+  background: var(--ds-color-surface-subtle);
+  color: var(--ds-color-text-strong);
+  font-size: var(--ds-font-size-xs);
+}
+
+.kd-motion {
+  width: var(--ds-size-target-default);
+  height: var(--ds-size-target-default);
+  border-radius: var(--ds-radius-md);
+  background: var(--ds-color-action-primary-default);
+  transition: transform var(--ds-motion-duration-slow);
+}
+
+.kd-motion:hover,
+.kd-motion:active {
+  transform: translateX(var(--ds-space-8));
+}

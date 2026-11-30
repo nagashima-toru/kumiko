@@ -158,3 +158,6 @@ vite.config.ts.timestamp-*
 
 # npm の認証情報を誤ってコミットしない
 .npmrc
+
+# Storybook のビルド出力
+storybook-static

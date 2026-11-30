@@ -1,0 +1,113 @@
+{
+  "radius": {
+    "sm": {
+      "$value": "{radius.4}",
+      "$type": "dimension",
+      "$description": "アプリの rounded（既定、44 回）。Tailwind v4 の rounded-sm。接尾辞なしの rounded は Tailwind が値を直に持つので追従しない（値は同じ）"
+    },
+    "md": {
+      "$value": "{radius.6}",
+      "$type": "dimension",
+      "$description": "rounded-md（14 回）"
+    },
+    "lg": {
+      "$value": "{radius.8}",
+      "$type": "dimension",
+      "$description": "rounded-lg（45 回）。カードなど"
+    },
+    "xl": {
+      "$value": "{radius.12}",
+      "$type": "dimension",
+      "$description": "rounded-xl（11 回）"
+    },
+    "full": {
+      "$value": "{radius.pill}",
+      "$type": "dimension",
+      "$description": "rounded-full（13 回）。丸・ピル型"
+    }
+  },
+  "shadow": {
+    "sm": {
+      "$value": "{shadow.level.1}",
+      "$type": "shadow",
+      "$description": "shadow-sm（9 回）。Tailwind v4 の値（v3 の shadow と同じ）"
+    },
+    "md": {
+      "$value": "{shadow.level.2}",
+      "$type": "shadow",
+      "$description": "shadow-md（1 回）"
+    },
+    "lg": {
+      "$value": "{shadow.level.3}",
+      "$type": "shadow",
+      "$description": "shadow-lg（4 回）"
+    },
+    "xl": {
+      "$value": "{shadow.level.4}",
+      "$type": "shadow",
+      "$description": "shadow-xl（6 回）。ダイアログなど"
+    }
+  },
+  "breakpoint": {
+    "sm": {
+      "$value": "{breakpoint.640}",
+      "$type": "dimension",
+      "$description": "sm: 640px 以上"
+    },
+    "md": {
+      "$value": "{breakpoint.768}",
+      "$type": "dimension",
+      "$description": "md: 768px 以上"
+    },
+    "lg": {
+      "$value": "{breakpoint.1024}",
+      "$type": "dimension",
+      "$description": "lg: 1024px 以上"
+    }
+  },
+  "size": {
+    "target": {
+      "default": {
+        "$value": "{size.44}",
+        "$type": "dimension",
+        "$description": "押せる部品の大きさの既定（縦横 44px 以上、WCAG 2.5.5 AAA）"
+      },
+      "min": {
+        "$value": "{size.24}",
+        "$type": "dimension",
+        "$description": "表の中など密な操作の下限（縦横 24px 以上、WCAG 2.5.8 AA）。これ未満にしない"
+      }
+    },
+    "focus": {
+      "ring": {
+        "width": {
+          "$value": "{size.2}",
+          "$type": "dimension",
+          "$description": "フォーカスの枠の太さ（2px 以上、WCAG 2.4.13 AAA）"
+        },
+        "offset": {
+          "$value": "{size.2}",
+          "$type": "dimension",
+          "$description": "フォーカスの枠と部品の間隔"
+        }
+      }
+    }
+  },
+  "motion-duration": {
+    "fast": {
+      "$value": "{motion-duration.100}",
+      "$type": "duration",
+      "$description": "小さな変化（ホバー・色の切り替え）の時間。prefers-reduced-motion: reduce のときは 0ms（WCAG 2.3.3 AAA）"
+    },
+    "normal": {
+      "$value": "{motion-duration.200}",
+      "$type": "duration",
+      "$description": "通常の動き（開閉・フェード）の時間。prefers-reduced-motion: reduce のときは 0ms"
+    },
+    "slow": {
+      "$value": "{motion-duration.300}",
+      "$type": "duration",
+      "$description": "大きな動き（ダイアログ・パネル）の時間。prefers-reduced-motion: reduce のときは 0ms"
+    }
+  }
+}
