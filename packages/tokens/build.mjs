@@ -13,10 +13,21 @@ const srcDir = path.join(root, 'src');
 /** CSS 変数の接頭辞 */
 export const PREFIX = 'ds';
 
-/** トークンのカテゴリ（パスの先頭）→ Tailwind v4 の名前空間 */
-const TAILWIND_NAMESPACE = {
-  color: 'color',
-  space: 'spacing',
+/**
+ * トークンのカテゴリ（パスの先頭）→ Tailwind v4 のテーマ変数名。
+ * null を返したトークンは登録しない。
+ */
+const TAILWIND_VARIABLE = {
+  color: (rest) => `--color-${rest}`,
+  // 数字の段階（space-4 など）は Tailwind が基準（--spacing）から作る p-4 と同じ値なので登録しない
+  space: (rest) => (/^\d+(-\d+)?$/.test(rest) ? null : `--spacing-${rest}`),
+  'font-family': (rest) => `--font-${rest}`,
+  'font-size': (rest) => `--text-${rest}`,
+  'line-height': (rest) => `--text-${rest}--line-height`,
+  'font-weight': (rest) => `--font-weight-${rest}`,
+  radius: (rest) => `--radius-${rest}`,
+  shadow: (rest) => `--shadow-${rest}`,
+  breakpoint: (rest) => `--breakpoint-${rest}`,
 };
 
 const HEADER = '自動生成ファイル。直接編集しない（packages/tokens/src を編集して build する）。';
@@ -33,11 +44,12 @@ const baseName = (token) => token.path.join('-');
 StyleDictionary.registerFormat({
   name: 'kumiko/tailwind-theme',
   format: ({ dictionary }) => {
-    const lines = dictionary.allTokens.map((token) => {
+    const lines = dictionary.allTokens.flatMap((token) => {
       const [category, ...rest] = token.path;
-      const ns = TAILWIND_NAMESPACE[category];
-      if (!ns) throw new Error(`Tailwind の名前空間が未定義のカテゴリ: ${category}`);
-      return `  --${ns}-${rest.join('-')}: var(--${token.name});`;
+      const toVariable = TAILWIND_VARIABLE[category];
+      if (!toVariable) throw new Error(`Tailwind のテーマ変数が未定義のカテゴリ: ${category}`);
+      const variable = toVariable(rest.join('-'));
+      return variable ? [`  ${variable}: var(--${token.name});`] : [];
     });
     // inline: ユーティリティが var(--ds-*) を直接参照し、[data-theme="dark"] の上書きに追従する
     // --color-*: initial で Tailwind 標準の色を消し、色は semantic だけにする（余白は p-4 などの基準を残す）
@@ -66,6 +78,30 @@ StyleDictionary.registerFormat({
       '}',
       '',
     ].join('\n');
+  },
+});
+
+// Storybook のトークンのページ用（配布しない）。名前・値・説明・層・参照元を持つ。
+StyleDictionary.registerFormat({
+  name: 'kumiko/meta',
+  format: ({ dictionary }) => {
+    const meta = dictionary.allTokens.map((token) => {
+      const original = token.original.$value;
+      return {
+        name: baseName(token),
+        cssVar: `--${token.name}`,
+        layer: layerOf(token),
+        type: token.$type,
+        value: token.$value,
+        description: token.$description ?? '',
+        // 参照先（primitive）の名前。直接の値なら null
+        ref:
+          typeof original === 'string' && /^\{.+\}$/.test(original)
+            ? original.slice(1, -1).replaceAll('.', '-')
+            : null,
+      };
+    });
+    return `${JSON.stringify(meta, null, 2)}\n`;
   },
 });
 
@@ -109,6 +145,7 @@ export async function build(outDir = path.join(root, 'dist')) {
         format: 'kumiko/tailwind-theme',
         filter: (token) => layerOf(token) === 'semantic',
       },
+      { destination: 'tokens.meta.json', format: 'kumiko/meta' },
       {
         destination: 'tokens.ts',
         format: 'kumiko/typescript',

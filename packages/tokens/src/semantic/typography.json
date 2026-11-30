@@ -1,0 +1,118 @@
+{
+  "font-family": {
+    "sans": {
+      "$value": "{font-family.jp-sans}",
+      "$description": "本文の書体。Noto Sans JP（アプリが next/font で用意する --font-noto-sans-jp）→ Hiragino Sans → Yu Gothic → Meiryo → sans-serif"
+    },
+    "mono": {
+      "$value": "{font-family.system-mono}",
+      "$description": "等幅の書体（コード・数値の桁そろえ）。アプリの font-mono（11 回）に対応"
+    }
+  },
+  "font-size": {
+    "2xs": {
+      "$value": "{font-size.11}",
+      "$type": "dimension",
+      "$description": "アプリの text-[11px]（1 回）に対応。見た目を変えないために置いた。xs に寄せるかは要判断"
+    },
+    "xs": {
+      "$value": "{font-size.12}",
+      "$type": "dimension",
+      "$description": "text-xs（188 回）。注釈・表・ラベル"
+    },
+    "sm": {
+      "$value": "{font-size.14}",
+      "$type": "dimension",
+      "$description": "text-sm（98 回）。本文（小）"
+    },
+    "base": {
+      "$value": "{font-size.16}",
+      "$type": "dimension",
+      "$description": "text-base（8 回）。本文"
+    },
+    "lg": {
+      "$value": "{font-size.18}",
+      "$type": "dimension",
+      "$description": "text-lg（20 回）。小見出し"
+    },
+    "xl": {
+      "$value": "{font-size.20}",
+      "$type": "dimension",
+      "$description": "text-xl（1 回）"
+    },
+    "2xl": {
+      "$value": "{font-size.24}",
+      "$type": "dimension",
+      "$description": "text-2xl（6 回）。見出し"
+    },
+    "3xl": {
+      "$value": "{font-size.30}",
+      "$type": "dimension",
+      "$description": "text-3xl。大見出し（アプリでは未使用）"
+    }
+  },
+  "line-height": {
+    "2xs": {
+      "$value": "{line-height.16}",
+      "$type": "dimension",
+      "$description": "2xs の行間。Tailwind の任意値 text-[11px] には行間が付かないため、xs と同じ 16px に揃えた"
+    },
+    "xs": {
+      "$value": "{line-height.16}",
+      "$type": "dimension",
+      "$description": "xs の行間（Tailwind の text-xs と同じ 16px）"
+    },
+    "sm": {
+      "$value": "{line-height.20}",
+      "$type": "dimension",
+      "$description": "sm の行間（20px）"
+    },
+    "base": {
+      "$value": "{line-height.24}",
+      "$type": "dimension",
+      "$description": "base の行間（24px）"
+    },
+    "lg": {
+      "$value": "{line-height.28}",
+      "$type": "dimension",
+      "$description": "lg の行間（28px）"
+    },
+    "xl": {
+      "$value": "{line-height.28}",
+      "$type": "dimension",
+      "$description": "xl の行間（28px）"
+    },
+    "2xl": {
+      "$value": "{line-height.32}",
+      "$type": "dimension",
+      "$description": "2xl の行間（32px）"
+    },
+    "3xl": {
+      "$value": "{line-height.36}",
+      "$type": "dimension",
+      "$description": "3xl の行間（36px）"
+    }
+  },
+  "font-weight": {
+    "normal": {
+      "$value": "{font-weight.400}",
+      "$type": "fontWeight",
+      "$description": "font-normal（5 回）"
+    },
+    "medium": {
+      "$value": "{font-weight.500}",
+      "$type": "fontWeight",
+      "$description": "font-medium（92 回）"
+    },
+    "semibold": {
+      "$value": "{font-weight.600}",
+      "$type": "fontWeight",
+      "$description": "font-semibold（50 回）"
+    },
+    "bold": {
+      "$value": "{font-weight.700}",
+      "$type": "fontWeight",
+      "$description": "font-bold（18 回）"
+    }
+  }
+}

@@ -2,7 +2,9 @@
 
 複数の Web アプリで共通に使うデザインシステム。デザイントークンと React の部品を、npm の公開パッケージとして配ります。各アプリは依存として取り込み、コピーはしません。
 
-> フェーズ0（骨組み）の段階です。トークンの値は仮で、部品はまだありません。npm への公開もまだです。
+> フェーズ1（トークン）の段階です。部品はまだなく、npm への公開もまだです。
+
+**Storybook（トークンの見本）: https://nagashima-toru.github.io/kumiko/**
 
 ## パッケージ
 
@@ -36,9 +38,19 @@ JS から値が要る場合（グラフ・画像の書き出し）は定数と�
 ```ts
 import { tokens, cssVar } from '@kumiko-ds/tokens';
 
-tokens['color-action-primary-default']; // '#2563eb'
+tokens['color-action-primary-default']; // '#155dfc'
 cssVar('color-action-primary-default'); // 'var(--ds-color-action-primary-default)'
 ```
+
+## トークンの一覧の見方
+
+Storybook の「トークン」に、色・文字・余白・角丸・影・画面幅を並べています（スマホの幅でも読めます）。
+
+- 見本・名前（`color-text-primary`）・値・使いどころ（説明）を載せています。名前の前に `--ds-` を付けると CSS 変数です
+- 色の「← color-gray-900」は、参照している primitive です。**アプリが参照してよいのは semantic だけ**で、primitive の CSS 変数を直接使うと stylelint が検出します（`pnpm lint`）
+- 余白の段階の番号は Tailwind の `p-4` などと同じです（`space-4` = 16px）
+- 値の元は Tailwind v4 の既定パレット（sRGB の hex に丸めたもの）です。説明に、対応するアプリ側の色を書いています
+- 手元で見るには `pnpm --filter kumiko-storybook dev`
 
 ## 開発
 

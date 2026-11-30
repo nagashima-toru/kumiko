@@ -1,0 +1,68 @@
+{
+  "radius": {
+    "sm": {
+      "$value": "{radius.4}",
+      "$type": "dimension",
+      "$description": "アプリの rounded（既定、44 回）。Tailwind v4 の rounded-sm"
+    },
+    "md": {
+      "$value": "{radius.6}",
+      "$type": "dimension",
+      "$description": "rounded-md（14 回）"
+    },
+    "lg": {
+      "$value": "{radius.8}",
+      "$type": "dimension",
+      "$description": "rounded-lg（45 回）。カードなど"
+    },
+    "xl": {
+      "$value": "{radius.12}",
+      "$type": "dimension",
+      "$description": "rounded-xl（11 回）"
+    },
+    "full": {
+      "$value": "{radius.pill}",
+      "$type": "dimension",
+      "$description": "rounded-full（13 回）。丸・ピル型"
+    }
+  },
+  "shadow": {
+    "sm": {
+      "$value": "{shadow.level.1}",
+      "$type": "shadow",
+      "$description": "shadow-sm（9 回）。Tailwind v4 の値（v3 の shadow と同じ）"
+    },
+    "md": {
+      "$value": "{shadow.level.2}",
+      "$type": "shadow",
+      "$description": "shadow-md（1 回）"
+    },
+    "lg": {
+      "$value": "{shadow.level.3}",
+      "$type": "shadow",
+      "$description": "shadow-lg（4 回）"
+    },
+    "xl": {
+      "$value": "{shadow.level.4}",
+      "$type": "shadow",
+      "$description": "shadow-xl（6 回）。ダイアログなど"
+    }
+  },
+  "breakpoint": {
+    "sm": {
+      "$value": "{breakpoint.640}",
+      "$type": "dimension",
+      "$description": "sm: 640px 以上"
+    },
+    "md": {
+      "$value": "{breakpoint.768}",
+      "$type": "dimension",
+      "$description": "md: 768px 以上"
+    },
+    "lg": {
+      "$value": "{breakpoint.1024}",
+      "$type": "dimension",
+      "$description": "lg: 1024px 以上"
+    }
+  }
+}

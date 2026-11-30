@@ -21,7 +21,7 @@ describe('tokens.css', () => {
   it('CSS 変数を --ds- 付きで :root に出力する', async () => {
     const css = await read('tokens.css');
     expect(css).toContain(':root {');
-    expect(css).toContain('--ds-color-blue-600: #2563eb;');
+    expect(css).toContain('--ds-color-blue-600: #155dfc;');
   });
 
   it('semantic は primitive を var() で参照する', async () => {
@@ -53,7 +53,25 @@ describe('theme.css', () => {
   it('primitive は登録しない', async () => {
     const css = await read('theme.css');
     expect(css).not.toMatch(/--ds-color-(blue|gray|white|black)/);
-    expect(css).not.toMatch(/--ds-space-\d/);
+    expect(css).not.toMatch(/--ds-space-step/);
+    expect(css).not.toMatch(/--ds-(font-size|radius|shadow|breakpoint)-\d+\)/);
+    expect(css).not.toContain('--ds-shadow-level');
+  });
+
+  it('文字・角丸・影・画面幅を Tailwind の名前で登録する', async () => {
+    const css = await read('theme.css');
+    expect(css).toContain('--text-xs: var(--ds-font-size-xs);');
+    expect(css).toContain('--text-xs--line-height: var(--ds-line-height-xs);');
+    expect(css).toContain('--font-weight-medium: var(--ds-font-weight-medium);');
+    expect(css).toContain('--font-sans: var(--ds-font-family-sans);');
+    expect(css).toContain('--radius-lg: var(--ds-radius-lg);');
+    expect(css).toContain('--shadow-md: var(--ds-shadow-md);');
+    expect(css).toContain('--breakpoint-md: var(--ds-breakpoint-md);');
+  });
+
+  it('数字の余白の段階は登録しない（Tailwind の p-4 などがそのまま使える）', async () => {
+    const css = await read('theme.css');
+    expect(css).not.toMatch(/--spacing-\d/);
   });
 });
 
@@ -61,7 +79,7 @@ describe('tokens.ts', () => {
   it('semantic の定数と型を出力する', async () => {
     const ts = await read('tokens.ts');
     expect(ts).toContain('export const tokens = {');
-    expect(ts).toContain('"color-action-primary-hover": "#1d4ed8"');
+    expect(ts).toContain('"color-action-primary-hover": "#1447e6"');
     expect(ts).toContain('export type TokenName = keyof typeof tokens;');
     expect(ts).toContain('export function cssVar(');
   });
@@ -69,6 +87,36 @@ describe('tokens.ts', () => {
   it('primitive は含めない', async () => {
     const ts = await read('tokens.ts');
     expect(ts).not.toContain('"color-blue-');
-    expect(ts).not.toContain('"space-1"');
+    expect(ts).not.toContain('"space-step-');
+  });
+
+  it('グラフ・画像の書き出し向けに hex や px の値を持つ', async () => {
+    const ts = await read('tokens.ts');
+    expect(ts).toContain('"color-status-danger-text": "#e7000b"');
+    expect(ts).toContain('"space-0-5": "2px"');
+    expect(ts).toContain('"space-5": "20px"');
+    expect(ts).toContain('"font-size-sm": "14px"');
+  });
+});
+
+describe('tokens.meta.json（Storybook 用）', () => {
+  type Meta = {
+    name: string;
+    layer: string;
+    value: unknown;
+    description: string;
+    ref: string | null;
+  };
+
+  it('semantic はすべて primitive を参照し、説明を持つ', async () => {
+    const meta = JSON.parse(await read('tokens.meta.json')) as Meta[];
+    const semantic = meta.filter((t) => t.layer === 'semantic');
+    expect(semantic.length).toBeGreaterThan(0);
+    const primitiveNames = new Set(meta.filter((t) => t.layer === 'primitive').map((t) => t.name));
+    for (const t of semantic) {
+      expect(t.ref, t.name).not.toBeNull();
+      expect(primitiveNames.has(t.ref as string), `${t.name} → ${t.ref}`).toBe(true);
+      expect(t.description, t.name).not.toBe('');
+    }
   });
 });

@@ -17,7 +17,8 @@
   },
   "files": [
     "dist",
-    "!dist/tokens.ts"
+    "!dist/tokens.ts",
+    "!dist/tokens.meta.json"
   ],
   "publishConfig": {
     "access": "public",
