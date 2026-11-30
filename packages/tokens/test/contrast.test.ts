@@ -108,6 +108,31 @@ describe('非文字（アイコン・線・部品の境界・フォーカスの�
   });
 });
 
+describe('塗り（status の solid）の上の白い文字（WCAG 1.4.3）', () => {
+  const solids = () => [...tokens.values()].filter((t) => /^color-status-.+-solid$/.test(t.name));
+  const inverse = () => tokens.get('color-text-inverse')!;
+
+  it('text-inverse の想定する背景に入れた塗りは、すべて 4.5:1 以上（各組み合わせのテストで確かめる）', () => {
+    for (const bg of inverse().on) expect(tokens.has(bg), bg).toBe(true);
+  });
+
+  it('白い文字が 4.5:1 に届かない solid は、text-inverse の背景に入れず、説明に「載せない」と書く', () => {
+    for (const solid of solids()) {
+      const ratio = wcagContrast(inverse().hex!, solid.hex!);
+      if (ratio >= TEXT_DEFAULT) continue;
+      expect(inverse().on, `${solid.name}（白との比 ${ratio.toFixed(2)}:1）`).not.toContain(
+        solid.name,
+      );
+      expect(solid.description, solid.name).toContain('白い文字');
+      expect(solid.description, solid.name).toContain('載せない');
+    }
+  });
+
+  it('白い文字を載せてよいと決めた solid（danger）は、text-inverse の背景に入っている', () => {
+    expect(inverse().on).toContain('color-status-danger-solid');
+  });
+});
+
 describe('文字・フォーカス・動き・押せる大きさ', () => {
   const px = (name: string) => Number.parseFloat(String(tokens.get(name)!.value));
 
@@ -124,13 +149,14 @@ describe('文字・フォーカス・動き・押せる大きさ', () => {
     expect(px('size-target-min')).toBeGreaterThanOrEqual(24);
   });
 
-  it('動きの時間は prefers-reduced-motion: reduce のとき 0 になる（WCAG 2.3.3）', async () => {
+  it('動きの時間は prefers-reduced-motion: reduce のときほぼ 0（0.01ms）になる（WCAG 2.3.3）。0ms にしない（transitionend が発火するように）', async () => {
     const css = await readFile(path.join(outDir, 'tokens.css'), 'utf8');
     const block = /@media \(prefers-reduced-motion: reduce\) \{([\s\S]*?)\n\}/.exec(css)?.[1] ?? '';
     const durations = [...tokens.values()].filter(
       (t) => t.layer === 'semantic' && t.name.startsWith('motion-duration-'),
     );
     expect(durations.length).toBeGreaterThan(0);
-    for (const t of durations) expect(block, t.name).toContain(`--ds-${t.name}: 0ms;`);
+    expect(block).not.toMatch(/: 0ms;/);
+    for (const t of durations) expect(block, t.name).toContain(`--ds-${t.name}: 0.01ms;`);
   });
 });

@@ -25,6 +25,11 @@ const CRITERIA = [
     'border-control・action-focus-ring・status-*-solid。飾りの線（border-default・strong）は対象外',
   ],
   [
+    '1.4.3 の注意（塗りの上の白い文字）',
+    '白い文字を載せてよい塗りは、status の solid では danger-solid だけ',
+    'success-solid（3.65:1）・warning-solid（3.60:1）は白い文字が 4.5:1 に届かない。アイコンと線用で、文字は status-*-text を使う',
+  ],
+  [
     '1.4.8 の一部（AAA）',
     '本文の行間は 1.5 倍以上',
     'line-height-body（1.5）。xs・sm に対の行間は短い文字用で、段落には使わない',
@@ -37,7 +42,7 @@ const CRITERIA = [
   [
     '2.3.3（AAA）',
     '動きを減らす設定では動きをなくす',
-    'motion-duration-*。prefers-reduced-motion: reduce のとき 0ms',
+    'motion-duration-*。prefers-reduced-motion: reduce のとき 0.01ms（0ms だと transitionend が発火しない）',
   ],
   ['2.5.5（AAA・一部）', '押せる部品は 44px 以上', 'size-target-default（44px）'],
   ['2.5.8（AA）', '密な操作でも 24px 以上', 'size-target-min（24px）'],
@@ -191,8 +196,9 @@ export const Standards: StoryObj = {
               <div className="kd-name">motion-duration-fast / normal / slow</div>
               <div className="kd-motion" />
               <p className="kd-desc">
-                0.1・0.2・0.3 秒。OS で「視差効果を減らす」を選んでいると 0
-                になります（上の四角に触れると動きます）
+                0.1・0.2・0.3 秒（Tailwind では duration-fast・duration-normal・duration-slow）。OS
+                で「視差効果を減らす」を選んでいると 0.01ms（見た目は 0 と同じで、transitionend
+                は発火します）になります。上の四角に触れると動きます
               </p>
             </div>
           </div>

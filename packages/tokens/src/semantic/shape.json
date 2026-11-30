@@ -97,17 +97,17 @@
     "fast": {
       "$value": "{motion-duration.100}",
       "$type": "duration",
-      "$description": "小さな変化（ホバー・色の切り替え）の時間。prefers-reduced-motion: reduce のときは 0ms（WCAG 2.3.3 AAA）"
+      "$description": "小さな変化（ホバー・色の切り替え）の時間。Tailwind では duration-fast。prefers-reduced-motion: reduce のときは 0.01ms（見た目は 0 と同じで、transitionend は発火する。WCAG 2.3.3 AAA）"
     },
     "normal": {
       "$value": "{motion-duration.200}",
       "$type": "duration",
-      "$description": "通常の動き（開閉・フェード）の時間。prefers-reduced-motion: reduce のときは 0ms"
+      "$description": "通常の動き（開閉・フェード）の時間。Tailwind では duration-normal。prefers-reduced-motion: reduce のときは 0.01ms"
     },
     "slow": {
       "$value": "{motion-duration.300}",
       "$type": "duration",
-      "$description": "大きな動き（ダイアログ・パネル）の時間。prefers-reduced-motion: reduce のときは 0ms"
+      "$description": "大きな動き（ダイアログ・パネル）の時間。Tailwind では duration-slow。prefers-reduced-motion: reduce のときは 0.01ms"
     }
   }
 }
