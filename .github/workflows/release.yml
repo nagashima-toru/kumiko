@@ -1,0 +1,56 @@
+# リリース。npm のアカウントとスコープが整うまでは手動起動（workflow_dispatch）のみ。
+# - リリース待ちの changeset があれば「バージョン更新 PR」を作る（または更新する）
+# - その PR をマージしたあとにもう一度手動起動すると、npm に公開する
+# 公開には GitHub Secret `NPM_TOKEN` が要る。無ければ公開せず失敗で止まる。
+# Trusted Publishing（OIDC）へ移ったら NPM_TOKEN の確認と NPM_TOKEN・NODE_AUTH_TOKEN を外す。
+name: Release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write # バージョン更新 PR のブランチとタグ
+  pull-requests: write # バージョン更新 PR
+  id-token: write # Trusted Publishing / --provenance 用の OIDC トークン
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: NPM_TOKEN が設定されているか確認
+        env:
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          if [ -z "$NPM_TOKEN" ]; then
+            echo "::error::GitHub Secret NPM_TOKEN が未設定のため、公開せずに止めます。"
+            exit 1
+          fi
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+          registry-url: https://registry.npmjs.org
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test
+      - uses: changesets/action@v1
+        with:
+          # version: リリース待ちの changeset があればバージョン更新 PR を作る
+          # publish: changeset が無く、未公開のバージョンがあれば build して公開する
+          version: pnpm version-packages
+          publish: pnpm release
+          title: 'リリース: バージョン更新'
+          commit: 'リリース: バージョン更新'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }} # changesets/action が ~/.npmrc に書く
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          NPM_CONFIG_PROVENANCE: 'true' # --provenance 相当（各パッケージの publishConfig にも設定済み）

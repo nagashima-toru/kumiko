@@ -1,0 +1,54 @@
+# kumiko（デザインシステム）の規約
+
+複数の Web アプリで共通に使うデザインシステム。公開リポジトリで、npm の公開パッケージとして配る。各アプリは依存として取り込み、コピーしない。
+文書・コメント・コミットメッセージ・PR は日本語で書く。
+
+## 構成
+
+- pnpm workspaces のモノレポ（Node は LTS）
+- `@kumiko-ds/tokens`（`packages/tokens`）: デザイントークン。依存なし
+- `@kumiko-ds/react`（`packages/react`）: React の部品。tokens と react を peer に持つ（アプリが版を固定できるようにするため。開発用には devDependencies にも置く）
+- スコープ `@kumiko-ds` は仮置き（npm の組織は未作成）。変わりうるので、名前を文書やコードに散らさない
+
+## 守ること
+
+- **個人名を入れない**: プロダクトの名前・文書・パッケージ名・コミットの本文に個人名を入れない
+- **main に直接 push しない**: 必ずブランチを切って PR にする。マージはレビューのあとに指揮役が行う
+- **色や余白の生の値を部品に書かない**: `#2563eb` や `16px` を部品のコードに直接書かず、トークンを使う
+- **アプリが参照してよいのは semantic だけ**: primitive はアプリ・部品から参照禁止
+
+## トークン
+
+3 層。値の定義は `packages/tokens/src/` の JSON（DTCG 形式）。
+
+| 層        | 置き場所        | 役割                                                         |
+| --------- | --------------- | ------------------------------------------------------------ |
+| primitive | `src/primitive` | 生の値（`color-blue-600`）。アプリから参照禁止               |
+| semantic  | `src/semantic`  | 用途の意味（`color-action-primary-hover`）。アプリが参照する |
+| component | `src/component` | 部品固有。必要なときだけ                                     |
+
+- 参照の向き: component → semantic → primitive。逆向き・飛ばしの参照はしない
+- 命名は `{カテゴリ}-{対象}-{状態}`（例 `color-action-primary-hover`）。小文字の kebab-case
+- 既定値のトークンには状態名 `default` を付ける（JSON で 1 つのノードが値と子を両方持てないため）
+- CSS 変数は `--ds-` を頭に付ける（`--ds-color-action-primary-hover`）
+- テーマは light が既定。dark は `src/themes/dark.json` で semantic を上書きし、`[data-theme="dark"]` に出力する
+- 出力は `packages/tokens/dist/`（git 管理外）: `tokens.css`（CSS 変数）・`theme.css`（Tailwind CSS v4 の `@theme`。semantic のみ登録）・`tokens.ts`（JS 用の定数と型）
+- `theme.css` は `--color-*: initial` で Tailwind 標準の色を消す（`bg-blue-600` などで生の色が使えないように）。余白は `p-4` などの基準を残す
+- `tokens.css` には primitive の CSS 変数も出る（semantic が `var()` で参照するため）が、アプリからの参照は禁止。フェーズ1で stylelint の禁止ルール（`--ds-color-(gray|blue|…)-\d+` など）を入れて検出する
+- Tailwind v3 のプリセット（`tailwind-preset.js`）は作らない
+
+## 開発
+
+```sh
+pnpm install
+pnpm check      # lint → typecheck → test → build（CI と同じ）
+pnpm lint       # eslint と prettier --check
+pnpm format     # prettier --write
+```
+
+- バージョンは Changesets（semver、0.x から）。変更を入れる PR には `pnpm changeset` で変更メモを足す
+- 各パッケージの `package.json` の `files` は `dist` のみ（tokens は中間ファイルの `dist/tokens.ts` を除く）
+- `typecheck` は先に tokens を build する（react が tokens の `dist` を参照するようになっても、clone 直後に落ちないため）
+- 公開は GitHub Actions の `release.yml` から（手動起動。`NPM_TOKEN` が無ければ失敗で止まる）。最終的には npm の Trusted Publishing（OIDC、`--provenance`）にする
+- `release.yml` が作るバージョン更新 PR は `GITHUB_TOKEN` 由来のため CI が走らない。main のブランチ保護で `ci` を必須にするときは GitHub App のトークンに切り替える。また「Actions による PR 作成を許可」の設定がリポジトリに要る
+- Storybook（GitHub Pages）・部品（Button など）・Radix UI はフェーズ3で作る

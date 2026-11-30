@@ -1,0 +1,13 @@
+{
+  "space": {
+    "inset": {
+      "sm": { "$value": "{space.2}", "$type": "dimension" },
+      "md": { "$value": "{space.4}", "$type": "dimension" },
+      "lg": { "$value": "{space.6}", "$type": "dimension" }
+    },
+    "stack": {
+      "sm": { "$value": "{space.1}", "$type": "dimension" },
+      "md": { "$value": "{space.3}", "$type": "dimension" }
+    }
+  }
+}
