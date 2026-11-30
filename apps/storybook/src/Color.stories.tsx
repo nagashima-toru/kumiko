@@ -35,11 +35,11 @@ function Group({ title, note, prefix }: { title: string; note?: string; prefix: 
 }
 
 const STATUSES = [
-  ['success', '成功・良い判定', '判定 A: 割安で業績も安定しています'],
-  ['caution', '注意（黄）', '決算発表が近づいています'],
-  ['warning', '警告（橙）', '高値圏です。買い増しは慎重に'],
-  ['danger', 'エラー・損失・削除', '評価損益 −12,300 円'],
-  ['info', '情報', '株価データは 15 分遅れです'],
+  ['success', '成功', '保存しました'],
+  ['caution', '注意（黄）', '入力内容を確認してください'],
+  ['warning', '警告（橙）', 'まもなく期限です'],
+  ['danger', 'エラー・削除', '削除すると元に戻せません'],
+  ['info', '情報', '新しい機能があります'],
 ] as const;
 
 function StatusSample({ id, label, text }: { id: string; label: string; text: string }) {
@@ -92,8 +92,8 @@ export const Semantic: StoryObj = {
             1.4.1）。「注意」「警告」の見出し・アイコン・文言を必ず添えます。
           </li>
           <li>
-            損益の増減（success と danger）も、色に加えて「＋ / −」や「利益 /
-            損失」の表記を付けます。
+            成功とエラー（success と danger）も、色に加えて「完了 /
+            エラー」の文言やアイコンを付けます。
           </li>
           <li>
             文字のトークンは、説明にある背景の上で 4.5:1 以上になることをテストで確かめています。

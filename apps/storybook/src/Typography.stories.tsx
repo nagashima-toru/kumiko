@@ -8,7 +8,7 @@ const meta = {
 } satisfies Meta;
 export default meta;
 
-const SENTENCE = '日本株の分析結果を確認する。ROE 12.3%・配当利回り 3.4%';
+const SENTENCE = 'プロフィールを更新しました。入力内容を確認してください。1,234 件・12.5%';
 
 export const Typography: StoryObj = {
   name: '文字',
