@@ -73,6 +73,11 @@ StyleDictionary.registerFormat({
       const variable = toVariable(rest.join('-'));
       return variable ? [`  ${variable}: var(--${token.name});`] : [];
     });
+    // 長さを指定しない transition・transition-colors などは --default-transition-duration（Tailwind の既定 150ms）を使う。
+    // 動きを減らす設定（WCAG 2.3.3）でも 150ms が残らないよう、fast（reduce のとき 0.01ms）にする
+    const hasFast = dictionary.allTokens.some((t) => baseName(t) === 'motion-duration-fast');
+    if (hasFast)
+      lines.push(`  --default-transition-duration: var(--${PREFIX}-motion-duration-fast);`);
     // inline: ユーティリティが var(--ds-*) を直接参照し、[data-theme="dark"] の上書きに追従する
     // --color-*: initial で Tailwind 標準の色を消し、色は semantic だけにする（余白は p-4 などの基準を残す）
     return `/* ${HEADER} */\n@theme inline {\n  --color-*: initial;\n${lines.join('\n')}\n}\n`;

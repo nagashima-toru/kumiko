@@ -83,6 +83,16 @@ describe('theme.css', () => {
     expect(css).not.toMatch(/--transition-duration-\d/);
   });
 
+  it('長さを指定しない transition の既定の長さを fast にする（動きを減らす設定で 150ms が残らない）', async () => {
+    const css = await read('theme.css');
+    expect(css).toContain('--default-transition-duration: var(--ds-motion-duration-fast);');
+    // theme.css は inline なので、実際の値は tokens.css の reduce で 0.01ms になる変数を指す
+    const tokensCss = await read('tokens.css');
+    expect(tokensCss).toMatch(
+      /@media \(prefers-reduced-motion: reduce\)[\s\S]*--ds-motion-duration-fast: 0\.01ms;/,
+    );
+  });
+
   it('画面幅は登録しない（メディアクエリの中で var() は使えない）', async () => {
     const css = await read('theme.css');
     expect(css).not.toContain('--breakpoint');
