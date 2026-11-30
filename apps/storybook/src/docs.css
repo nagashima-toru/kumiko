@@ -155,3 +155,38 @@ body {
 .kd-list li {
   margin-bottom: var(--ds-space-2);
 }
+
+.kd-demo-button {
+  align-self: flex-start;
+  min-height: var(--ds-size-target-default);
+  padding: 0 var(--ds-space-4);
+  border: 1px solid var(--ds-color-border-control);
+  border-radius: var(--ds-radius-md);
+  background: var(--ds-color-surface-default);
+  color: var(--ds-color-text-primary);
+  font: inherit;
+}
+
+.kd-target {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--ds-color-border-control);
+  border-radius: var(--ds-radius-sm);
+  background: var(--ds-color-surface-subtle);
+  color: var(--ds-color-text-strong);
+  font-size: var(--ds-font-size-xs);
+}
+
+.kd-motion {
+  width: var(--ds-size-target-default);
+  height: var(--ds-size-target-default);
+  border-radius: var(--ds-radius-md);
+  background: var(--ds-color-action-primary-default);
+  transition: transform var(--ds-motion-duration-slow);
+}
+
+.kd-motion:hover,
+.kd-motion:active {
+  transform: translateX(var(--ds-space-8));
+}

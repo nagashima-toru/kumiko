@@ -4,27 +4,29 @@
       "primary": {
         "$value": "{color.gray.900}",
         "$type": "color",
-        "$description": "文字の基本色（見出し・本文）。アプリの text-gray-900 に対応",
+        "$description": "文字の基本色（見出し・本文）。アプリの text-gray-900 に対応。本文の基準（7:1 以上、WCAG 1.4.6）",
         "$extensions": {
           "kumiko": {
-            "on": ["color-surface-default", "color-surface-canvas", "color-surface-subtle"]
+            "on": ["color-surface-default", "color-surface-canvas", "color-surface-subtle"],
+            "minContrast": 7
           }
         }
       },
       "secondary": {
-        "$value": "{color.gray.500}",
+        "$value": "{color.gray.600}",
         "$type": "color",
-        "$description": "補助の文字（説明・ラベル・単位）。アプリの text-gray-500 に対応（最多の 145 回）。surface-subtle の上では 4.5:1 に届かないので text-strong を使う",
+        "$description": "補助の文字（本文）。gray-600 で、白地・canvas の上で 7:1 以上（WCAG 1.4.6）。アプリの text-gray-500（145 回）から変更した（gray-500 は 7:1 に届かない）。surface-subtle の上では 6.87:1 で届かないので、subtle の上の本文は text-strong 以上を使う",
         "$extensions": {
           "kumiko": {
-            "on": ["color-surface-default", "color-surface-canvas"]
+            "on": ["color-surface-default", "color-surface-canvas"],
+            "minContrast": 7
           }
         }
       },
       "muted": {
         "$value": "{color.gray.500}",
         "$type": "color",
-        "$description": "さらに弱い文字（注釈・補足）。secondary と同じ gray-500 で、白地・canvas の上で 4.5:1 以上。アプリの text-gray-400 から移す場合はこちらを使う",
+        "$description": "表の中の補足・注釈。gray-500 で、白地・canvas の上で 4.5:1 以上（WCAG 1.4.3 AA）。本文には使わない（7:1 に届かない）",
         "$extensions": {
           "kumiko": {
             "on": ["color-surface-default", "color-surface-canvas"]
@@ -39,10 +41,11 @@
       "strong": {
         "$value": "{color.gray.700}",
         "$type": "color",
-        "$description": "基本色より少し弱い、はっきりした文字（表の見出しなど）。アプリの text-gray-700 に対応",
+        "$description": "基本色より少し弱い、はっきりした文字（表の見出しなど）。アプリの text-gray-700 に対応。surface-subtle の上の本文はこれ以上の濃さを使う（7:1 以上）",
         "$extensions": {
           "kumiko": {
-            "on": ["color-surface-default", "color-surface-canvas", "color-surface-subtle"]
+            "on": ["color-surface-default", "color-surface-canvas", "color-surface-subtle"],
+            "minContrast": 7
           }
         }
       },
@@ -88,6 +91,17 @@
         "$value": "{color.gray.300}",
         "$type": "color",
         "$description": "入力欄などはっきり見せたい線。アプリの border-gray-300 に対応"
+      },
+      "control": {
+        "$value": "{color.gray.500}",
+        "$type": "color",
+        "$description": "入力欄・ボタンなど部品の境界線の色。背景に対して 3:1 以上（WCAG 1.4.11）。区切り線など飾りの線は border-default・border-strong を使う（border-strong の gray-300 は白地で 1.5:1 で、部品の境界には使えない）",
+        "$extensions": {
+          "kumiko": {
+            "on": ["color-surface-default", "color-surface-canvas", "color-surface-subtle"],
+            "minContrast": 3
+          }
+        }
       }
     },
     "action": {
@@ -117,7 +131,13 @@
         "ring": {
           "$value": "{color.blue.500}",
           "$type": "color",
-          "$description": "フォーカスの輪。アプリの ring-blue-500 に対応"
+          "$description": "フォーカスの輪の色。アプリの ring-blue-500 に対応。周りの背景に対して 3:1 以上（WCAG 1.4.11・2.4.13）。太さは size-focus-ring-width",
+          "$extensions": {
+            "kumiko": {
+              "on": ["color-surface-default", "color-surface-canvas", "color-surface-subtle"],
+              "minContrast": 3
+            }
+          }
         }
       }
     },
@@ -146,7 +166,13 @@
         "solid": {
           "$value": "{color.emerald.600}",
           "$type": "color",
-          "$description": "成功の塗り・アイコン。アプリの emerald-600 に対応"
+          "$description": "成功の塗り・アイコン。アプリの emerald-600 に対応。意味を伝えるアイコン・線に使うときは背景に対して 3:1 以上（WCAG 1.4.11）",
+          "$extensions": {
+            "kumiko": {
+              "on": ["color-surface-default", "color-surface-canvas"],
+              "minContrast": 3
+            }
+          }
         }
       },
       "caution": {
@@ -193,9 +219,15 @@
           "$description": "警告（橙）の線。アプリでは未使用の段階（orange-100 の背景に合わせて新たに採用）"
         },
         "solid": {
-          "$value": "{color.orange.500}",
+          "$value": "{color.orange.600}",
           "$type": "color",
-          "$description": "警告の塗り・アイコン。アプリの orange-500 に対応"
+          "$description": "警告の塗り・アイコン。アプリの orange-500 から orange-600 に変えた（orange-500 は白地で 2.89:1 で、意味を伝えるアイコンの 3:1 に届かないため）。意味を伝えるアイコン・線に使うときは背景に対して 3:1 以上（WCAG 1.4.11）",
+          "$extensions": {
+            "kumiko": {
+              "on": ["color-surface-default", "color-surface-canvas"],
+              "minContrast": 3
+            }
+          }
         }
       },
       "danger": {
@@ -222,7 +254,13 @@
         "solid": {
           "$value": "{color.red.600}",
           "$type": "color",
-          "$description": "削除ボタンなど危険な操作の塗り。アプリの red-600 に対応"
+          "$description": "削除ボタンなど危険な操作の塗り。アプリの red-600 に対応。意味を伝えるアイコン・線に使うときは背景に対して 3:1 以上（WCAG 1.4.11）",
+          "$extensions": {
+            "kumiko": {
+              "on": ["color-surface-default", "color-surface-canvas"],
+              "minContrast": 3
+            }
+          }
         }
       },
       "info": {

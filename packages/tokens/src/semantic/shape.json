@@ -64,5 +64,50 @@
       "$type": "dimension",
       "$description": "lg: 1024px 以上"
     }
+  },
+  "size": {
+    "target": {
+      "default": {
+        "$value": "{size.44}",
+        "$type": "dimension",
+        "$description": "押せる部品の大きさの既定（縦横 44px 以上、WCAG 2.5.5 AAA）"
+      },
+      "min": {
+        "$value": "{size.24}",
+        "$type": "dimension",
+        "$description": "表の中など密な操作の下限（縦横 24px 以上、WCAG 2.5.8 AA）。これ未満にしない"
+      }
+    },
+    "focus": {
+      "ring": {
+        "width": {
+          "$value": "{size.2}",
+          "$type": "dimension",
+          "$description": "フォーカスの枠の太さ（2px 以上、WCAG 2.4.13 AAA）"
+        },
+        "offset": {
+          "$value": "{size.2}",
+          "$type": "dimension",
+          "$description": "フォーカスの枠と部品の間隔"
+        }
+      }
+    }
+  },
+  "motion-duration": {
+    "fast": {
+      "$value": "{motion-duration.100}",
+      "$type": "duration",
+      "$description": "小さな変化（ホバー・色の切り替え）の時間。prefers-reduced-motion: reduce のときは 0ms（WCAG 2.3.3 AAA）"
+    },
+    "normal": {
+      "$value": "{motion-duration.200}",
+      "$type": "duration",
+      "$description": "通常の動き（開閉・フェード）の時間。prefers-reduced-motion: reduce のときは 0ms"
+    },
+    "slow": {
+      "$value": "{motion-duration.300}",
+      "$type": "duration",
+      "$description": "大きな動き（ダイアログ・パネル）の時間。prefers-reduced-motion: reduce のときは 0ms"
+    }
   }
 }

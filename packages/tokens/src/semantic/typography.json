@@ -81,6 +81,11 @@
       "$value": "{line-height.36}",
       "$type": "dimension",
       "$description": "3xl の行間（36px）"
+    },
+    "body": {
+      "$value": "{line-height.ratio-150}",
+      "$type": "number",
+      "$description": "本文（段落）の行間。1.5 倍（WCAG 1.4.8）。xs・sm に対の行間は 1.5 倍に届かない（UI の短い文字用）ので、段落には body を使う"
     }
   },
   "font-weight": {

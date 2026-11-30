@@ -14,6 +14,8 @@ export interface TokenInfo {
   hex: string | null;
   /** 文字の色が想定する背景のトークン名 */
   on: string[];
+  /** 想定する背景の上で必要なコントラスト比（本文 7、非文字 3。無ければ 4.5） */
+  minContrast: number | null;
   description: string;
   /** 参照先の primitive の名前 */
   ref: string | null;
@@ -37,3 +39,25 @@ export const remToPx = (value: string | number) => {
   const m = /^([\d.]+)rem$/.exec(String(value));
   return m ? `${Number(m[1]) * 16}px` : String(value);
 };
+
+export const tokenByName = (name: string): TokenInfo | undefined =>
+  all.find((t) => t.name === name);
+
+/** hex（#rrggbb）の相対輝度（WCAG） */
+function luminance(hex: string): number {
+  const [r, g, b] = [1, 3, 5].map((i) => {
+    const c = Number.parseInt(hex.slice(i, i + 2), 16) / 255;
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  }) as [number, number, number];
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+/** 2 色のコントラスト比（WCAG） */
+export function contrastRatio(fgHex: string, bgHex: string): number {
+  const [a, b] = [luminance(fgHex), luminance(bgHex)].sort((x, y) => y - x) as [number, number];
+  return (a + 0.05) / (b + 0.05);
+}
+
+/** 想定する背景を持つトークン（文字・アイコン・線・フォーカスの輪） */
+export const tokensWithBackground = (): TokenInfo[] =>
+  all.filter((t) => t.layer === 'semantic' && t.on.length > 0);

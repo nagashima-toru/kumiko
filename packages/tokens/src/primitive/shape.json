@@ -54,5 +54,33 @@
       "$value": "1024px",
       "$type": "dimension"
     }
+  },
+  "size": {
+    "2": {
+      "$value": "2px",
+      "$type": "dimension"
+    },
+    "24": {
+      "$value": "24px",
+      "$type": "dimension"
+    },
+    "44": {
+      "$value": "44px",
+      "$type": "dimension"
+    }
+  },
+  "motion-duration": {
+    "100": {
+      "$value": "100ms",
+      "$type": "duration"
+    },
+    "200": {
+      "$value": "200ms",
+      "$type": "duration"
+    },
+    "300": {
+      "$value": "300ms",
+      "$type": "duration"
+    }
   }
 }

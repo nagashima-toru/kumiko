@@ -24,10 +24,14 @@ const TAILWIND_VARIABLE = {
   space: (rest) => (/^\d+(-\d+)?$/.test(rest) ? null : `--spacing-${rest}`),
   'font-family': (rest) => `--font-${rest}`,
   'font-size': (rest) => `--text-${rest}`,
-  'line-height': (rest) => `--text-${rest}--line-height`,
+  'line-height': (rest) => (rest === 'body' ? '--leading-body' : `--text-${rest}--line-height`),
   'font-weight': (rest) => `--font-weight-${rest}`,
   radius: (rest) => `--radius-${rest}`,
   shadow: (rest) => `--shadow-${rest}`,
+  // 押せる部品の大きさだけ h-target-default などで使えるようにする（フォーカスの枠の太さなどは登録しない）
+  size: (rest) => (rest.startsWith('target-') ? `--spacing-${rest}` : null),
+  // 動きの時間は prefers-reduced-motion で 0 になる CSS 変数として使う（Tailwind の名前空間に無い）
+  'motion-duration': () => null,
   // メディアクエリの中では var() が使えないため登録しない（Tailwind の既定 sm / md / lg と同じ値）
   breakpoint: () => null,
 };
@@ -122,6 +126,7 @@ StyleDictionary.registerFormat({
         value: token.$value,
         hex: hex?.hex ?? null,
         on: on ?? [],
+        minContrast: token.$extensions?.kumiko?.minContrast ?? null,
         description,
         // 参照先（primitive）の名前。直接の値なら null
         ref:
@@ -205,13 +210,27 @@ export async function build(outDir = path.join(root, 'dist')) {
   const [darkOutput] = await dark.formatPlatform('css');
   const hasDark = Boolean(darkOutput?.output);
 
+  // 動きを減らす設定（WCAG 2.3.3）: 動きの時間は 0 にする
+  const { allTokens } = await light.getPlatformTokens('css');
+  const motion = allTokens.filter(
+    (token) => layerOf(token) === 'semantic' && token.path[0] === 'motion-duration',
+  );
+  const reducedMotion = motion.length
+    ? `@media (prefers-reduced-motion: reduce) {\n  :root {\n${motion
+        .map((token) => `    --${token.name}: 0ms;`)
+        .join('\n')}\n  }\n}\n`
+    : '';
+
   await mkdir(outDir, { recursive: true });
   const written = [];
   for (const { destination, output } of outputs) {
-    const body =
-      destination === 'tokens.css' && hasDark
-        ? `${output.trimEnd()}\n\n${darkOutput.output.replace(/^\/\*\*[\s\S]*?\*\/\s*/, '')}`
-        : output;
+    let body = output;
+    if (destination === 'tokens.css') {
+      if (hasDark) {
+        body = `${body.trimEnd()}\n\n${darkOutput.output.replace(/^\/\*\*[\s\S]*?\*\/\s*/, '')}`;
+      }
+      if (reducedMotion) body = `${body.trimEnd()}\n\n${reducedMotion}`;
+    }
     await writeFile(path.join(outDir, destination), body);
     written.push(destination);
   }

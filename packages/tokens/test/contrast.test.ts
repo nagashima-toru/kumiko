@@ -11,6 +11,9 @@ interface Meta {
   layer: string;
   hex: string | null;
   on: string[];
+  minContrast: number | null;
+  value: string | number;
+  ref: string | null;
   description: string;
 }
 
@@ -28,43 +31,106 @@ afterAll(async () => {
   await rm(outDir, { recursive: true, force: true });
 });
 
-/** 文字の基準（WCAG 1.4.3 AA の通常の文字） */
-const MIN_CONTRAST = 4.5;
+/** 文字の既定の基準（WCAG 1.4.3 AA の通常の文字）。本文は各トークンの minContrast で 7:1（1.4.6 AAA） */
+const TEXT_DEFAULT = 4.5;
+/** 意味を伝えるアイコン・線・部品の境界の基準（WCAG 1.4.11） */
+const NON_TEXT_MIN = 3;
 
-describe('文字のトークンは、想定する背景の上で 4.5:1 以上', () => {
-  it('想定する背景（$extensions.kumiko.on）を持つ文字のトークンがある', () => {
-    const withOn = [...tokens.values()].filter((t) => t.layer === 'semantic' && t.on.length > 0);
-    expect(withOn.length).toBeGreaterThan(0);
-  });
+const isTextToken = (t: Meta) =>
+  t.layer === 'semantic' &&
+  (/^color-text-/.test(t.name) || /^color-status-.+-text$/.test(t.name)) &&
+  t.name !== 'color-text-disabled';
 
-  it('文字のトークン（color-text-* と color-status-*-text）は、text-disabled 以外すべて背景を持つ', () => {
-    const textTokens = [...tokens.values()].filter(
-      (t) =>
-        t.layer === 'semantic' &&
-        (/^color-text-/.test(t.name) || /^color-status-.+-text$/.test(t.name)) &&
-        t.name !== 'color-text-disabled',
-    );
+/** 非文字（アイコン・線・部品の境界・フォーカスの輪）として 3:1 を確かめるトークン */
+const isNonTextToken = (t: Meta) =>
+  t.layer === 'semantic' &&
+  (t.name === 'color-action-focus-ring' ||
+    t.name === 'color-border-control' ||
+    /^color-status-.+-solid$/.test(t.name));
+
+const failuresOf = (fgs: Meta[], fallback: number) => {
+  const failures: string[] = [];
+  for (const fg of fgs) {
+    const min = fg.minContrast ?? fallback;
+    for (const bgName of fg.on) {
+      const bg = tokens.get(bgName);
+      expect(bg, `${fg.name} の背景 ${bgName} が存在する`).toBeDefined();
+      const ratio = wcagContrast(fg.hex!, bg!.hex!);
+      if (ratio < min)
+        failures.push(`${fg.name} on ${bgName}: ${ratio.toFixed(2)}:1（基準 ${min}:1）`);
+    }
+  }
+  return failures;
+};
+
+describe('文字のトークンは、想定する背景の上で基準以上（本文 7:1・それ以外 4.5:1）', () => {
+  it('文字のトークン（text-disabled 以外）はすべて想定する背景を持つ', () => {
+    const textTokens = [...tokens.values()].filter(isTextToken);
+    expect(textTokens.length).toBeGreaterThan(0);
     for (const t of textTokens) expect(t.on.length, t.name).toBeGreaterThan(0);
   });
 
-  it('各組み合わせ', () => {
-    const failures: string[] = [];
-    for (const fg of tokens.values()) {
-      for (const bgName of fg.on) {
-        const bg = tokens.get(bgName);
-        expect(bg, `${fg.name} の背景 ${bgName} が存在する`).toBeDefined();
-        const ratio = wcagContrast(fg.hex!, bg!.hex!);
-        if (ratio < MIN_CONTRAST) {
-          failures.push(`${fg.name} on ${bgName}: ${ratio.toFixed(2)}:1`);
-        }
-      }
+  it('本文の文字（primary・secondary・strong）は 7:1', () => {
+    for (const name of ['color-text-primary', 'color-text-secondary', 'color-text-strong']) {
+      expect(tokens.get(name)!.minContrast, name).toBe(7);
     }
-    expect(failures).toEqual([]);
+  });
+
+  it('text-secondary は gray-600 で、surface-subtle の上には置かない', () => {
+    const t = tokens.get('color-text-secondary')!;
+    expect(t.ref).toBe('color-gray-600');
+    expect(t.on).not.toContain('color-surface-subtle');
+  });
+
+  it('各組み合わせ', () => {
+    expect(failuresOf([...tokens.values()].filter(isTextToken), TEXT_DEFAULT)).toEqual([]);
   });
 
   it('text-disabled は対象外で、無効・飾り専用と説明に書く', () => {
     const t = tokens.get('color-text-disabled')!;
     expect(t.on).toEqual([]);
     expect(t.description).toContain('WCAG 1.4.3');
+  });
+});
+
+describe('非文字（アイコン・線・部品の境界・フォーカスの輪）は 3:1 以上（WCAG 1.4.11）', () => {
+  it('対象のトークンは 3:1 と想定する背景を宣言している', () => {
+    const targets = [...tokens.values()].filter(isNonTextToken);
+    expect(targets.map((t) => t.name)).toContain('color-border-control');
+    for (const t of targets) {
+      expect(t.minContrast, t.name).toBe(NON_TEXT_MIN);
+      expect(t.on.length, t.name).toBeGreaterThan(0);
+    }
+  });
+
+  it('各組み合わせ', () => {
+    expect(failuresOf([...tokens.values()].filter(isNonTextToken), NON_TEXT_MIN)).toEqual([]);
+  });
+});
+
+describe('文字・フォーカス・動き・押せる大きさ', () => {
+  const px = (name: string) => Number.parseFloat(String(tokens.get(name)!.value));
+
+  it('本文の行間は 1.5 以上（WCAG 1.4.8）', () => {
+    expect(Number(tokens.get('line-height-body')!.value)).toBeGreaterThanOrEqual(1.5);
+  });
+
+  it('フォーカスの枠は 2px 以上（WCAG 2.4.13）', () => {
+    expect(px('size-focus-ring-width')).toBeGreaterThanOrEqual(2);
+  });
+
+  it('押せる部品は既定 44px、下限 24px（WCAG 2.5.5・2.5.8）', () => {
+    expect(px('size-target-default')).toBeGreaterThanOrEqual(44);
+    expect(px('size-target-min')).toBeGreaterThanOrEqual(24);
+  });
+
+  it('動きの時間は prefers-reduced-motion: reduce のとき 0 になる（WCAG 2.3.3）', async () => {
+    const css = await readFile(path.join(outDir, 'tokens.css'), 'utf8');
+    const block = /@media \(prefers-reduced-motion: reduce\) \{([\s\S]*?)\n\}/.exec(css)?.[1] ?? '';
+    const durations = [...tokens.values()].filter(
+      (t) => t.layer === 'semantic' && t.name.startsWith('motion-duration-'),
+    );
+    expect(durations.length).toBeGreaterThan(0);
+    for (const t of durations) expect(block, t.name).toContain(`--ds-${t.name}: 0ms;`);
   });
 });

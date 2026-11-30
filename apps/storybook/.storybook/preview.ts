@@ -6,7 +6,13 @@ const preview: Preview = {
   parameters: {
     layout: 'fullscreen',
     options: {
-      storySort: { order: ['トークン', ['色', '文字', '余白', '角丸', '影', '画面幅']] },
+      storySort: {
+        order: [
+          'アクセシビリティの基準',
+          'トークン',
+          ['色', '文字', '余白', '角丸', '影', '画面幅'],
+        ],
+      },
     },
   },
 };
