@@ -133,7 +133,10 @@ export const BASE_CSS = `/* ${HEADER} */
 // アプリが自分で足した色（グラフの系列・独自の区分など）も基準を満たすか確かめられるよう、依存なしで公開する
 const CONTRAST_TS = `/** hex（#rgb・#rrggbb）の相対輝度（WCAG 2.2） */
 function relativeLuminance(hex: string): number {
-  const m = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(hex.trim());
+  const value = hex.trim();
+  if (/^#?([0-9a-f]{4}|[0-9a-f]{8})$/i.test(value))
+    throw new Error(\`透明度つきの色は測れません: \${hex}（背景に重ねた不透明の色にしてから渡す）\`);
+  const m = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(value);
   if (!m) throw new Error(\`hex の色ではありません: \${hex}\`);
   const h = m[1]!.length === 3 ? [...m[1]!].map((c) => c + c).join('') : m[1]!;
   const [r, g, b] = [0, 2, 4].map((i) => {
@@ -145,7 +148,7 @@ function relativeLuminance(hex: string): number {
 
 /**
  * 2 色のコントラスト比（WCAG 2.2。1〜21）。アプリが足した色の確かめに使う。
- * 受け付けるのは不透明の hex（#rgb・#rrggbb）だけ。oklch や透明度つきの色は hex に変換してから渡す（それ以外はエラー）。
+ * 受け付けるのは不透明の hex（#rgb・#rrggbb）だけ。oklch は hex に変換し、透明度つきの色（覆いの #rrggbbaa など）は背景に重ねた不透明の色にしてから渡す（それ以外はエラー）。
  * 基準: 本文 7:1（1.4.6）、それ以外の文字 4.5:1（1.4.3）、意味を伝えるアイコン・線・部品の境界 3:1（1.4.11）。
  * @example contrastRatio('#c10007', tokens['color-surface-default']) >= 4.5
  */

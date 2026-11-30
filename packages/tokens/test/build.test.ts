@@ -192,7 +192,8 @@ describe('contrastRatio（tokens.ts）', () => {
       expect(contrastRatio(a, b)).toBeCloseTo(wcagContrast(a, b), 5);
       expect(contrastRatio(b, a)).toBeCloseTo(contrastRatio(a, b), 10);
     }
-    expect(() => contrastRatio('red', '#fff')).toThrow();
+    expect(() => contrastRatio('red', '#fff')).toThrow('hex の色ではありません');
+    expect(() => contrastRatio('#00000080', '#fff')).toThrow('透明度つきの色は測れません');
   });
 });
 

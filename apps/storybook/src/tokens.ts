@@ -45,6 +45,8 @@ export const tokenByName = (name: string): TokenInfo | undefined =>
 
 /** hex（#rrggbb）の相対輝度（WCAG） */
 function luminance(hex: string): number {
+  // 透明度つき（#rrggbbaa）などを黙って不透明として計算しないよう、#rrggbb 以外は止める
+  if (!/^#[0-9a-f]{6}$/i.test(hex)) throw new Error(`#rrggbb の色ではありません: ${hex}`);
   const [r, g, b] = [1, 3, 5].map((i) => {
     const c = Number.parseInt(hex.slice(i, i + 2), 16) / 255;
     return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;

@@ -47,7 +47,7 @@
 - 出力は `packages/tokens/dist/`（git 管理外）: `tokens.css`（CSS 変数。色は Tailwind v4 と同じ oklch）・`base.css`（要素の既定: 境界線の色・文字色・背景・ring-offset の色。`@layer base`）・`theme.css`（Tailwind CSS v4 の `@theme`。semantic のみ登録。動きの時間は `duration-fast` などで使える。長さを指定しない `transition` の既定（`--default-transition-duration`）は fast（reduce で 0.01ms）。開閉など大きな動きには `duration-normal` などを付ける。画面幅は登録しない）・`theme-strict.css`（theme.css と同じ登録＋Tailwind 標準の色を消す）・`tokens.ts`（JS 用の定数と型。色は hex に丸める。アプリが足した色を確かめる `contrastRatio` も出す）
 - Tailwind 標準の色を消す（`--color-*: initial`）のは `theme-strict.css` だけ。`theme.css` は残す（アプリが置き換えの途中でも取り込めるように。置き換えが済んだら strict に替える）。どちらも余白は `p-4` などの基準を残し、`--spacing` を変えない
 - 数字の余白の段階（`space-4` など）は Tailwind を使わない CSS 向け。`theme.css` には登録しない
-- `tokens.css` には primitive の CSS 変数も出る（semantic が `var()` で参照するため）が、アプリからの参照は禁止。フェーズ1で stylelint の禁止ルール（`--ds-color-(gray|blue|…)-\d+` など）を入れて検出する
+- `tokens.css` には primitive の CSS 変数も出る（semantic が `var()` で参照するため）が、アプリからの参照は禁止。stylelint の禁止ルール（`stylelint.config.js`）が primitive の JSON から名前の一覧を作って検出する（色相を列挙しないので、`alpha`・`black`・`white` なども漏れない）
 - Tailwind v3 のプリセット（`tailwind-preset.js`）は作らない
 
 ## 開発
