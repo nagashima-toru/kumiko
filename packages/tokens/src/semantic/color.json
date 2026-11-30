@@ -15,7 +15,7 @@
       "secondary": {
         "$value": "{color.gray.600}",
         "$type": "color",
-        "$description": "補助の文字（本文）。gray-600 で、白地・canvas の上で 7:1 以上（WCAG 1.4.6）。アプリの text-gray-500（145 回）から変更した（gray-500 は 7:1 に届かない）。surface-subtle の上では 6.87:1 で届かないので、subtle の上の本文は text-strong 以上を使う",
+        "$description": "補助の文字（本文）。gray-600 で、白地・canvas の上で 7:1 以上（WCAG 1.4.6）。アプリの text-gray-500（145 回）から変更した（gray-500 は 7:1 に届かない）。surface-subtle の上では 7:1 に届かないので、subtle の上の本文は text-strong 以上を使う",
         "$extensions": {
           "kumiko": {
             "on": ["color-surface-default", "color-surface-canvas"],
@@ -36,7 +36,7 @@
       "disabled": {
         "$value": "{color.gray.400}",
         "$type": "color",
-        "$description": "無効の部品と飾りだけに使う。WCAG 1.4.3 の例外の範囲でしか使わない（白地で約 2.6:1 で、本文・説明には使えない）。アプリの text-gray-400 に対応"
+        "$description": "無効の部品と飾りだけに使う。WCAG 1.4.3 の例外の範囲でしか使わない（白地でも 4.5:1 に届かず、本文・説明には使えない）。アプリの text-gray-400 に対応"
       },
       "strong": {
         "$value": "{color.gray.700}",
@@ -95,7 +95,7 @@
       "control": {
         "$value": "{color.gray.500}",
         "$type": "color",
-        "$description": "入力欄・ボタンなど部品の境界線の色。背景に対して 3:1 以上（WCAG 1.4.11）。区切り線など飾りの線は border-default・border-strong を使う（border-strong の gray-300 は白地で 1.5:1 で、部品の境界には使えない）",
+        "$description": "入力欄・ボタンなど部品の境界線の色。背景に対して 3:1 以上（WCAG 1.4.11）。区切り線など飾りの線は border-default・border-strong を使う（border-strong の gray-300 は白地で 3:1 に届かず、部品の境界には使えない）",
         "$extensions": {
           "kumiko": {
             "on": ["color-surface-default", "color-surface-canvas", "color-surface-subtle"],
@@ -221,7 +221,7 @@
         "solid": {
           "$value": "{color.orange.600}",
           "$type": "color",
-          "$description": "警告の塗り・アイコン。アプリの orange-500 から orange-600 に変えた（orange-500 は白地で 2.89:1 で、意味を伝えるアイコンの 3:1 に届かないため）。白い文字（text-inverse）は載せない（4.5:1 に届かない）。文字は status-warning-text を使い、塗りの上に文字が要る用途は別のトークンを足してから使う。意味を伝えるアイコン・線に使うときは背景に対して 3:1 以上（WCAG 1.4.11）",
+          "$description": "警告の塗り・アイコン。アプリの orange-500 から orange-600 に変えた（orange-500 は白地で、意味を伝えるアイコンの 3:1 に届かないため）。白い文字（text-inverse）は載せない（4.5:1 に届かない）。文字は status-warning-text を使い、塗りの上に文字が要る用途は別のトークンを足してから使う。意味を伝えるアイコン・線に使うときは背景に対して 3:1 以上（WCAG 1.4.11）",
           "$extensions": {
             "kumiko": {
               "on": ["color-surface-default", "color-surface-canvas"],
@@ -234,7 +234,7 @@
         "text": {
           "$value": "{color.red.700}",
           "$type": "color",
-          "$description": "エラー・削除の文字。アプリの red-600（最多の 28 回）から red-700 に変えた。red-50 の背景の上で red-600 は 4.36:1 で基準（4.5:1）に届かないため",
+          "$description": "エラー・削除の文字。アプリの red-600（最多の 28 回）から red-700 に変えた。red-50 の背景の上で red-600 は基準（4.5:1）に届かないため",
           "$extensions": {
             "kumiko": {
               "on": ["color-status-danger-bg", "color-surface-default"]
