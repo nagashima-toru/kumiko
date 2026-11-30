@@ -1,0 +1,21 @@
+version: 2
+updates:
+  # アクションは SHA で固定しているので、版の更新は Dependabot の PR で受ける
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ['*']
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      dev-dependencies:
+        dependency-type: development
+    ignore:
+      # typescript-eslint が対応するまで、メジャー更新は止める
+      - dependency-name: typescript
+        update-types: ['version-update:semver-major']
