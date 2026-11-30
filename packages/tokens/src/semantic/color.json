@@ -131,7 +131,7 @@
         "ring": {
           "$value": "{color.blue.500}",
           "$type": "color",
-          "$description": "フォーカスの輪の色。アプリの ring-blue-500 に対応。周りの背景に対して 3:1 以上（WCAG 1.4.11・2.4.13）。太さは size-focus-ring-width",
+          "$description": "フォーカスの輪の色。アプリの ring-blue-500 に対応。周りの背景に対して 3:1 以上（WCAG 1.4.11）。フォーカスの有無で同じ画素が 3:1 以上変わる（WCAG 2.4.13）。太さは size-focus-ring-width",
           "$extensions": {
             "kumiko": {
               "on": ["color-surface-default", "color-surface-canvas", "color-surface-subtle"],
@@ -146,7 +146,7 @@
         "text": {
           "$value": "{color.emerald.700}",
           "$type": "color",
-          "$description": "良い判定・成功の文字。アプリの emerald-700 に対応",
+          "$description": "成功の文字。アプリの emerald-700 に対応",
           "$extensions": {
             "kumiko": {
               "on": ["color-status-success-bg", "color-surface-default"]
@@ -156,12 +156,12 @@
         "bg": {
           "$value": "{color.emerald.50}",
           "$type": "color",
-          "$description": "良い判定・成功の背景。アプリの emerald-50 に対応"
+          "$description": "成功の背景。アプリの emerald-50 に対応"
         },
         "border": {
           "$value": "{color.emerald.200}",
           "$type": "color",
-          "$description": "良い判定・成功の線。アプリでは未使用の段階（emerald-50 の背景に合わせて新たに採用）"
+          "$description": "成功の線。アプリでは未使用の段階（emerald-50 の背景に合わせて新たに採用）"
         },
         "solid": {
           "$value": "{color.emerald.600}",
@@ -234,7 +234,7 @@
         "text": {
           "$value": "{color.red.700}",
           "$type": "color",
-          "$description": "エラー・損失・削除の文字。アプリの red-600（最多の 28 回）から red-700 に変えた。red-50 の背景の上で red-600 は 4.36:1 で基準（4.5:1）に届かないため",
+          "$description": "エラー・削除の文字。アプリの red-600（最多の 28 回）から red-700 に変えた。red-50 の背景の上で red-600 は 4.36:1 で基準（4.5:1）に届かないため",
           "$extensions": {
             "kumiko": {
               "on": ["color-status-danger-bg", "color-surface-default"]
@@ -244,12 +244,12 @@
         "bg": {
           "$value": "{color.red.50}",
           "$type": "color",
-          "$description": "エラー・損失・削除の背景。アプリの red-50 に対応"
+          "$description": "エラー・削除の背景。アプリの red-50 に対応"
         },
         "border": {
           "$value": "{color.red.200}",
           "$type": "color",
-          "$description": "エラー・損失・削除の線。アプリの red-200 に対応"
+          "$description": "エラー・削除の線。アプリの red-200 に対応"
         },
         "solid": {
           "$value": "{color.red.600}",

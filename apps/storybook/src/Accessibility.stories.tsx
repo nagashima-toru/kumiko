@@ -31,7 +31,7 @@ const CRITERIA = [
   ],
   [
     '2.4.13（AAA）',
-    'フォーカスの枠は 2px 以上で、周りと 3:1 以上',
+    'フォーカスの枠は 2px 以上で、フォーカスの有無で同じ画素が 3:1 以上変わる',
     'size-focus-ring-width・color-action-focus-ring',
   ],
   [
@@ -44,7 +44,7 @@ const CRITERIA = [
   [
     '1.4.1（A）',
     '色だけで意味を伝えない',
-    '注意（caution）と警告（warning）、増減（success / danger）は文言・アイコンを添える',
+    '注意（caution）と警告（warning）、成功・エラー（success / danger）は文言・アイコンを添える',
   ],
 ] as const;
 
@@ -73,7 +73,7 @@ function ContrastRow({ fg, bg }: { fg: TokenInfo; bg: TokenInfo }) {
               : undefined,
         }}
       >
-        日本株の分析結果
+        プロフィールを更新しました
       </p>
     </div>
   );
