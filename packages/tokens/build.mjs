@@ -7,7 +7,7 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { displayable, formatHex, parse } from 'culori';
+import { displayable, formatHex, formatHex8, parse } from 'culori';
 import StyleDictionary from 'style-dictionary';
 
 const root = path.dirname(fileURLToPath(import.meta.url));
@@ -50,13 +50,18 @@ export function layerOf(token) {
 }
 
 /**
- * 色の値を hex にする（グラフ・画像・PDF の書き出し用）。CSS では oklch のまま持つ。
+ * 色の値を hex にする（グラフ・画像・PDF の書き出し用）。CSS では oklch のまま持つ。透明度つきの色は #rrggbbaa。
  * sRGB に収まらない色は近い値に丸められるので、丸めたかどうかも返す。
  */
 function toHex(value) {
   const color = typeof value === 'string' ? parse(value) : undefined;
   if (!color) return undefined;
-  return { hex: formatHex(color), rounded: !displayable(color) };
+  // 透明度つきの色（覆いなど）は #rrggbbaa にする。#rrggbb にすると透明度が落ちる
+  const translucent = color.alpha !== undefined && color.alpha < 1;
+  return {
+    hex: translucent ? formatHex8(color) : formatHex(color),
+    rounded: !displayable(color),
+  };
 }
 
 const GAMUT_NOTE =
@@ -163,7 +168,7 @@ StyleDictionary.registerFormat({
     });
     return [
       `// ${HEADER}`,
-      '/** semantic トークンの値（light テーマ）。グラフや画像の書き出しなど、JS で値が要る場合に使う。色は hex（CSS は oklch で、sRGB の外の色は近い値に丸めている）。文字サイズ・行間は rem。 */',
+      '/** semantic トークンの値（light テーマ）。グラフや画像の書き出しなど、JS で値が要る場合に使う。色は hex（CSS は oklch で、sRGB の外の色は近い値に丸めている。透明度つきの色は #rrggbbaa）。文字サイズ・行間は rem。 */',
       'export const tokens = {',
       ...entries,
       '} as const;',

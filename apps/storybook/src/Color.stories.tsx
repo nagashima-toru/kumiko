@@ -90,6 +90,20 @@ export const Semantic: StoryObj = {
       <Group title="線" prefix="color-border-" />
       <Group title="操作" prefix="color-action-" />
       <Section
+        title="覆い（見本）"
+        note="ダイアログ・ドロワーの後ろに敷きます。手前の面の縁が、覆いの重なった背景に対して 3:1 以上になることをテストで確かめています。"
+      >
+        <div className="kd-scrim-sample">
+          <p className="kd-desc">後ろの画面の文字。覆いで暗くなります。</p>
+          <div className="kd-scrim" />
+          <div className="kd-scrim-panel">
+            <strong>ダイアログ</strong>
+            <p className="kd-desc">手前の面は surface-default。覆いの上に文字を直接置きません。</p>
+          </div>
+        </div>
+      </Section>
+      <Group title="覆い（トークン）" prefix="color-overlay-" />
+      <Section
         title="状態（見本）"
         note="文字・背景・線の組み合わせ。success / caution / warning / danger / info"
       >

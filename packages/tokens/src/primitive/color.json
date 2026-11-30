@@ -8,6 +8,14 @@
       "$value": "#000000",
       "$type": "color"
     },
+    "alpha": {
+      "black": {
+        "50": {
+          "$value": "oklch(0% 0 0 / 0.5)",
+          "$type": "color"
+        }
+      }
+    },
     "gray": {
       "50": {
         "$value": "oklch(98.5% 0.002 247.839)",

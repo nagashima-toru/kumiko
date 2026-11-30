@@ -30,7 +30,7 @@ Tailwind の既定の色（`text-gray-500` など）をたくさん使うアプ�
 1. **theme.css で取り込む**: Tailwind の色はそのまま効くので、画面は崩れません。kumiko の semantic（`text-text-primary`・`bg-surface-default` など）も使えるようになります
 2. **base.css を足す**: 既定の見た目が変わります（下の「base.css がすること」）。色を指定しない `border` や、`html` の文字色・背景に頼っている所を見直します
 3. **少しずつ置き換える**: 下の移行表を見て、Tailwind の色を semantic かアプリ独自の色に替えます
-4. **theme-strict.css に替える**: 置き換えが済んだら strict にします。Tailwind の色を書くとクラスが生成されなくなるので、生の色の書き戻りを防げます。消えるのは `white`・`black` を含む Tailwind の色すべてです（`bg-black/50` のような覆いの背景も消えます。エラーにはならず、クラスが作られないだけです）。残るのは `transparent`・`current`・`inherit` だけです。覆いなど kumiko に無い色は、アプリ独自の色で定義します
+4. **theme-strict.css に替える**: 置き換えが済んだら strict にします。Tailwind の色を書くとクラスが生成されなくなるので、生の色の書き戻りを防げます。消えるのは `white`・`black` を含む Tailwind の色すべてです（`bg-black/50` のような覆いの背景も消えます。エラーにはならず、クラスが作られないだけです）。残るのは `transparent`・`current`・`inherit` だけです。覆いは `bg-overlay-scrim` に、そのほか kumiko に無い色はアプリ独自の色に替えてから strict にします
 
 余白（`p-4` など）・大きさ（`w-14`・`max-w-7xl` など）・画面幅（`sm:` など）は Tailwind の基準のままです。kumiko は Tailwind の `--spacing` を変えません。
 
@@ -84,6 +84,7 @@ Tailwind の既定パレットを使ってきたアプリ向けの目安です�
 | `border-gray-300`                                                                 | `border-border-strong`                                                                          | 飾りの線だけ。入力欄など部品の境界は `border-border-control`       |
 | `bg-blue-600`・`text-blue-600`                                                    | `*-action-primary-default`                                                                      |                                                                    |
 | `bg-blue-700`（ホバー）                                                           | `*-action-primary-hover`                                                                        |                                                                    |
+| `bg-black/50`（ダイアログの後ろの覆い）                                           | `bg-overlay-scrim`                                                                              | 覆いの上に文字を直接置かない                                       |
 | `ring-blue-500`                                                                   | `ring-action-focus-ring`                                                                        | 太さは 2px 以上（`ring-2`）                                        |
 | `text-emerald-700`・`bg-emerald-50`・`bg-emerald-600`                             | `status-success-text`・`-bg`・`-solid`                                                          | solid の上に白い文字は載せない                                     |
 | `text-yellow-700`・`bg-yellow-50`                                                 | `status-caution-text`・`-bg`                                                                    |                                                                    |
