@@ -34,7 +34,8 @@ pnpm add @kumiko-ds/tokens
 - `theme.css`: CSS 変数を Tailwind の色・余白などとして登録（`bg-action-primary-default`、`p-inset-md` など）。Tailwind の既定の色は残すので、置き換えの途中でも画面は崩れません
 - `theme-strict.css`: `theme.css` と同じ登録に加え、Tailwind の既定の色（`gray-500`・`white` など）を消します。置き換えが済んだアプリが、生の色の書き戻りを防ぐために使います
 - `base.css`: 境界線の既定色・文字色・背景・フォーカスの隙間の色を semantic にします（`@layer base` なのでアプリの指定が勝ちます）
-- アプリ独自の色（区分・等級・グラフの系列など）は `--color-app-*` の名前で、kumiko の後の `@theme inline` に書きます（別の変数を参照しても dark などの上書きに追従するように）。取り込みの手順・独自の色の決まり・Tailwind の色からの移行表は [docs/adopting.md](./docs/adopting.md) にあります
+- グラフの系列・量・差の色は `color-data-*` を使います（[docs/adopting.md](./docs/adopting.md) の「グラフの色」）
+- アプリ独自の色（区分・等級など）は `--color-app-*` の名前で、kumiko の後の `@theme inline` に書きます（別の変数を参照しても dark などの上書きに追従するように）。取り込みの手順・独自の色の決まり・Tailwind の色からの移行表は [docs/adopting.md](./docs/adopting.md) にあります
 - アプリが参照してよいのは semantic のトークンだけです（primitive は参照しません）
 - 書体は、アプリが `--font-noto-sans-jp` を用意すれば先頭で使います（Next.js なら `next/font` など）。用意しないアプリでは Noto Sans JP → Hiragino Sans → Yu Gothic → Meiryo の順に落ちます
 

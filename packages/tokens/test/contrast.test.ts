@@ -1,7 +1,14 @@
 import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { wcagContrast } from 'culori';
+import {
+  differenceEuclidean,
+  filterDeficiencyDeuter,
+  filterDeficiencyProt,
+  oklch,
+  parse,
+  wcagContrast,
+} from 'culori';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 // @ts-expect-error build.mjs は型定義を持たない JS ファイル
 import { build } from '../build.mjs';
@@ -46,7 +53,8 @@ const isNonTextToken = (t: Meta) =>
   t.layer === 'semantic' &&
   (t.name === 'color-action-focus-ring' ||
     t.name === 'color-border-control' ||
-    /^color-status-.+-solid$/.test(t.name));
+    /^color-status-.+-solid$/.test(t.name) ||
+    /^color-data-categorical-/.test(t.name));
 
 const failuresOf = (fgs: Meta[], fallback: number) => {
   const failures: string[] = [];
@@ -173,5 +181,83 @@ describe('文字・フォーカス・動き・押せる大きさ', () => {
     expect(durations.length).toBeGreaterThan(0);
     expect(block).not.toMatch(/: 0ms;/);
     for (const t of durations) expect(block, t.name).toContain(`--ds-${t.name}: 0.01ms;`);
+  });
+});
+
+describe('グラフの色（color-data-*）', () => {
+  // 色の差は OKLab のユークリッド距離 ×100。色覚の違いは Machado ら（2009）のシミュレーション（強さ 1.0）
+  const distance = differenceEuclidean('oklab');
+  const protan = filterDeficiencyProt(1);
+  const deutan = filterDeficiencyDeuter(1);
+  /** 隣り合う系列の見分けやすさの基準（色覚の違いのシミュレーション後・そのまま） */
+  const CVD_MIN = 8;
+  const NORMAL_MIN = 15;
+  const hexOf = (name: string) => tokens.get(name)!.hex!;
+  const group = (prefix: string) =>
+    [...tokens.values()].filter((t) => t.layer === 'semantic' && t.name.startsWith(prefix));
+  const separation = (hexA: string, hexB: string) => {
+    const [a, b] = [parse(hexA)!, parse(hexB)!];
+    return {
+      cvd: Math.min(distance(protan(a), protan(b)), distance(deutan(a), deutan(b))) * 100,
+      normal: distance(a, b) * 100,
+    };
+  };
+
+  it('分類の色は 8 色で、名前は 1〜8 の順', () => {
+    expect(group('color-data-categorical-').map((t) => t.name)).toEqual(
+      Array.from({ length: 8 }, (_, i) => `color-data-categorical-${i + 1}`),
+    );
+  });
+
+  it('分類の色は、隣り合う番号どうしが色覚の違いがあっても見分けられる', () => {
+    const names = group('color-data-categorical-').map((t) => t.name);
+    const failures = names.slice(1).flatMap((name, i) => {
+      const { cvd, normal } = separation(hexOf(names[i]!), hexOf(name));
+      return cvd >= CVD_MIN && normal >= NORMAL_MIN
+        ? []
+        : [`${names[i]} と ${name}: 色覚 ${cvd.toFixed(1)}・通常 ${normal.toFixed(1)}`];
+    });
+    expect(failures).toEqual([]);
+  });
+
+  it('分類の色の 1〜3 番は、どの 2 色も見分けられる（散布図など、どれも隣り合いうるグラフ用）', () => {
+    const names = [1, 2, 3].map((i) => `color-data-categorical-${i}`);
+    for (const [a, b] of [
+      [0, 1],
+      [0, 2],
+      [1, 2],
+    ] as const) {
+      const { cvd, normal } = separation(hexOf(names[a]!), hexOf(names[b]!));
+      expect(cvd, `${names[a]} と ${names[b]}`).toBeGreaterThanOrEqual(CVD_MIN);
+      expect(normal, `${names[a]} と ${names[b]}`).toBeGreaterThanOrEqual(NORMAL_MIN);
+    }
+  });
+
+  it('分類の色は、状態の塗り（status の solid）と同じ色を使わない', () => {
+    const solids = new Set(
+      group('color-status-')
+        .filter((t) => t.name.endsWith('-solid'))
+        .map((t) => t.ref),
+    );
+    for (const t of group('color-data-categorical-')) expect(solids.has(t.ref), t.name).toBe(false);
+  });
+
+  it('量の段階は 1 色で、番号が大きいほど暗い', () => {
+    const steps = group('color-data-sequential-');
+    expect(steps.length).toBe(5);
+    const lightness = steps.map((t) => oklch(t.hex!)!.l);
+    for (let i = 1; i < lightness.length; i++) {
+      expect(lightness[i]!, steps[i]!.name).toBeLessThan(lightness[i - 1]! - 0.06);
+    }
+    expect(new Set(steps.map((t) => t.ref!.replace(/-\d+$/, ''))).size).toBe(1);
+  });
+
+  it('差の段階は、両側が同じ数で、同じ番号どうしの明るさがそろい、真ん中は色相を持たない', () => {
+    const l = (k: string) => oklch(hexOf(`color-data-diverging-${k}`))!.l;
+    for (const k of ['1', '2'])
+      expect(Math.abs(l(`low-${k}`) - l(`high-${k}`)), k).toBeLessThan(0.03);
+    expect(l('low-2')).toBeLessThan(l('low-1'));
+    expect(l('high-2')).toBeLessThan(l('high-1'));
+    expect(oklch(hexOf('color-data-diverging-mid'))!.c).toBeLessThan(0.02);
   });
 });

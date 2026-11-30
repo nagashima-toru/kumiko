@@ -59,6 +59,21 @@ function StatusSample({ id, label, text }: { id: string; label: string; text: st
   );
 }
 
+/** 色の帯（並び順のまま）。グラフの色の順序・濃淡を一目で見るための見本 */
+function Ramp({ prefix }: { prefix: string }) {
+  const tokens = semanticTokens(prefix);
+  return (
+    <div className="kd-ramp" role="img" aria-label={`${prefix}* の並び`}>
+      {tokens.map((token) => (
+        <div key={token.name} className="kd-ramp-step">
+          <div className="kd-ramp-swatch" style={{ background: varOf(token) }} />
+          <span className="kd-value">{token.name.slice(prefix.length)}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export const Semantic: StoryObj = {
   name: '色（semantic）',
   render: () => (
@@ -101,6 +116,36 @@ export const Semantic: StoryObj = {
           </li>
         </ul>
       </Section>
+      <Section
+        title="グラフ（並び）"
+        note="分類（系列）・量の段階・差の段階。分類は 1 番から順に割り当て、8 系列を超えたら「その他」にまとめます。"
+      >
+        <Ramp prefix="color-data-categorical-" />
+        <Ramp prefix="color-data-sequential-" />
+        <Ramp prefix="color-data-diverging-" />
+      </Section>
+      <Section title="グラフの色の使い方（色だけで伝えない）">
+        <ul className="kd-list">
+          <li>
+            系列には凡例か系列名のラベルを必ず添えます（WCAG
+            1.4.1）。数値・ラベルの文字は系列の色ではなく text の色で書きます。
+          </li>
+          <li>
+            分類の色は、隣り合う番号どうしが色覚の違いがあっても見分けられることと、白地で 3:1
+            以上であることをテストで確かめています。散布図など、どの 2 色も隣り合いうるグラフでは 3
+            系列までにします。
+          </li>
+          <li>
+            量・差の淡い段階は背景に対して 3:1
+            に届きません。値を数字のラベル・表・凡例の目盛りでも示します。
+          </li>
+          <li>
+            状態（成功・エラーなど）を表す系列には、分類の色ではなく状態の色を使います。1
+            つのグラフで両方を混ぜません。
+          </li>
+        </ul>
+      </Section>
+      <Group title="グラフ（トークン）" prefix="color-data-" />
       <Group
         title="状態（トークン）"
         note="値の hex は tokens.ts と同じ（グラフ・画像の書き出し用）。CSS は Tailwind v4 と同じ oklch で持ちます。"
