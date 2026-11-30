@@ -58,6 +58,8 @@ pnpm format     # prettier --write
 ```
 
 - バージョンは Changesets（semver、0.x から）。変更を入れる PR には `pnpm changeset` で変更メモを足す
+  - npm に初めて公開するまで（0.0.x の間）は、機能追加も含めて changeset は patch にする
+  - 公開した後は Semantic Versioning に従う（互換を壊す変更は major、機能追加は minor、修正は patch）。1.0.0 までの 0.x の扱いは公開時に決める
 - 依存の更新は Dependabot の PR（`.github/dependabot.yml`）で受ける。Dependabot の PR には changeset が付かない。開発用の依存（devDependencies）だけの更新なら changeset は要らない。アクションは SHA で固定し、行末に版のコメントを付ける
 - 各パッケージの `package.json` の `files` は `dist` のみ（tokens は中間ファイルの `dist/tokens.ts` を除く）
 - `typecheck` は先に tokens を build する（react が tokens の `dist` を参照するようになっても、clone 直後に落ちないため）
