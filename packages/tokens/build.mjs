@@ -30,11 +30,14 @@ const TAILWIND_VARIABLE = {
   shadow: (rest) => `--shadow-${rest}`,
   // 押せる部品の大きさだけ h-target-default などで使えるようにする（フォーカスの枠の太さなどは登録しない）
   size: (rest) => (rest.startsWith('target-') ? `--spacing-${rest}` : null),
-  // 動きの時間は prefers-reduced-motion で 0 になる CSS 変数として使う（Tailwind の名前空間に無い）
-  'motion-duration': () => null,
+  // duration-fast / duration-normal / duration-slow で使えるようにする（Tailwind v4 の duration-* は --transition-duration-* を読む）
+  'motion-duration': (rest) => `--transition-duration-${rest}`,
   // メディアクエリの中では var() が使えないため登録しない（Tailwind の既定 sm / md / lg と同じ値）
   breakpoint: () => null,
 };
+
+/** prefers-reduced-motion: reduce のときの動きの時間。0ms にしない（transitionend が発火しなくなるため） */
+export const REDUCED_MOTION_DURATION = '0.01ms';
 
 const HEADER = '自動生成ファイル。直接編集しない（packages/tokens/src を編集して build する）。';
 
@@ -210,14 +213,15 @@ export async function build(outDir = path.join(root, 'dist')) {
   const [darkOutput] = await dark.formatPlatform('css');
   const hasDark = Boolean(darkOutput?.output);
 
-  // 動きを減らす設定（WCAG 2.3.3）: 動きの時間は 0 にする
+  // 動きを減らす設定（WCAG 2.3.3）: 動きの時間をほぼ 0 にする。
+  // 0ms だと transition の長さが 0 になり transitionend が発火しないので、見た目は 0 と同じ 0.01ms にする
   const { allTokens } = await light.getPlatformTokens('css');
   const motion = allTokens.filter(
     (token) => layerOf(token) === 'semantic' && token.path[0] === 'motion-duration',
   );
   const reducedMotion = motion.length
     ? `@media (prefers-reduced-motion: reduce) {\n  :root {\n${motion
-        .map((token) => `    --${token.name}: 0ms;`)
+        .map((token) => `    --${token.name}: ${REDUCED_MOTION_DURATION};`)
         .join('\n')}\n  }\n}\n`
     : '';
 

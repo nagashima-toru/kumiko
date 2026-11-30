@@ -166,7 +166,7 @@
         "solid": {
           "$value": "{color.emerald.600}",
           "$type": "color",
-          "$description": "成功の塗り・アイコン。アプリの emerald-600 に対応。意味を伝えるアイコン・線に使うときは背景に対して 3:1 以上（WCAG 1.4.11）",
+          "$description": "成功の塗り・アイコン。アプリの emerald-600 に対応。白い文字（text-inverse）は載せない（3.65:1 で 4.5:1 に届かない）。文字は status-success-text を使い、塗りの上に文字が要る用途は別のトークンを足してから使う。意味を伝えるアイコン・線に使うときは背景に対して 3:1 以上（WCAG 1.4.11）",
           "$extensions": {
             "kumiko": {
               "on": ["color-surface-default", "color-surface-canvas"],
@@ -221,7 +221,7 @@
         "solid": {
           "$value": "{color.orange.600}",
           "$type": "color",
-          "$description": "警告の塗り・アイコン。アプリの orange-500 から orange-600 に変えた（orange-500 は白地で 2.89:1 で、意味を伝えるアイコンの 3:1 に届かないため）。意味を伝えるアイコン・線に使うときは背景に対して 3:1 以上（WCAG 1.4.11）",
+          "$description": "警告の塗り・アイコン。アプリの orange-500 から orange-600 に変えた（orange-500 は白地で 2.89:1 で、意味を伝えるアイコンの 3:1 に届かないため）。白い文字（text-inverse）は載せない（3.60:1 で 4.5:1 に届かない）。文字は status-warning-text を使い、塗りの上に文字が要る用途は別のトークンを足してから使う。意味を伝えるアイコン・線に使うときは背景に対して 3:1 以上（WCAG 1.4.11）",
           "$extensions": {
             "kumiko": {
               "on": ["color-surface-default", "color-surface-canvas"],
@@ -254,7 +254,7 @@
         "solid": {
           "$value": "{color.red.600}",
           "$type": "color",
-          "$description": "削除ボタンなど危険な操作の塗り。アプリの red-600 に対応。意味を伝えるアイコン・線に使うときは背景に対して 3:1 以上（WCAG 1.4.11）",
+          "$description": "削除ボタンなど危険な操作の塗り。アプリの red-600 に対応。白い文字（text-inverse）を載せてよい塗りは、status の solid ではこれだけ（4.77:1）。意味を伝えるアイコン・線に使うときは背景に対して 3:1 以上（WCAG 1.4.11）",
           "$extensions": {
             "kumiko": {
               "on": ["color-surface-default", "color-surface-canvas"],

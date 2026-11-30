@@ -24,7 +24,7 @@
 - 文字: 本文（`text-primary`・`text-secondary`・`text-strong`）は 7:1 以上（1.4.6）、それ以外の文字は 4.5:1 以上（1.4.3）。`text-disabled` は無効の部品と飾り専用で対象外
 - 意味を伝えるアイコン・線・部品の境界・フォーカスの輪は 3:1 以上（1.4.11）。本文の行間は 1.5 倍以上（1.4.8）
 - フォーカスの枠は 2px 以上（2.4.13）。押せる部品は 44px（2.5.5）、密な操作でも 24px 以上（2.5.8）
-- 動きの時間は `prefers-reduced-motion: reduce` で 0 にする（2.3.3）。注意と警告など、色だけで区別しない（1.4.1）
+- 動きの時間は `prefers-reduced-motion: reduce` でほぼ 0（`0.01ms`。0ms だと `transitionend` が発火しない）にする（2.3.3）。注意と警告など、色だけで区別しない（1.4.1）
 - **トークンを足す・値を変えるときは、コントラストのテスト（`packages/tokens/test/contrast.test.ts`）を通す**。文字の色や線の色のトークンには、想定する背景を `$extensions.kumiko.on` に書き（本文は `minContrast: 7`、非文字は `3`）、説明にも使いどころを書く
 - 基準の一覧は Storybook の「アクセシビリティの基準」のページ
 
@@ -43,7 +43,7 @@
 - 既定値のトークンには状態名 `default` を付ける（JSON で 1 つのノードが値と子を両方持てないため）
 - CSS 変数は `--ds-` を頭に付ける（`--ds-color-action-primary-hover`）
 - テーマは light が既定。dark は `src/themes/dark.json` で semantic を上書きし、`[data-theme="dark"]` に出力する
-- 出力は `packages/tokens/dist/`（git 管理外）: `tokens.css`（CSS 変数。色は Tailwind v4 と同じ oklch）・`theme.css`（Tailwind CSS v4 の `@theme`。semantic のみ登録。画面幅は登録しない）・`tokens.ts`（JS 用の定数と型。色は hex に丸める）
+- 出力は `packages/tokens/dist/`（git 管理外）: `tokens.css`（CSS 変数。色は Tailwind v4 と同じ oklch）・`theme.css`（Tailwind CSS v4 の `@theme`。semantic のみ登録。動きの時間は `duration-fast` などで使える。画面幅は登録しない）・`tokens.ts`（JS 用の定数と型。色は hex に丸める）
 - `theme.css` は `--color-*: initial` で Tailwind 標準の色を消す（`bg-blue-600` などで生の色が使えないように）。余白は `p-4` などの基準を残す
 - `tokens.css` には primitive の CSS 変数も出る（semantic が `var()` で参照するため）が、アプリからの参照は禁止。フェーズ1で stylelint の禁止ルール（`--ds-color-(gray|blue|…)-\d+` など）を入れて検出する
 - Tailwind v3 のプリセット（`tailwind-preset.js`）は作らない

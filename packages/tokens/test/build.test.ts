@@ -75,6 +75,14 @@ describe('theme.css', () => {
     expect(css).toContain('--shadow-md: var(--ds-shadow-md);');
   });
 
+  it('動きの時間を duration-fast などで使えるように Tailwind の名前で登録する', async () => {
+    const css = await read('theme.css');
+    for (const size of ['fast', 'normal', 'slow']) {
+      expect(css).toContain(`--transition-duration-${size}: var(--ds-motion-duration-${size});`);
+    }
+    expect(css).not.toMatch(/--transition-duration-\d/);
+  });
+
   it('画面幅は登録しない（メディアクエリの中で var() は使えない）', async () => {
     const css = await read('theme.css');
     expect(css).not.toContain('--breakpoint');
