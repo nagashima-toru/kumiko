@@ -36,7 +36,7 @@ pnpm add @kumiko-ds/tokens
 - `base.css`: 境界線の既定色・文字色・背景・フォーカスの隙間の色を semantic にします（`@layer base` なのでアプリの指定が勝ちます）
 - アプリ独自の色（区分・等級・グラフの系列など）は `--color-app-*` の名前で、kumiko の後の `@theme` に書きます。取り込みの手順・独自の色の決まり・Tailwind の色からの移行表は [docs/adopting.md](./docs/adopting.md) にあります
 - アプリが参照してよいのは semantic のトークンだけです（primitive は参照しません）
-- 書体は、アプリが `next/font` で `--font-noto-sans-jp` を用意する前提で先頭に置いています。用意しないアプリでは Noto Sans JP → Hiragino Sans → Yu Gothic → Meiryo の順に落ちます
+- 書体は、アプリが `--font-noto-sans-jp` を用意すれば先頭で使います（Next.js なら `next/font` など）。用意しないアプリでは Noto Sans JP → Hiragino Sans → Yu Gothic → Meiryo の順に落ちます
 
 JS から値が要る場合（グラフ・画像の書き出し）は定数と型を使います。
 

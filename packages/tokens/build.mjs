@@ -140,6 +140,7 @@ function relativeLuminance(hex: string): number {
 
 /**
  * 2 色のコントラスト比（WCAG 2.2。1〜21）。アプリが足した色の確かめに使う。
+ * 受け付けるのは不透明の hex（#rgb・#rrggbb）だけ。oklch や透明度つきの色は hex に変換してから渡す（それ以外はエラー）。
  * 基準: 本文 7:1（1.4.6）、それ以外の文字 4.5:1（1.4.3）、意味を伝えるアイコン・線・部品の境界 3:1（1.4.11）。
  * @example contrastRatio('#c10007', tokens['color-surface-default']) >= 4.5
  */

@@ -18,7 +18,7 @@ kumiko は特定のアプリ向けではなく、複数のアプリで共通に�
 @import '@kumiko-ds/tokens/base.css';
 
 /* アプリ独自の色は kumiko の後に書く（下の「アプリ独自の色」） */
-@theme {
+@theme inline {
   --color-app-grade-a: var(--app-grade-a);
 }
 ```
@@ -28,8 +28,9 @@ kumiko は特定のアプリ向けではなく、複数のアプリで共通に�
 Tailwind の既定の色（`text-gray-500` など）をたくさん使うアプリでも、一度に置き換えなくて済むようにしています。
 
 1. **theme.css で取り込む**: Tailwind の色はそのまま効くので、画面は崩れません。kumiko の semantic（`text-text-primary`・`bg-surface-default` など）も使えるようになります
-2. **少しずつ置き換える**: 下の移行表を見て、Tailwind の色を semantic かアプリ独自の色に替えます
-3. **theme-strict.css に替える**: 置き換えが済んだら strict にします。Tailwind の色を書くとクラスが生成されなくなるので、生の色の書き戻りを防げます
+2. **base.css を足す**: 既定の見た目が変わります（下の「base.css がすること」）。色を指定しない `border` や、`html` の文字色・背景に頼っている所を見直します
+3. **少しずつ置き換える**: 下の移行表を見て、Tailwind の色を semantic かアプリ独自の色に替えます
+4. **theme-strict.css に替える**: 置き換えが済んだら strict にします。Tailwind の色を書くとクラスが生成されなくなるので、生の色の書き戻りを防げます。消えるのは `white`・`black` を含む Tailwind の色すべてです（`bg-black/50` のような覆いの背景も消えます。エラーにはならず、クラスが作られないだけです）。残るのは `transparent`・`current`・`inherit` だけです。覆いなど kumiko に無い色は、アプリ独自の色で定義します
 
 余白（`p-4` など）・大きさ（`w-14`・`max-w-7xl` など）・画面幅（`sm:` など）は Tailwind の基準のままです。kumiko は Tailwind の `--spacing` を変えません。
 
@@ -37,15 +38,18 @@ Tailwind の既定の色（`text-gray-500` など）をたくさん使うアプ�
 
 - 境界線の既定色を `border-default` にする（Tailwind v4 の既定は文字色と同じ currentColor）
 - `html` の文字色を `text-primary`、背景を `surface-canvas` にする
-- フォーカスの輪と部品の隙間（`ring-offset`）の色を `surface-default` にする（Tailwind の既定は白で、dark で白い隙間が出る）
+- フォーカスの輪と部品の隙間（`ring-offset`）の色を `surface-default` にする（Tailwind の既定は白で、dark で白い隙間が出る）。`surface-canvas` や `surface-subtle` の上では `ring-offset-surface-canvas` などで上書きします
 
-すべて `@layer base` に入っているので、アプリのユーティリティや CSS の指定が勝ちます。
+すべて `@layer base` に入っているので、アプリのユーティリティや CSS の指定が勝ちます。ただし既定の見た目は変わります。とくに色を指定しない `border` は、文字色の濃い線から `border-default` の薄い線になります。
+
+`color-scheme`（フォームの部品やスクロールバーの明暗）は、まだ設定しません。dark テーマの値が入るときに、`[data-theme="dark"]` と合わせて決めます。
 
 ## アプリ独自の色
 
 区分・等級・グラフの系列など、そのアプリにしかない意味の色は、アプリの側で定義します。kumiko には入れません。
 
 - **kumiko の読み込みより後の `@theme` に書く**。theme-strict.css の `--color-*: initial` より前に書くと消えます
+- **別の CSS 変数を参照するときは `@theme inline` にする**。inline でないと、ユーティリティが `:root` で決まった値を使うので、`[data-theme="dark"]` などで一部の要素だけ変数を上書きしても効きません（kumiko 自身も inline にしています）
 - **名前は `--color-app-*` にする**（例 `--color-app-grade-a` → `bg-app-grade-a`）。kumiko の semantic（`text-*`・`surface-*`・`border-*`・`action-*`・`status-*`）と被らないようにするためです。kumiko は `app-` で始まる名前を使いません
 - **用途の名前にする**（`app-grade-a`。`app-orange` にしない）
 - **基準を確かめる**: 文字は 4.5:1（本文は 7:1）、意味を伝えるアイコン・線は 3:1 以上。`@kumiko-ds/tokens` の `contrastRatio` で確かめられます
@@ -56,34 +60,37 @@ import { contrastRatio, tokens } from '@kumiko-ds/tokens';
 contrastRatio('#9a3412', tokens['color-surface-default']) >= 4.5; // 文字として使えるか
 ```
 
+`contrastRatio` が受け付けるのは不透明の hex（`#rgb`・`#rrggbb`）だけです。oklch や透明度つきの色は、hex（不透明）に変換してから測ります。それ以外はエラーになります。
+
 - 色だけで区別しない（WCAG 1.4.1）。区分を色で分けるときは、文字やアイコンも添えます
 - 複数のアプリで同じ意味の色が要るようになったら、kumiko に semantic として足すことを提案してください
 
 ## 移行表（Tailwind の既定の色 → kumiko）
 
-Tailwind の既定パレットを使ってきたアプリ向けの目安です。用途で選んでください（同じ `gray-500` でも、本文なら `text-secondary` にします）。
+Tailwind の既定パレットを使ってきたアプリ向けの目安です。用途で選んでください（同じ `gray-500` でも、本文なら `text-secondary` にします）。表の Tailwind の色は light テーマの値です。kumiko のトークンは dark テーマで値が替わります。
 
-| Tailwind の色                                         | kumiko                                                     | 注意                                                               |
-| ----------------------------------------------------- | ---------------------------------------------------------- | ------------------------------------------------------------------ |
-| `text-gray-900`                                       | `text-text-primary`                                        |                                                                    |
-| `text-gray-700`                                       | `text-text-strong`                                         | `surface-subtle` の上の本文はこれ以上の濃さ                        |
-| `text-gray-600`                                       | `text-text-secondary`                                      |                                                                    |
-| `text-gray-500`                                       | 本文なら `text-text-secondary`、注釈なら `text-text-muted` | gray-500 は本文の 7:1 に届かない                                   |
-| `text-gray-400`                                       | `text-text-disabled`                                       | 無効の部品と飾りだけ                                               |
-| `text-white`（濃い塗りの上）                          | `text-text-inverse`                                        |                                                                    |
-| `bg-gray-50`                                          | `bg-surface-canvas`                                        |                                                                    |
-| `bg-white`                                            | `bg-surface-default`                                       |                                                                    |
-| `bg-gray-100`                                         | `bg-surface-subtle`                                        |                                                                    |
-| `border-gray-200`                                     | `border-border-default`（base.css で既定）                 |                                                                    |
-| `border-gray-300`                                     | `border-border-strong`                                     | 飾りの線だけ。入力欄など部品の境界は `border-border-control`       |
-| `bg-blue-600`・`text-blue-600`                        | `*-action-primary-default`                                 |                                                                    |
-| `bg-blue-700`（ホバー）                               | `*-action-primary-hover`                                   |                                                                    |
-| `ring-blue-500`                                       | `ring-action-focus-ring`                                   | 太さは 2px 以上（`ring-2`）                                        |
-| `text-emerald-700`・`bg-emerald-50`・`bg-emerald-600` | `status-success-text`・`-bg`・`-solid`                     | solid の上に白い文字は載せない                                     |
-| `text-yellow-700`・`bg-yellow-50`                     | `status-caution-text`・`-bg`                               |                                                                    |
-| `text-orange-700`・`bg-orange-100`・`bg-orange-500`   | `status-warning-text`・`-bg`・`-solid`                     | solid は orange-600 相当（orange-500 はアイコンの 3:1 に届かない） |
-| `text-red-600`・`text-red-700`                        | `status-danger-text`                                       | red-50 の背景の上で red-600 は 4.5:1 に届かない                    |
-| `bg-red-50`・`border-red-200`・`bg-red-600`           | `status-danger-bg`・`-border`・`-solid`                    | 白い文字を載せてよい solid は danger だけ                          |
-| `text-blue-800`・`bg-blue-50`                         | `status-info-text`・`-bg`                                  |                                                                    |
+| Tailwind の色                                                                     | kumiko                                                                                          | 注意                                                               |
+| --------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| `text-gray-900`                                                                   | `text-text-primary`                                                                             |                                                                    |
+| `text-gray-700`                                                                   | `text-text-strong`                                                                              | `surface-subtle` の上の本文はこれ以上の濃さ                        |
+| `text-gray-600`                                                                   | `text-text-secondary`                                                                           |                                                                    |
+| `text-gray-500`                                                                   | 本文なら `text-text-secondary`、注釈なら `text-text-muted`                                      | gray-500 は本文の 7:1 に届かない                                   |
+| `text-gray-400`                                                                   | `text-text-disabled`                                                                            | 無効の部品と飾りだけ                                               |
+| `text-white`（濃い塗りの上）                                                      | `text-text-inverse`                                                                             |                                                                    |
+| `bg-gray-50`                                                                      | `bg-surface-canvas`                                                                             |                                                                    |
+| `bg-white`                                                                        | `bg-surface-default`                                                                            |                                                                    |
+| `bg-gray-100`                                                                     | `bg-surface-subtle`                                                                             |                                                                    |
+| `border-gray-200`                                                                 | `border-border-default`（base.css で既定）                                                      |                                                                    |
+| `border-gray-300`                                                                 | `border-border-strong`                                                                          | 飾りの線だけ。入力欄など部品の境界は `border-border-control`       |
+| `bg-blue-600`・`text-blue-600`                                                    | `*-action-primary-default`                                                                      |                                                                    |
+| `bg-blue-700`（ホバー）                                                           | `*-action-primary-hover`                                                                        |                                                                    |
+| `ring-blue-500`                                                                   | `ring-action-focus-ring`                                                                        | 太さは 2px 以上（`ring-2`）                                        |
+| `text-emerald-700`・`bg-emerald-50`・`bg-emerald-600`                             | `status-success-text`・`-bg`・`-solid`                                                          | solid の上に白い文字は載せない                                     |
+| `text-yellow-700`・`bg-yellow-50`                                                 | `status-caution-text`・`-bg`                                                                    |                                                                    |
+| `text-orange-700`・`bg-orange-100`・`bg-orange-500`                               | `status-warning-text`・`-bg`・`-solid`                                                          | solid は orange-600 相当（orange-500 はアイコンの 3:1 に届かない） |
+| `text-red-600`・`text-red-700`                                                    | `status-danger-text`                                                                            | red-50 の背景の上で red-600 は 4.5:1 に届かない                    |
+| `bg-red-50`・`border-red-200`・`bg-red-600`                                       | `status-danger-bg`・`-border`・`-solid`                                                         | 白い文字を載せてよい solid は danger だけ                          |
+| `border-emerald-200`・`border-yellow-200`・`border-orange-200`・`border-blue-200` | `status-success-border`・`status-caution-border`・`status-warning-border`・`status-info-border` | 背景の縁の飾りの線                                                 |
+| `text-blue-800`・`bg-blue-50`                                                     | `status-info-text`・`-bg`                                                                       |                                                                    |
 
 表に無い色（区分・等級・グラフの系列など）は「アプリ独自の色」で定義します。JS で hex が要る場合（グラフ・画像・PDF の書き出し）は `tokens` の値を使います。値は Tailwind v4 の oklch を hex に丸めたもので、Tailwind v3 の hex（`#6b7280` など）とはわずかに違います。

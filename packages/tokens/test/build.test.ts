@@ -55,7 +55,7 @@ describe('theme.css', () => {
 
   it('Tailwind 標準の色は消さない（置き換えの途中でも取り込める）', async () => {
     const css = await read('theme.css');
-    expect(css).not.toContain('initial');
+    expect(css).not.toContain('--color-*: initial');
   });
 
   it('primitive は登録しない', async () => {
@@ -192,6 +192,13 @@ describe('contrastRatio（tokens.ts）', () => {
       expect(contrastRatio(b, a)).toBeCloseTo(contrastRatio(a, b), 10);
     }
     expect(() => contrastRatio('red', '#fff')).toThrow();
+  });
+});
+
+describe('アプリ独自の色の名前（--color-app-*）', () => {
+  it('kumiko は app- で始まる名前を使わない', async () => {
+    const meta = JSON.parse(await read('tokens.meta.json')) as { name: string }[];
+    expect(meta.map((t) => t.name).filter((n) => /^color-app-/.test(n))).toEqual([]);
   });
 });
 

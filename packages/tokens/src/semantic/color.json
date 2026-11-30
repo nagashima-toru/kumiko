@@ -85,12 +85,12 @@
       "default": {
         "$value": "{color.gray.200}",
         "$type": "color",
-        "$description": "通常の線・区切り。表や入力欄の境界など、意味を伝える線には border-control を使う"
+        "$description": "通常の線・区切り・表の罫線。入力欄・ボタンなど部品の境界には border-control を使う"
       },
       "strong": {
         "$value": "{color.gray.300}",
         "$type": "color",
-        "$description": "入力欄などはっきり見せたい飾りの線"
+        "$description": "区切り・枠など、はっきり見せたい飾りの線。入力欄・ボタンなど部品の境界には border-control を使う"
       },
       "control": {
         "$value": "{color.gray.500}",
