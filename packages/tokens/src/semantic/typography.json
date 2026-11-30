@@ -2,48 +2,48 @@
   "font-family": {
     "sans": {
       "$value": "{font-family.jp-sans}",
-      "$description": "本文の書体。Noto Sans JP（アプリが next/font で用意する --font-noto-sans-jp）→ Hiragino Sans → Yu Gothic → Meiryo → sans-serif"
+      "$description": "本文の書体。Noto Sans JP（アプリが用意する --font-noto-sans-jp。無ければ Noto Sans JP の名前で探す）→ Hiragino Sans → Yu Gothic → Meiryo → sans-serif"
     },
     "mono": {
       "$value": "{font-family.system-mono}",
-      "$description": "等幅の書体（コード・数値の桁そろえ）。アプリの font-mono（11 回）に対応"
+      "$description": "等幅の書体（コード・数値の桁そろえ）。Tailwind では font-mono"
     }
   },
   "font-size": {
     "xs": {
       "$value": "{font-size.12}",
       "$type": "dimension",
-      "$description": "text-xs（188 回）。注釈・表・ラベル"
+      "$description": "注釈・表・ラベル。Tailwind では text-xs"
     },
     "sm": {
       "$value": "{font-size.14}",
       "$type": "dimension",
-      "$description": "text-sm（98 回）。本文（小）"
+      "$description": "本文（小）・部品の文字。Tailwind では text-sm"
     },
     "base": {
       "$value": "{font-size.16}",
       "$type": "dimension",
-      "$description": "text-base（8 回）。本文"
+      "$description": "本文。Tailwind では text-base"
     },
     "lg": {
       "$value": "{font-size.18}",
       "$type": "dimension",
-      "$description": "text-lg（20 回）。小見出し"
+      "$description": "小見出し。Tailwind では text-lg"
     },
     "xl": {
       "$value": "{font-size.20}",
       "$type": "dimension",
-      "$description": "text-xl（1 回）"
+      "$description": "中見出し。Tailwind では text-xl"
     },
     "2xl": {
       "$value": "{font-size.24}",
       "$type": "dimension",
-      "$description": "text-2xl（6 回）。見出し"
+      "$description": "見出し。Tailwind では text-2xl"
     },
     "3xl": {
       "$value": "{font-size.30}",
       "$type": "dimension",
-      "$description": "text-3xl。大見出し（アプリでは未使用）"
+      "$description": "大見出し。Tailwind では text-3xl"
     }
   },
   "line-height": {
@@ -92,22 +92,22 @@
     "normal": {
       "$value": "{font-weight.400}",
       "$type": "fontWeight",
-      "$description": "font-normal（5 回）"
+      "$description": "通常の太さ。Tailwind では font-normal"
     },
     "medium": {
       "$value": "{font-weight.500}",
       "$type": "fontWeight",
-      "$description": "font-medium（92 回）"
+      "$description": "やや太い（ラベル・ボタン）。Tailwind では font-medium"
     },
     "semibold": {
       "$value": "{font-weight.600}",
       "$type": "fontWeight",
-      "$description": "font-semibold（50 回）"
+      "$description": "見出しの太さ。Tailwind では font-semibold"
     },
     "bold": {
       "$value": "{font-weight.700}",
       "$type": "fontWeight",
-      "$description": "font-bold（18 回）"
+      "$description": "強い強調。Tailwind では font-bold"
     }
   }
 }

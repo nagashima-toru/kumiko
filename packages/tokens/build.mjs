@@ -1,7 +1,9 @@
-// デザイントークンのビルド。JSON（src/）から dist/ に 3 つの出力を生成する。
-//   tokens.css … CSS 変数（:root と [data-theme="dark"]）
-//   theme.css  … Tailwind CSS v4 の @theme（semantic のみ登録）
-//   tokens.ts  … JS から値が要る場合の定数と型（semantic のみ）
+// デザイントークンのビルド。JSON（src/）から dist/ に生成する。
+//   tokens.css       … CSS 変数（:root と [data-theme="dark"]）
+//   theme.css        … Tailwind CSS v4 の @theme（semantic のみ登録。Tailwind の色は残す）
+//   theme-strict.css … theme.css と同じ登録に加え、Tailwind の色を消す（置き換えが済んだアプリ用）
+//   base.css         … 要素の既定の見た目（境界線の色・文字色・背景・フォーカスの隙間の色）
+//   tokens.ts        … JS から値が要る場合の定数と型（semantic のみ）とコントラスト比の関数
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -63,26 +65,92 @@ const GAMUT_NOTE =
 /** 接頭辞なしのトークン名（例: color-action-primary-hover） */
 const baseName = (token) => token.path.join('-');
 
+/** semantic を Tailwind v4 のテーマ変数として登録する行 */
+function themeLines(dictionary) {
+  const lines = dictionary.allTokens.flatMap((token) => {
+    const [category, ...rest] = token.path;
+    const toVariable = TAILWIND_VARIABLE[category];
+    if (!toVariable) throw new Error(`Tailwind のテーマ変数が未定義のカテゴリ: ${category}`);
+    const variable = toVariable(rest.join('-'));
+    return variable ? [`  ${variable}: var(--${token.name});`] : [];
+  });
+  // 長さを指定しない transition・transition-colors などは --default-transition-duration（Tailwind の既定 150ms）を使う。
+  // 動きを減らす設定（WCAG 2.3.3）でも 150ms が残らないよう、fast（reduce のとき 0.01ms）にする
+  const hasFast = dictionary.allTokens.some((t) => baseName(t) === 'motion-duration-fast');
+  if (hasFast)
+    lines.push(`  --default-transition-duration: var(--${PREFIX}-motion-duration-fast);`);
+  return lines;
+}
+
+// inline: ユーティリティが var(--ds-*) を直接参照し、[data-theme="dark"] の上書きに追従する
 StyleDictionary.registerFormat({
   name: 'kumiko/tailwind-theme',
-  format: ({ dictionary }) => {
-    const lines = dictionary.allTokens.flatMap((token) => {
-      const [category, ...rest] = token.path;
-      const toVariable = TAILWIND_VARIABLE[category];
-      if (!toVariable) throw new Error(`Tailwind のテーマ変数が未定義のカテゴリ: ${category}`);
-      const variable = toVariable(rest.join('-'));
-      return variable ? [`  ${variable}: var(--${token.name});`] : [];
-    });
-    // 長さを指定しない transition・transition-colors などは --default-transition-duration（Tailwind の既定 150ms）を使う。
-    // 動きを減らす設定（WCAG 2.3.3）でも 150ms が残らないよう、fast（reduce のとき 0.01ms）にする
-    const hasFast = dictionary.allTokens.some((t) => baseName(t) === 'motion-duration-fast');
-    if (hasFast)
-      lines.push(`  --default-transition-duration: var(--${PREFIX}-motion-duration-fast);`);
-    // inline: ユーティリティが var(--ds-*) を直接参照し、[data-theme="dark"] の上書きに追従する
-    // --color-*: initial で Tailwind 標準の色を消し、色は semantic だけにする（余白は p-4 などの基準を残す）
-    return `/* ${HEADER} */\n@theme inline {\n  --color-*: initial;\n${lines.join('\n')}\n}\n`;
-  },
+  format: ({ dictionary }) =>
+    `/* ${HEADER} */\n@theme inline {\n${themeLines(dictionary).join('\n')}\n}\n`,
 });
+
+// strict: --color-*: initial で Tailwind 標準の色（gray-500・white など）を消し、色は semantic だけにする。
+// 消したあとに登録しないと kumiko の色まで消えるので、1 つの @theme の先頭に置く。余白は p-4 などの基準を残す
+StyleDictionary.registerFormat({
+  name: 'kumiko/tailwind-theme-strict',
+  format: ({ dictionary }) =>
+    `/* ${HEADER} */\n@theme inline {\n  --color-*: initial;\n${themeLines(dictionary).join('\n')}\n}\n`,
+});
+
+/**
+ * 要素の既定の見た目。Tailwind を使わないアプリでも効くように素の CSS で書き、
+ * アプリの指定（ユーティリティ・アプリの CSS）が勝つよう @layer base に入れる。
+ * Tailwind v4 は同じ名前の base 層にまとめる。
+ */
+export const BASE_CSS = `/* ${HEADER} */
+@layer base {
+  /* 境界線の既定色。Tailwind v4 の既定（currentColor）だと border だけで濃い線になるため */
+  *,
+  ::before,
+  ::after,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--${PREFIX}-color-border-default);
+  }
+
+  html {
+    color: var(--${PREFIX}-color-text-primary);
+    background-color: var(--${PREFIX}-color-surface-canvas);
+  }
+
+  /* フォーカスの輪と部品の隙間（ring-offset）の色。Tailwind の既定は白のままで、dark テーマで白い隙間が出るため */
+  * {
+    --tw-ring-offset-color: var(--${PREFIX}-color-surface-default);
+  }
+}
+`;
+
+// アプリが自分で足した色（グラフの系列・独自の区分など）も基準を満たすか確かめられるよう、依存なしで公開する
+const CONTRAST_TS = `/** hex（#rgb・#rrggbb）の相対輝度（WCAG 2.2） */
+function relativeLuminance(hex: string): number {
+  const m = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(hex.trim());
+  if (!m) throw new Error(\`hex の色ではありません: \${hex}\`);
+  const h = m[1]!.length === 3 ? [...m[1]!].map((c) => c + c).join('') : m[1]!;
+  const [r, g, b] = [0, 2, 4].map((i) => {
+    const c = Number.parseInt(h.slice(i, i + 2), 16) / 255;
+    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  }) as [number, number, number];
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+/**
+ * 2 色のコントラスト比（WCAG 2.2。1〜21）。アプリが足した色の確かめに使う。
+ * 受け付けるのは不透明の hex（#rgb・#rrggbb）だけ。oklch や透明度つきの色は hex に変換してから渡す（それ以外はエラー）。
+ * 基準: 本文 7:1（1.4.6）、それ以外の文字 4.5:1（1.4.3）、意味を伝えるアイコン・線・部品の境界 3:1（1.4.11）。
+ * @example contrastRatio('#c10007', tokens['color-surface-default']) >= 4.5
+ */
+export function contrastRatio(foreground: string, background: string): number {
+  const [a, b] = [relativeLuminance(foreground), relativeLuminance(background)].sort(
+    (x, y) => y - x,
+  ) as [number, number];
+  return (a + 0.05) / (b + 0.05);
+}
+`;
 
 StyleDictionary.registerFormat({
   name: 'kumiko/typescript',
@@ -107,6 +175,7 @@ StyleDictionary.registerFormat({
       `  return \`var(--${PREFIX}-\${name})\`;`,
       '}',
       '',
+      CONTRAST_TS,
     ].join('\n');
   },
 });
@@ -187,6 +256,11 @@ export async function build(outDir = path.join(root, 'dist')) {
         format: 'kumiko/tailwind-theme',
         filter: (token) => layerOf(token) === 'semantic',
       },
+      {
+        destination: 'theme-strict.css',
+        format: 'kumiko/tailwind-theme-strict',
+        filter: (token) => layerOf(token) === 'semantic',
+      },
       { destination: 'tokens.meta.json', format: 'kumiko/meta' },
       {
         destination: 'tokens.ts',
@@ -243,6 +317,8 @@ export async function build(outDir = path.join(root, 'dist')) {
     await writeFile(path.join(outDir, destination), body);
     written.push(destination);
   }
+  await writeFile(path.join(outDir, 'base.css'), BASE_CSS);
+  written.push('base.css');
   return written;
 }
 
