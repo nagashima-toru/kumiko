@@ -1,17 +1,20 @@
-# リリース。npm のアカウントとスコープが整うまでは手動起動（workflow_dispatch）のみ。
+# リリース。main への push で動く。
 # - リリース待ちの changeset があれば「バージョン更新 PR」を作る（または更新する）
-# - その PR をマージしたあとにもう一度手動起動すると、npm に公開する
-# 公開には GitHub Secret `NPM_TOKEN` が要る。無ければ公開せず失敗で止まる。
-# Trusted Publishing（OIDC）へ移ったら NPM_TOKEN の確認と NPM_TOKEN・NODE_AUTH_TOKEN を外す。
+# - その PR をマージすると（changeset が無く、未公開のバージョンがあると）build して npm に公開する
+# 公開するのは @kumiko-ds/tokens だけ（@kumiko-ds/react は private で、公開の対象外）。
+#
+# 認証: 初回は GitHub Secret `NPM_TOKEN`。無ければ失敗で止まる。
+# Trusted Publishing（OIDC）へ移るときは、下の「NPM_TOKEN（Trusted Publishing に移ったら消す）」の印が付いた行を消すだけでよい。
+# id-token: write はそのまま使う（provenance と OIDC の両方に要る）。
 name: Release
 
 on:
-  workflow_dispatch:
+  push:
+    branches: [main]
+  workflow_dispatch: # 失敗したときの再実行用
 
-permissions:
-  contents: write # バージョン更新 PR のブランチとタグ
-  pull-requests: write # バージョン更新 PR
-  id-token: write # Trusted Publishing / --provenance 用の OIDC トークン
+# ワークフロー全体では何も許さず、ジョブで必要なものだけ許す
+permissions: {}
 
 concurrency:
   group: release
@@ -21,15 +24,22 @@ jobs:
   release:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    permissions:
+      contents: write # バージョン更新 PR のブランチと、公開したバージョンのタグ
+      pull-requests: write # バージョン更新 PR
+      id-token: write # provenance（と Trusted Publishing）用の OIDC トークン
     steps:
+      # NPM_TOKEN（Trusted Publishing に移ったら消す）ここから
       - name: NPM_TOKEN が設定されているか確認
         env:
           NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: |
           if [ -z "$NPM_TOKEN" ]; then
-            echo "::error::GitHub Secret NPM_TOKEN が未設定のため、公開せずに止めます。"
+            echo "::error::GitHub Secret NPM_TOKEN が未設定のため、止めます。"
             exit 1
           fi
+      # NPM_TOKEN（Trusted Publishing に移ったら消す）ここまで
+      # changesets/action がバージョン更新 PR のブランチを push するので、checkout の認証情報は残す
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
@@ -51,6 +61,8 @@ jobs:
           commit: 'リリース: バージョン更新'
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          NPM_CONFIG_PROVENANCE: 'true' # --provenance 相当（publishConfig.provenance にも設定済み）
+          # NPM_TOKEN（Trusted Publishing に移ったら消す）ここから
           NPM_TOKEN: ${{ secrets.NPM_TOKEN }} # changesets/action が ~/.npmrc に書く
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-          NPM_CONFIG_PROVENANCE: 'true' # --provenance 相当（各パッケージの publishConfig にも設定済み）
+          # NPM_TOKEN（Trusted Publishing に移ったら消す）ここまで
