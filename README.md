@@ -21,26 +21,31 @@
 pnpm add @kumiko-ds/tokens
 ```
 
-アプリの CSS で、`tokens.css` のあとに `theme.css` を読み込みます。
+アプリの CSS で、`tokens.css`・`theme.css`・`base.css` の順に読み込みます。
 
 ```css
 @import 'tailwindcss';
 @import '@kumiko-ds/tokens/tokens.css';
-@import '@kumiko-ds/tokens/theme.css';
+@import '@kumiko-ds/tokens/theme.css'; /* 置き換えが済んだら theme-strict.css に替える */
+@import '@kumiko-ds/tokens/base.css';
 ```
 
 - `tokens.css`: CSS 変数（`--ds-color-action-primary-hover` など）。dark は `[data-theme="dark"]` で上書き
-- `theme.css`: CSS 変数を Tailwind の色・余白などとして登録（`bg-action-primary-default`、`p-inset-md` など）
+- `theme.css`: CSS 変数を Tailwind の色・余白などとして登録（`bg-action-primary-default`、`p-inset-md` など）。Tailwind の既定の色は残すので、置き換えの途中でも画面は崩れません
+- `theme-strict.css`: `theme.css` と同じ登録に加え、Tailwind の既定の色（`gray-500`・`white` など）を消します。置き換えが済んだアプリが、生の色の書き戻りを防ぐために使います
+- `base.css`: 境界線の既定色・文字色・背景・フォーカスの隙間の色を semantic にします（`@layer base` なのでアプリの指定が勝ちます）
+- アプリ独自の色（区分・等級・グラフの系列など）は `--color-app-*` の名前で、kumiko の後の `@theme` に書きます。取り込みの手順・独自の色の決まり・Tailwind の色からの移行表は [docs/adopting.md](./docs/adopting.md) にあります
 - アプリが参照してよいのは semantic のトークンだけです（primitive は参照しません）
 - 書体は、アプリが `next/font` で `--font-noto-sans-jp` を用意する前提で先頭に置いています。用意しないアプリでは Noto Sans JP → Hiragino Sans → Yu Gothic → Meiryo の順に落ちます
 
 JS から値が要る場合（グラフ・画像の書き出し）は定数と型を使います。
 
 ```ts
-import { tokens, cssVar } from '@kumiko-ds/tokens';
+import { contrastRatio, cssVar, tokens } from '@kumiko-ds/tokens';
 
 tokens['color-action-primary-default']; // '#155dfc'（hex。CSS は oklch）
 cssVar('color-action-primary-default'); // 'var(--ds-color-action-primary-default)'
+contrastRatio('#9a3412', tokens['color-surface-default']); // アプリが足した色のコントラスト比（WCAG）
 ```
 
 ## トークンの一覧の見方
@@ -49,8 +54,8 @@ Storybook の「トークン」に、色・文字・余白・角丸・影・画�
 
 - 見本・名前（`color-text-primary`）・値・使いどころ（説明）を載せています。名前の前に `--ds-` を付けると CSS 変数です
 - 色の「← color-gray-900」は、参照している primitive です。**アプリが参照してよいのは semantic だけ**で、primitive の CSS 変数を直接使うと stylelint が検出します（`pnpm lint`）
-- 余白の段階の番号は Tailwind の `p-4` などと同じです（`space-4` = 16px）
-- 値の元は Tailwind v4 の既定パレットです。CSS（`tokens.css`）は oklch のまま、`tokens.ts` だけ hex に丸めます（sRGB の外の色は近い値になります）。説明に、対応するアプリ側の色を書いています
+- 余白の段階の番号は Tailwind の `p-4` などと同じです（`space-4` = 16px）。Tailwind を使わない CSS から使うためのもので、`theme.css` には登録しません
+- 値の元は Tailwind v4 の既定パレットです。CSS（`tokens.css`）は oklch のまま、`tokens.ts` だけ hex に丸めます（sRGB の外の色は近い値になります）。Tailwind の色との対応は [docs/adopting.md](./docs/adopting.md) の移行表にあります
 - 文字の色は、説明にある背景の上でコントラスト 4.5:1 以上になることをテストで確かめています。`color-text-disabled` は無効の部品と飾り専用です
 - 文字サイズ・行間は rem です（ブラウザの文字サイズ設定に追従します）。画面幅（sm / md / lg）は Tailwind の既定と同じなので `theme.css` には登録せず、`tokens.ts` にだけ値があります
 - 手元で見るには `pnpm --filter kumiko-storybook dev`

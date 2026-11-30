@@ -13,7 +13,9 @@
       "default": "./dist/tokens.js"
     },
     "./tokens.css": "./dist/tokens.css",
-    "./theme.css": "./dist/theme.css"
+    "./theme.css": "./dist/theme.css",
+    "./theme-strict.css": "./dist/theme-strict.css",
+    "./base.css": "./dist/base.css"
   },
   "files": [
     "dist",

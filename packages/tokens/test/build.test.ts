@@ -1,6 +1,7 @@
 import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
+import { wcagContrast } from 'culori';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 // @ts-expect-error build.mjs は型定義を持たない JS ファイル
 import { build } from '../build.mjs';
@@ -52,9 +53,9 @@ describe('theme.css', () => {
     expect(css).toContain('--spacing-inset-md: var(--ds-space-inset-md);');
   });
 
-  it('Tailwind 標準の色を消す', async () => {
+  it('Tailwind 標準の色は消さない（置き換えの途中でも取り込める）', async () => {
     const css = await read('theme.css');
-    expect(css).toContain('--color-*: initial;');
+    expect(css).not.toContain('initial');
   });
 
   it('primitive は登録しない', async () => {
@@ -104,6 +105,29 @@ describe('theme.css', () => {
   });
 });
 
+describe('theme-strict.css', () => {
+  it('先頭で Tailwind 標準の色を消し、そのあとに theme.css と同じ登録を持つ', async () => {
+    const [strict, theme] = await Promise.all([read('theme-strict.css'), read('theme.css')]);
+    expect(strict).toMatch(/@theme inline \{\n {2}--color-\*: initial;\n/);
+    expect(strict.replace('  --color-*: initial;\n', '')).toBe(theme);
+  });
+});
+
+describe('base.css', () => {
+  it('境界線の既定色・文字色・背景・フォーカスの隙間の色を semantic で決める', async () => {
+    const css = await read('base.css');
+    expect(css).toContain('@layer base {');
+    expect(css).toContain('border-color: var(--ds-color-border-default);');
+    expect(css).toContain('color: var(--ds-color-text-primary);');
+    expect(css).toContain('background-color: var(--ds-color-surface-canvas);');
+    expect(css).toContain('--tw-ring-offset-color: var(--ds-color-surface-default);');
+  });
+
+  it('primitive を参照しない', async () => {
+    expect(await read('base.css')).not.toMatch(/--ds-color-(gray|blue|white|black)/);
+  });
+});
+
 describe('tokens.ts', () => {
   it('semantic の定数と型を出力する', async () => {
     const ts = await read('tokens.ts');
@@ -123,6 +147,7 @@ describe('tokens.ts', () => {
     const ts = await read('tokens.ts');
     expect(ts).toContain('"color-status-danger-text": "#c10007"');
     expect(ts).toContain('"space-0-5": "2px"');
+    expect(ts).toContain('"space-inset-md": "16px"');
     expect(ts).toContain('"space-5": "20px"');
     expect(ts).toContain('"font-size-sm": "0.875rem"');
     expect(ts).toContain('"breakpoint-md": "768px"');
@@ -148,5 +173,41 @@ describe('tokens.meta.json（Storybook 用）', () => {
       expect(primitiveNames.has(t.ref as string), `${t.name} → ${t.ref}`).toBe(true);
       expect(t.description, t.name).not.toBe('');
     }
+  });
+});
+
+describe('contrastRatio（tokens.ts）', () => {
+  it('WCAG のコントラスト比を返す（culori と同じ値）', async () => {
+    const { contrastRatio } = (await import(path.join(outDir, 'tokens.ts'))) as {
+      contrastRatio: (a: string, b: string) => number;
+    };
+    expect(contrastRatio('#000', '#fff')).toBeCloseTo(21, 5);
+    expect(contrastRatio('#ffffff', '#ffffff')).toBeCloseTo(1, 5);
+    for (const [a, b] of [
+      ['#c10007', '#fef2f2'],
+      ['#6a7282', '#f9fafb'],
+      ['#2b7fff', '#ffffff'],
+    ] as const) {
+      expect(contrastRatio(a, b)).toBeCloseTo(wcagContrast(a, b), 5);
+      expect(contrastRatio(b, a)).toBeCloseTo(contrastRatio(a, b), 10);
+    }
+    expect(() => contrastRatio('red', '#fff')).toThrow();
+  });
+});
+
+describe('説明は特定のアプリに依らない', () => {
+  it('semantic の説明に、アプリでの使用回数や「アプリの〜に対応」を書かない', async () => {
+    const meta = JSON.parse(await read('tokens.meta.json')) as {
+      name: string;
+      layer: string;
+      description: string;
+    }[];
+    const found = meta
+      .filter((t) => t.layer === 'semantic')
+      .filter((t) =>
+        /\d+ 回|アプリの .+ に対応|アプリでは未使用|から変更した|から変えた/.test(t.description),
+      )
+      .map((t) => t.name);
+    expect(found).toEqual([]);
   });
 });

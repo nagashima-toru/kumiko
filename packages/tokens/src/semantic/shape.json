@@ -3,49 +3,49 @@
     "sm": {
       "$value": "{radius.4}",
       "$type": "dimension",
-      "$description": "アプリの rounded（既定、44 回）。Tailwind v4 の rounded-sm。接尾辞なしの rounded は Tailwind が値を直に持つので追従しない（値は同じ）"
+      "$description": "小さな部品（ボタン・入力欄・バッジ）の角。Tailwind では rounded-sm。接尾辞なしの rounded は Tailwind が値を直に持つので追従しない（値は同じ）"
     },
     "md": {
       "$value": "{radius.6}",
       "$type": "dimension",
-      "$description": "rounded-md（14 回）"
+      "$description": "中くらいの部品（メニュー・ポップオーバー）の角。Tailwind では rounded-md"
     },
     "lg": {
       "$value": "{radius.8}",
       "$type": "dimension",
-      "$description": "rounded-lg（45 回）。カードなど"
+      "$description": "カード・パネルの角。Tailwind では rounded-lg"
     },
     "xl": {
       "$value": "{radius.12}",
       "$type": "dimension",
-      "$description": "rounded-xl（11 回）"
+      "$description": "ダイアログなど大きな面の角。Tailwind では rounded-xl"
     },
     "full": {
       "$value": "{radius.pill}",
       "$type": "dimension",
-      "$description": "rounded-full（13 回）。丸・ピル型"
+      "$description": "丸・ピル型。Tailwind では rounded-full"
     }
   },
   "shadow": {
     "sm": {
       "$value": "{shadow.level.1}",
       "$type": "shadow",
-      "$description": "shadow-sm（9 回）。Tailwind v4 の値（v3 の shadow と同じ）"
+      "$description": "わずかな浮き（カード・入力欄）。Tailwind では shadow-sm（v4 の値。v3 の shadow と同じ）"
     },
     "md": {
       "$value": "{shadow.level.2}",
       "$type": "shadow",
-      "$description": "shadow-md（1 回）"
+      "$description": "小さく浮く面（ドロップダウン）。Tailwind では shadow-md"
     },
     "lg": {
       "$value": "{shadow.level.3}",
       "$type": "shadow",
-      "$description": "shadow-lg（4 回）"
+      "$description": "浮く面（ポップオーバー・メニュー）。Tailwind では shadow-lg"
     },
     "xl": {
       "$value": "{shadow.level.4}",
       "$type": "shadow",
-      "$description": "shadow-xl（6 回）。ダイアログなど"
+      "$description": "最も手前の面（ダイアログ）。Tailwind では shadow-xl"
     }
   },
   "breakpoint": {

@@ -16,6 +16,7 @@
 - **main に直接 push しない**: 必ずブランチを切って PR にする。マージはレビューのあとに指揮役が行う
 - **色や余白の生の値を部品に書かない**: `#2563eb` や `16px` を部品のコードに直接書かず、トークンを使う
 - **アプリが参照してよいのは semantic だけ**: primitive はアプリ・部品から参照禁止
+- **特定のアプリに寄せない**: kumiko は汎用。トークンの説明に、特定のアプリでの使用回数・「アプリの〜に対応」・変更の経緯を書かない（テストで検出）。Tailwind の色との対応は `docs/adopting.md` の移行表に書く。1 つのアプリにしかない意味の色（区分・等級など）は kumiko に入れず、アプリが `--color-app-*` で定義する（kumiko は `app-` で始まる名前を使わない）
 
 ## アクセシビリティ
 
@@ -43,8 +44,9 @@
 - 既定値のトークンには状態名 `default` を付ける（JSON で 1 つのノードが値と子を両方持てないため）
 - CSS 変数は `--ds-` を頭に付ける（`--ds-color-action-primary-hover`）
 - テーマは light が既定。dark は `src/themes/dark.json` で semantic を上書きし、`[data-theme="dark"]` に出力する
-- 出力は `packages/tokens/dist/`（git 管理外）: `tokens.css`（CSS 変数。色は Tailwind v4 と同じ oklch）・`theme.css`（Tailwind CSS v4 の `@theme`。semantic のみ登録。動きの時間は `duration-fast` などで使える。長さを指定しない `transition` の既定（`--default-transition-duration`）は fast（reduce で 0.01ms）。開閉など大きな動きには `duration-normal` などを付ける。画面幅は登録しない）・`tokens.ts`（JS 用の定数と型。色は hex に丸める）
-- `theme.css` は `--color-*: initial` で Tailwind 標準の色を消す（`bg-blue-600` などで生の色が使えないように）。余白は `p-4` などの基準を残す
+- 出力は `packages/tokens/dist/`（git 管理外）: `tokens.css`（CSS 変数。色は Tailwind v4 と同じ oklch）・`base.css`（要素の既定: 境界線の色・文字色・背景・ring-offset の色。`@layer base`）・`theme.css`（Tailwind CSS v4 の `@theme`。semantic のみ登録。動きの時間は `duration-fast` などで使える。長さを指定しない `transition` の既定（`--default-transition-duration`）は fast（reduce で 0.01ms）。開閉など大きな動きには `duration-normal` などを付ける。画面幅は登録しない）・`theme-strict.css`（theme.css と同じ登録＋Tailwind 標準の色を消す）・`tokens.ts`（JS 用の定数と型。色は hex に丸める。アプリが足した色を確かめる `contrastRatio` も出す）
+- Tailwind 標準の色を消す（`--color-*: initial`）のは `theme-strict.css` だけ。`theme.css` は残す（アプリが置き換えの途中でも取り込めるように。置き換えが済んだら strict に替える）。どちらも余白は `p-4` などの基準を残し、`--spacing` を変えない
+- 数字の余白の段階（`space-4` など）は Tailwind を使わない CSS 向け。`theme.css` には登録しない
 - `tokens.css` には primitive の CSS 変数も出る（semantic が `var()` で参照するため）が、アプリからの参照は禁止。フェーズ1で stylelint の禁止ルール（`--ds-color-(gray|blue|…)-\d+` など）を入れて検出する
 - Tailwind v3 のプリセット（`tailwind-preset.js`）は作らない
 
