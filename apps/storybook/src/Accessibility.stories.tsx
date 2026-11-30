@@ -101,7 +101,12 @@ export const Standards: StoryObj = {
     const inverse = tokenByName('color-text-inverse');
     const solidRows = semanticTokens('color-status-')
       .filter((t) => t.name.endsWith('-solid') && t.hex && inverse?.hex)
-      .map((solid) => ({ solid, ratio: contrastRatio(inverse!.hex!, solid.hex!) }));
+      .map((solid) => ({
+        solid,
+        ratio: contrastRatio(inverse!.hex!, solid.hex!),
+        // 載せてよいかは text-inverse の想定する背景（on）で決まる。比だけで判定しない
+        allowed: inverse!.on.includes(solid.name),
+      }));
     return (
       <Page
         title="アクセシビリティの基準"
@@ -135,15 +140,17 @@ export const Standards: StoryObj = {
           note="text-inverse と status の solid の比を、tokens.meta.json の値から計算して表示します（色を変えると自動で変わります）。4.5:1 に届かない塗りには白い文字を載せません。"
         >
           <div className="kd-grid">
-            {solidRows.map(({ solid, ratio }) => (
+            {solidRows.map(({ solid, ratio, allowed }) => (
               <div className="kd-card" key={solid.name}>
                 <div className="kd-name">{solid.name}</div>
                 <div
                   className="kd-value"
-                  style={{ color: ratio >= 4.5 ? undefined : 'var(--ds-color-status-danger-text)' }}
+                  style={{ color: allowed ? undefined : 'var(--ds-color-status-danger-text)' }}
                 >
                   白い文字との比 {ratio.toFixed(2)}:1{' '}
-                  {ratio >= 4.5 ? '○ 載せてよい' : '× 載せない（4.5:1 未満）'}
+                  {allowed
+                    ? '○ 載せてよい'
+                    : `× 載せない${ratio < 4.5 ? '（4.5:1 未満）' : '（text-inverse の背景に入っていない）'}`}
                 </div>
                 <p
                   className="kd-sample"

@@ -43,7 +43,7 @@
 - 既定値のトークンには状態名 `default` を付ける（JSON で 1 つのノードが値と子を両方持てないため）
 - CSS 変数は `--ds-` を頭に付ける（`--ds-color-action-primary-hover`）
 - テーマは light が既定。dark は `src/themes/dark.json` で semantic を上書きし、`[data-theme="dark"]` に出力する
-- 出力は `packages/tokens/dist/`（git 管理外）: `tokens.css`（CSS 変数。色は Tailwind v4 と同じ oklch）・`theme.css`（Tailwind CSS v4 の `@theme`。semantic のみ登録。動きの時間は `duration-fast` などで使える。画面幅は登録しない）・`tokens.ts`（JS 用の定数と型。色は hex に丸める）
+- 出力は `packages/tokens/dist/`（git 管理外）: `tokens.css`（CSS 変数。色は Tailwind v4 と同じ oklch）・`theme.css`（Tailwind CSS v4 の `@theme`。semantic のみ登録。動きの時間は `duration-fast` などで使える。長さを指定しない `transition` の既定（`--default-transition-duration`）は fast（reduce で 0.01ms）。開閉など大きな動きには `duration-normal` などを付ける。画面幅は登録しない）・`tokens.ts`（JS 用の定数と型。色は hex に丸める）
 - `theme.css` は `--color-*: initial` で Tailwind 標準の色を消す（`bg-blue-600` などで生の色が使えないように）。余白は `p-4` などの基準を残す
 - `tokens.css` には primitive の CSS 変数も出る（semantic が `var()` で参照するため）が、アプリからの参照は禁止。フェーズ1で stylelint の禁止ルール（`--ds-color-(gray|blue|…)-\d+` など）を入れて検出する
 - Tailwind v3 のプリセット（`tailwind-preset.js`）は作らない
