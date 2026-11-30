@@ -12,7 +12,7 @@
 
 ## 守ること
 
-- **個人名を入れない**: プロダクトの名前・文書・パッケージ名・コミットの本文に個人名を入れない
+- **個人名を入れない**: プロダクトの名前（リポジトリ名・パッケージ名・npm のスコープ）や文書の署名に個人名を入れない。GitHub のアカウント名が入る URL は対象外
 - **main に直接 push しない**: 必ずブランチを切って PR にする。マージはレビューのあとに指揮役が行う
 - **色や余白の生の値を部品に書かない**: `#2563eb` や `16px` を部品のコードに直接書かず、トークンを使う
 - **アプリが参照してよいのは semantic だけ**: primitive はアプリ・部品から参照禁止
@@ -32,7 +32,7 @@
 - 既定値のトークンには状態名 `default` を付ける（JSON で 1 つのノードが値と子を両方持てないため）
 - CSS 変数は `--ds-` を頭に付ける（`--ds-color-action-primary-hover`）
 - テーマは light が既定。dark は `src/themes/dark.json` で semantic を上書きし、`[data-theme="dark"]` に出力する
-- 出力は `packages/tokens/dist/`（git 管理外）: `tokens.css`（CSS 変数）・`theme.css`（Tailwind CSS v4 の `@theme`。semantic のみ登録）・`tokens.ts`（JS 用の定数と型）
+- 出力は `packages/tokens/dist/`（git 管理外）: `tokens.css`（CSS 変数。色は Tailwind v4 と同じ oklch）・`theme.css`（Tailwind CSS v4 の `@theme`。semantic のみ登録。画面幅は登録しない）・`tokens.ts`（JS 用の定数と型。色は hex に丸める）
 - `theme.css` は `--color-*: initial` で Tailwind 標準の色を消す（`bg-blue-600` などで生の色が使えないように）。余白は `p-4` などの基準を残す
 - `tokens.css` には primitive の CSS 変数も出る（semantic が `var()` で参照するため）が、アプリからの参照は禁止。フェーズ1で stylelint の禁止ルール（`--ds-color-(gray|blue|…)-\d+` など）を入れて検出する
 - Tailwind v3 のプリセット（`tailwind-preset.js`）は作らない

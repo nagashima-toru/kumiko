@@ -8,8 +8,12 @@ export interface TokenInfo {
   /** CSS 変数名（--ds-color-action-primary-hover） */
   cssVar: string;
   layer: 'primitive' | 'semantic' | 'component' | 'theme';
-  /** 解決後の値（#1447e6 や 16px） */
+  /** 解決後の値（oklch(...) や 1rem） */
   value: string | number;
+  /** 色の hex（グラフ・画像の書き出し用の値。tokens.ts と同じ） */
+  hex: string | null;
+  /** 文字の色が想定する背景のトークン名 */
+  on: string[];
   description: string;
   /** 参照先の primitive の名前 */
   ref: string | null;
@@ -27,3 +31,9 @@ export const shortName = (token: TokenInfo, prefix: string) => token.name.slice(
 
 /** var() で参照する式。ページの見本は CSS 変数を使い、将来の dark にも追従させる */
 export const varOf = (token: TokenInfo) => `var(${token.cssVar})`;
+
+/** rem を px に直した表示（1rem = 16px） */
+export const remToPx = (value: string | number) => {
+  const m = /^([\d.]+)rem$/.exec(String(value));
+  return m ? `${Number(m[1]) * 16}px` : String(value);
+};

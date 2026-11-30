@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Page, Section } from './Page';
-import { semanticTokens, shortName, varOf } from './tokens';
+import { remToPx, semanticTokens, shortName, varOf } from './tokens';
 
 const meta = {
   title: 'トークン/文字',
@@ -37,8 +37,8 @@ export const Typography: StoryObj = {
             return (
               <div className="kd-type-row" key={token.name}>
                 <div className="kd-type-meta">
-                  {token.name} · {String(token.value)}
-                  {lh ? ` / 行間 ${String(lh.value)}` : ''}
+                  {token.name} · {remToPx(token.value)}（{String(token.value)}）
+                  {lh ? ` / 行間 ${remToPx(lh.value)}` : ''}
                 </div>
                 <p
                   className="kd-type-sample"

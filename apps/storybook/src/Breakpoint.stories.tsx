@@ -11,7 +11,10 @@ export default meta;
 export const Breakpoint: StoryObj = {
   name: '画面幅',
   render: () => (
-    <Page title="画面幅の区切り" lead="Tailwind の sm: md: lg: が切り替わる幅です。">
+    <Page
+      title="画面幅の区切り"
+      lead="Tailwind の sm: md: lg: が切り替わる幅です。Tailwind の既定と同じ値で、メディアクエリでは var() が使えないため theme.css には登録していません（tokens.ts からは値を取れます）。"
+    >
       {semanticTokens('breakpoint-').map((token) => (
         <div className="kd-row" key={token.name}>
           <span className="kd-name">{token.name}</span>

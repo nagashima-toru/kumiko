@@ -14,7 +14,7 @@ function ColorCard({ token }: { token: TokenInfo }) {
       <div className="kd-swatch" style={{ background: varOf(token) }} />
       <div className="kd-name">{token.name}</div>
       <div className="kd-value">
-        {String(token.value)}
+        {token.hex ?? String(token.value)}
         {token.ref ? ` ← ${token.ref}` : ''}
       </div>
       <p className="kd-desc">{token.description}</p>
@@ -66,7 +66,11 @@ export const Semantic: StoryObj = {
       title="色"
       lead="アプリが参照してよいのは semantic の色だけです。見本・名前・値（← は参照先の primitive）・使いどころを並べています。"
     >
-      <Group title="文字" prefix="color-text-" />
+      <Group
+        title="文字"
+        note="想定する背景は各説明に書いています。text-disabled だけは例外で、無効の部品と飾り専用です。"
+        prefix="color-text-"
+      />
       <Group title="背景" prefix="color-surface-" />
       <Group title="線" prefix="color-border-" />
       <Group title="操作" prefix="color-action-" />
@@ -80,7 +84,28 @@ export const Semantic: StoryObj = {
           ))}
         </div>
       </Section>
-      <Group title="状態（トークン）" prefix="color-status-" />
+      <Section title="状態の使い方（色だけで伝えない）">
+        <ul className="kd-list">
+          <li>
+            注意（caution・黄）と警告（warning・橙）は 2
+            段階に分けていますが、色の違いだけで区別しません（WCAG
+            1.4.1）。「注意」「警告」の見出し・アイコン・文言を必ず添えます。
+          </li>
+          <li>
+            損益の増減（success と danger）も、色に加えて「＋ / −」や「利益 /
+            損失」の表記を付けます。
+          </li>
+          <li>
+            文字のトークンは、説明にある背景の上で 4.5:1 以上になることをテストで確かめています。
+            <code>color-text-disabled</code> は無効の部品と飾り専用で、対象外です。
+          </li>
+        </ul>
+      </Section>
+      <Group
+        title="状態（トークン）"
+        note="値の hex は tokens.ts と同じ（グラフ・画像の書き出し用）。CSS は Tailwind v4 と同じ oklch で持ちます。"
+        prefix="color-status-"
+      />
     </Page>
   ),
 };

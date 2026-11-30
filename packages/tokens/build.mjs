@@ -5,6 +5,7 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { displayable, formatHex, parse } from 'culori';
 import StyleDictionary from 'style-dictionary';
 
 const root = path.dirname(fileURLToPath(import.meta.url));
@@ -27,7 +28,8 @@ const TAILWIND_VARIABLE = {
   'font-weight': (rest) => `--font-weight-${rest}`,
   radius: (rest) => `--radius-${rest}`,
   shadow: (rest) => `--shadow-${rest}`,
-  breakpoint: (rest) => `--breakpoint-${rest}`,
+  // メディアクエリの中では var() が使えないため登録しない（Tailwind の既定 sm / md / lg と同じ値）
+  breakpoint: () => null,
 };
 
 const HEADER = '自動生成ファイル。直接編集しない（packages/tokens/src を編集して build する）。';
@@ -37,6 +39,19 @@ export function layerOf(token) {
   const rel = path.relative(srcDir, token.filePath).split(path.sep)[0];
   return rel === 'themes' ? 'theme' : rel;
 }
+
+/**
+ * 色の値を hex にする（グラフ・画像・PDF の書き出し用）。CSS では oklch のまま持つ。
+ * sRGB に収まらない色は近い値に丸められるので、丸めたかどうかも返す。
+ */
+function toHex(value) {
+  const color = typeof value === 'string' ? parse(value) : undefined;
+  if (!color) return undefined;
+  return { hex: formatHex(color), rounded: !displayable(color) };
+}
+
+const GAMUT_NOTE =
+  'sRGB の外にある色なので、tokens.ts の hex は近い値に丸めている（CSS は oklch のまま）';
 
 /** 接頭辞なしのトークン名（例: color-action-primary-hover） */
 const baseName = (token) => token.path.join('-');
@@ -60,12 +75,15 @@ StyleDictionary.registerFormat({
 StyleDictionary.registerFormat({
   name: 'kumiko/typescript',
   format: ({ dictionary }) => {
-    const entries = dictionary.allTokens.map(
-      (token) => `  ${JSON.stringify(baseName(token))}: ${JSON.stringify(token.$value)},`,
-    );
+    const entries = dictionary.allTokens.map((token) => {
+      const hex = token.$type === 'color' ? toHex(token.$value) : undefined;
+      const value = hex ? hex.hex : token.$value;
+      const note = hex?.rounded ? ' // sRGB の外。hex は近い値に丸めた' : '';
+      return `  ${JSON.stringify(baseName(token))}: ${JSON.stringify(value)},${note}`;
+    });
     return [
       `// ${HEADER}`,
-      '/** semantic トークンの値（light テーマ）。グラフや画像の書き出しなど、JS で値が要る場合に使う。 */',
+      '/** semantic トークンの値（light テーマ）。グラフや画像の書き出しなど、JS で値が要る場合に使う。色は hex（CSS は oklch で、sRGB の外の色は近い値に丸めている）。文字サイズ・行間は rem。 */',
       'export const tokens = {',
       ...entries,
       '} as const;',
@@ -87,13 +105,24 @@ StyleDictionary.registerFormat({
   format: ({ dictionary }) => {
     const meta = dictionary.allTokens.map((token) => {
       const original = token.original.$value;
+      const hex = token.$type === 'color' ? toHex(token.$value) : undefined;
+      const on = token.$extensions?.kumiko?.on;
+      const description = [
+        token.$description ?? '',
+        on?.length ? `想定する背景: ${on.join('・')}` : '',
+        hex?.rounded ? GAMUT_NOTE : '',
+      ]
+        .filter(Boolean)
+        .join('。');
       return {
         name: baseName(token),
         cssVar: `--${token.name}`,
         layer: layerOf(token),
         type: token.$type,
         value: token.$value,
-        description: token.$description ?? '',
+        hex: hex?.hex ?? null,
+        on: on ?? [],
+        description,
         // 参照先（primitive）の名前。直接の値なら null
         ref:
           typeof original === 'string' && /^\{.+\}$/.test(original)

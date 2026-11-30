@@ -3,7 +3,7 @@
     "sm": {
       "$value": "{radius.4}",
       "$type": "dimension",
-      "$description": "アプリの rounded（既定、44 回）。Tailwind v4 の rounded-sm"
+      "$description": "アプリの rounded（既定、44 回）。Tailwind v4 の rounded-sm。接尾辞なしの rounded は Tailwind が値を直に持つので追従しない（値は同じ）"
     },
     "md": {
       "$value": "{radius.6}",

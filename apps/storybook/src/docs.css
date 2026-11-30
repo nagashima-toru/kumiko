@@ -146,3 +146,12 @@ body {
   border-radius: var(--ds-radius-lg);
   background: var(--ds-color-surface-canvas);
 }
+
+.kd-list {
+  margin: 0;
+  padding-left: var(--ds-space-5);
+}
+
+.kd-list li {
+  margin-bottom: var(--ds-space-2);
+}

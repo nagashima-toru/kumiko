@@ -21,7 +21,14 @@ describe('tokens.css', () => {
   it('CSS 変数を --ds- 付きで :root に出力する', async () => {
     const css = await read('tokens.css');
     expect(css).toContain(':root {');
-    expect(css).toContain('--ds-color-blue-600: #155dfc;');
+    expect(css).toContain('--ds-color-blue-600: oklch(54.6% 0.245 262.881);');
+  });
+
+  it('色は Tailwind v4 と同じ oklch のまま持ち、hex に丸めない', async () => {
+    const css = await read('tokens.css');
+    const colors = [...css.matchAll(/^\s*--ds-color-[a-z]+-\d+:\s*([^;]+);/gm)].map((m) => m[1]);
+    expect(colors.length).toBeGreaterThan(0);
+    for (const value of colors) expect(value).toMatch(/^oklch\(/);
   });
 
   it('semantic は primitive を var() で参照する', async () => {
@@ -58,7 +65,7 @@ describe('theme.css', () => {
     expect(css).not.toContain('--ds-shadow-level');
   });
 
-  it('文字・角丸・影・画面幅を Tailwind の名前で登録する', async () => {
+  it('文字・角丸・影を Tailwind の名前で登録する', async () => {
     const css = await read('theme.css');
     expect(css).toContain('--text-xs: var(--ds-font-size-xs);');
     expect(css).toContain('--text-xs--line-height: var(--ds-line-height-xs);');
@@ -66,7 +73,11 @@ describe('theme.css', () => {
     expect(css).toContain('--font-sans: var(--ds-font-family-sans);');
     expect(css).toContain('--radius-lg: var(--ds-radius-lg);');
     expect(css).toContain('--shadow-md: var(--ds-shadow-md);');
-    expect(css).toContain('--breakpoint-md: var(--ds-breakpoint-md);');
+  });
+
+  it('画面幅は登録しない（メディアクエリの中で var() は使えない）', async () => {
+    const css = await read('theme.css');
+    expect(css).not.toContain('--breakpoint');
   });
 
   it('数字の余白の段階は登録しない（Tailwind の p-4 などがそのまま使える）', async () => {
@@ -92,10 +103,11 @@ describe('tokens.ts', () => {
 
   it('グラフ・画像の書き出し向けに hex や px の値を持つ', async () => {
     const ts = await read('tokens.ts');
-    expect(ts).toContain('"color-status-danger-text": "#e7000b"');
+    expect(ts).toContain('"color-status-danger-text": "#c10007"');
     expect(ts).toContain('"space-0-5": "2px"');
     expect(ts).toContain('"space-5": "20px"');
-    expect(ts).toContain('"font-size-sm": "14px"');
+    expect(ts).toContain('"font-size-sm": "0.875rem"');
+    expect(ts).toContain('"breakpoint-md": "768px"');
   });
 });
 
