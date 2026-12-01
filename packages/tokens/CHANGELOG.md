@@ -1,0 +1,29 @@
+# @kumiko-ds/tokens
+
+## 0.0.1
+
+### Patch Changes
+
+- 2923b7a: グラフ用の色（`color-data-*`）を足した。
+
+  - 分類（系列）の 8 色 `color-data-categorical-1`〜`8`。白地・canvas の上で 3:1 以上。隣り合う番号どうしと 1〜3 番の全組は、色覚の違い（P 型・D 型・T 型）があっても見分けられる順
+  - 量の段階 `color-data-sequential-1`〜`5`（青の淡→濃）
+  - 差の段階 `color-data-diverging-low-2`・`low-1`・`mid`・`high-1`・`high-2`（青・灰・赤）
+  - primitive に、Tailwind v4 の amber・green・teal・violet・pink の 600、blue の 100・300・900、red の 300、orange の 800 を足した
+
+- 64c4ce0: トークンの説明から、手で書いたコントラスト比の実測値（text-secondary・text-disabled・border-control・status-warning-solid・status-danger-text）を外し、基準の値（7:1・4.5:1・3:1）だけで書いた。色を変えると古くなるため。説明に基準の値以外の比を書かないことをテストで確かめる。色の値は変えていない。
+- 6fa4f59: 長さを指定しない `transition`・`transition-colors` などの既定の長さ（`--default-transition-duration`）を `theme.css` に登録し、`motion-duration-fast` にした。動きを減らす設定（prefers-reduced-motion: reduce）で 150ms が残らなくなった（WCAG 2.3.3）。success・warning・danger の solid の説明から、白い文字との比の数字を外した（色を変えると古くなるため。比は Storybook が計算して表示し、説明に数字を書かないことをテストで確かめる）。コントラストのテストの名前を中身に合わせた。色の値は変えていない。
+- 6915252: 白い文字は status の solid のうち danger-solid だけに載せると明記し、テストを足した（success・warning の塗りは白い文字が 4.5:1 に届かないため、アイコンと線用）。動きを減らす設定（prefers-reduced-motion: reduce）の動きの時間を 0ms から 0.01ms にした（0ms だと transitionend が発火しない）。動きの時間を `theme.css` に `--transition-duration-{fast,normal,slow}` として登録し、`duration-fast` などで使えるようにした。
+- cdf1854: 汎用のデザインシステムとして、アプリが段階的に取り込めるようにした。
+
+  - `theme.css` は Tailwind 標準の色を消さないようにした（置き換えの途中でも画面が崩れない）。色を消すのは新しい `theme-strict.css`（置き換えが済んだアプリ用）
+  - `base.css` を足した（境界線の既定色・文字色・背景・フォーカスの隙間の色を semantic にする。dark でフォーカスの隙間が白く残らない）
+  - `tokens.ts` にコントラスト比の関数 `contrastRatio` を足した（アプリが足した色の確かめ用）
+  - トークンの説明から、特定のアプリでの使用回数や「アプリの〜に対応」を外した。Tailwind の色との対応は `docs/adopting.md` の移行表に移した
+  - アプリ独自の色の決まり（`--color-app-*`、kumiko の後の `@theme` に書く）を `docs/adopting.md` に書いた
+
+- eece933: トークンの説明（`$description`）から、特定のアプリを思わせる言い回し（「良い判定」「損失」）を汎用の表現にした。フォーカスの輪の説明を、WCAG 2.4.13 の言い回し（フォーカスの有無で同じ画素が 3:1 以上変わる）に合わせた。値は変えていない。
+- c9b6dce: ダイアログ・ドロワーの後ろに敷く覆いの色 `color-overlay-scrim`（黒の 50%）を足した。Tailwind では `bg-overlay-scrim`。`tokens.ts` では透明度つきの色を `#rrggbbaa` で出すようにした（これまでの書き方だと透明度が落ちていた）。`contrastRatio` に透明度つきの hex（`#rrggbbaa` など）を渡したときは、「背景に重ねてから渡す」と分かるエラーを出すようにした。
+- 648b7bc: フェーズ0: リポジトリの骨組みと、最小のデザイントークン（仮の値）を追加
+- 61f06e2: フェーズ1: 最初の適用先アプリの見た目をトークンで表せるようにした。primitive（Tailwind v4 の既定パレットを oklch のまま）、semantic（文字・背景・線・操作・状態の色、書体・サイズ（rem）・太さ・行間、余白、角丸、影、画面幅）を追加。`theme.css` は文字・角丸・影も登録する（画面幅は Tailwind の既定と同じなので登録しない）。`tokens.ts` の色は hex。WCAG 2.2 AA＋選んだ AAA を目標に、文字の色（本文 7:1・それ以外 4.5:1）と非文字の色（3:1）を想定する背景の上でテストで確かめる。フォーカスの枠・押せる大きさ・動きの時間（prefers-reduced-motion で 0）・本文の行間のトークンを追加。
+- bf272ea: npm のパッケージに README と LICENSE を同梱し、package.json に homepage と bugs を足した。
