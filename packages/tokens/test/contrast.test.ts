@@ -97,10 +97,8 @@ describe('文字のトークンは、想定する背景の上で基準以上（�
 
 describe('想定する背景を書いたトークンは、すべて基準以上', () => {
   // on を書いたのに、文字・非文字のどちらの対象にも入らず確かめられないトークンを残さない
-  it('on を持つ semantic のトークンは、その背景の上で minContrast（無ければ 4.5:1）以上', () => {
-    const withBackground = [...tokens.values()].filter(
-      (t) => t.layer === 'semantic' && t.on.length > 0,
-    );
+  it('on を持つトークンは（層を問わず）、その背景の上で minContrast（無ければ 4.5:1）以上', () => {
+    const withBackground = [...tokens.values()].filter((t) => t.on.length > 0);
     expect(withBackground.length).toBeGreaterThan(0);
     expect(failuresOf(withBackground, TEXT_DEFAULT)).toEqual([]);
   });

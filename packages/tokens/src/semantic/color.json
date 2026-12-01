@@ -52,7 +52,7 @@
       "inverse": {
         "$value": "{color.white}",
         "$type": "color",
-        "$description": "濃い背景（主ボタン・danger-solid）の上の文字",
+        "$description": "濃い塗りの上の文字。主操作・危険な操作のボタンの塗り（default・hover・active）と danger-solid の上に使う",
         "$extensions": {
           "kumiko": {
             "on": [
@@ -130,7 +130,7 @@
         "hover": {
           "$value": "{color.blue.700}",
           "$type": "color",
-          "$description": "主操作のホバー",
+          "$description": "主操作のホバー。塗りの上には text-inverse（白い文字）を載せてよい。リンク文字として白地・canvas の上で 4.5:1 以上",
           "$extensions": {
             "kumiko": {
               "on": ["color-surface-default", "color-surface-canvas"]
@@ -140,7 +140,7 @@
         "active": {
           "$value": "{color.blue.800}",
           "$type": "color",
-          "$description": "主操作を押している間の色（:active）。hover よりもう一段濃い",
+          "$description": "主操作を押している間の色（:active）。hover よりもう一段濃い。塗りの上には text-inverse（白い文字）を載せてよい。リンク文字として白地・canvas の上で 4.5:1 以上",
           "$extensions": {
             "kumiko": {
               "on": ["color-surface-default", "color-surface-canvas"]
@@ -162,7 +162,7 @@
         "hover": {
           "$value": "{color.red.700}",
           "$type": "color",
-          "$description": "危険な操作のホバー",
+          "$description": "危険な操作のホバー。塗りの上には text-inverse（白い文字）を載せてよい。リンク文字として白地・canvas の上で 4.5:1 以上",
           "$extensions": {
             "kumiko": {
               "on": ["color-surface-default", "color-surface-canvas"]
@@ -172,7 +172,7 @@
         "active": {
           "$value": "{color.red.800}",
           "$type": "color",
-          "$description": "危険な操作を押している間の色（:active）",
+          "$description": "危険な操作を押している間の色（:active）。hover よりもう一段濃い。塗りの上には text-inverse（白い文字）を載せてよい。リンク文字として白地・canvas の上で 4.5:1 以上",
           "$extensions": {
             "kumiko": {
               "on": ["color-surface-default", "color-surface-canvas"]
@@ -318,7 +318,7 @@
         "solid": {
           "$value": "{color.red.600}",
           "$type": "color",
-          "$description": "削除ボタンなど危険な操作の塗り。白い文字（text-inverse）を載せてよい塗りは、status の solid ではこれだけ。意味を伝えるアイコン・線に使うときは背景に対して 3:1 以上（WCAG 1.4.11）",
+          "$description": "エラーなど、状態の表示（バッジ・アイコン）の塗り。削除ボタンなど操作には action-danger を使う（hover・active が付き、操作の色として変わる）。白い文字（text-inverse）を載せてよい塗りは、status の solid ではこれだけ。意味を伝えるアイコン・線に使うときは背景に対して 3:1 以上（WCAG 1.4.11）",
           "$extensions": {
             "kumiko": {
               "on": ["color-surface-default", "color-surface-canvas"],
