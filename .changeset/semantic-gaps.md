@@ -1,5 +1,5 @@
 ---
-'@kumiko-ds/tokens': minor
+'@kumiko-ds/tokens': patch
 ---
 
 部品に要る semantic の色を足した（#28）。
