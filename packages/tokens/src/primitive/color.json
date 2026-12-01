@@ -8,6 +8,15 @@
       "$value": "#000000",
       "$type": "color"
     },
+    "alpha": {
+      "black": {
+        "50": {
+          "$value": "oklch(0% 0 0 / 0.5)",
+          "$type": "color"
+        }
+      },
+      "$description": "透明度つきの色。名前の末尾の数は不透明度（%）で、Tailwind の bg-black/50 の 50 と同じ読み方（gray-50 などの段階の番号とは意味が違う）"
+    },
     "gray": {
       "50": {
         "$value": "oklch(98.5% 0.002 247.839)",

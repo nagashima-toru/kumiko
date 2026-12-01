@@ -1,7 +1,7 @@
 import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { converter, oklch, wcagContrast } from 'culori';
+import { converter, oklch, parse, wcagContrast } from 'culori';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 // @ts-expect-error build.mjs は型定義を持たない JS ファイル
 import { build } from '../build.mjs';
@@ -306,5 +306,37 @@ describe('グラフの色（color-data-*）', () => {
       }
     }
     expect(oklch(hexOf('color-data-diverging-mid'))!.c).toBeLessThan(0.02);
+  });
+});
+
+describe('覆い（color-overlay-scrim）', () => {
+  /** 半透明の色を背景に重ねた色（ブラウザと同じく、sRGB の値のまま混ぜる。比の計算まで 8 bit に丸めない） */
+  const composite = (overlay: string, background: string) => {
+    const toRgb = converter('rgb');
+    const [f, b] = [toRgb(parse(overlay)!), toRgb(parse(background)!)];
+    const a = f.alpha ?? 1;
+    const mix = (x: number, y: number) => x * a + y * (1 - a);
+    return { mode: 'rgb' as const, r: mix(f.r, b.r), g: mix(f.g, b.g), b: mix(f.b, b.b) };
+  };
+
+  it('透明度を持ち、tokens.ts の hex にも透明度が残る（#rrggbbaa）', () => {
+    const scrim = tokens.get('color-overlay-scrim')!;
+    expect(parse(String(scrim.value))!.alpha).toBeLessThan(1);
+    expect(scrim.hex).toMatch(/^#[0-9a-f]{8}$/);
+  });
+
+  // light の値で確かめる。dark はテーマを埋めるときに、dark の値でも同じことを確かめる
+  it('どの背景に重ねても、手前の面（surface-default）の縁が 3:1 以上になる（WCAG 1.4.11）', () => {
+    const scrim = String(tokens.get('color-overlay-scrim')!.value);
+    const panel = tokens.get('color-surface-default')!.hex!;
+    const failures = [
+      'color-surface-canvas',
+      'color-surface-default',
+      'color-surface-subtle',
+    ].flatMap((bg) => {
+      const ratio = wcagContrast(panel, composite(scrim, tokens.get(bg)!.hex!));
+      return ratio >= NON_TEXT_MIN ? [] : [`${bg} の上: ${ratio.toFixed(2)}:1`];
+    });
+    expect(failures).toEqual([]);
   });
 });

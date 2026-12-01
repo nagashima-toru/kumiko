@@ -146,6 +146,7 @@ describe('tokens.ts', () => {
   it('グラフ・画像の書き出し向けに hex や px の値を持つ', async () => {
     const ts = await read('tokens.ts');
     expect(ts).toContain('"color-status-danger-text": "#c10007"');
+    expect(ts).toContain('"color-overlay-scrim": "#00000080"');
     expect(ts).toContain('"space-0-5": "2px"');
     expect(ts).toContain('"space-inset-md": "16px"');
     expect(ts).toContain('"space-5": "20px"');
@@ -191,7 +192,8 @@ describe('contrastRatio（tokens.ts）', () => {
       expect(contrastRatio(a, b)).toBeCloseTo(wcagContrast(a, b), 5);
       expect(contrastRatio(b, a)).toBeCloseTo(contrastRatio(a, b), 10);
     }
-    expect(() => contrastRatio('red', '#fff')).toThrow();
+    expect(() => contrastRatio('red', '#fff')).toThrow('hex の色ではありません');
+    expect(() => contrastRatio('#00000080', '#fff')).toThrow('透明度つきの色は測れません');
   });
 });
 
