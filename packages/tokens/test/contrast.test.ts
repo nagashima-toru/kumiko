@@ -95,6 +95,46 @@ describe('文字のトークンは、想定する背景の上で基準以上（�
   });
 });
 
+describe('想定する背景を書いたトークンは、すべて基準以上', () => {
+  // on を書いたのに、文字・非文字のどちらの対象にも入らず確かめられないトークンを残さない
+  it('on を持つ semantic のトークンは、その背景の上で minContrast（無ければ 4.5:1）以上', () => {
+    const withBackground = [...tokens.values()].filter(
+      (t) => t.layer === 'semantic' && t.on.length > 0,
+    );
+    expect(withBackground.length).toBeGreaterThan(0);
+    expect(failuresOf(withBackground, TEXT_DEFAULT)).toEqual([]);
+  });
+});
+
+describe('操作の色（action）', () => {
+  it('主操作と危険な操作は、default・hover・active を持ち、どれも白い文字（text-inverse）を載せられる', () => {
+    const inverse = tokens.get('color-text-inverse')!;
+    for (const kind of ['primary', 'danger']) {
+      for (const state of ['default', 'hover', 'active']) {
+        const name = `color-action-${kind}-${state}`;
+        expect(tokens.has(name), name).toBe(true);
+        expect(inverse.on, name).toContain(name);
+      }
+    }
+  });
+
+  it('押している間（active）は hover より暗い', () => {
+    for (const kind of ['primary', 'danger']) {
+      const l = (state: string) => oklch(tokens.get(`color-action-${kind}-${state}`)!.hex!)!.l;
+      expect(l('hover'), kind).toBeLessThan(l('default'));
+      expect(l('active'), kind).toBeLessThan(l('hover'));
+    }
+  });
+});
+
+describe('状態の色（status）', () => {
+  it('どの状態も solid を持つ（info は塗りを使わないので除く）', () => {
+    for (const status of ['success', 'caution', 'warning', 'danger']) {
+      expect(tokens.has(`color-status-${status}-solid`), status).toBe(true);
+    }
+  });
+});
+
 describe('非文字（アイコン・線・部品の境界・フォーカスの輪）は 3:1 以上（WCAG 1.4.11）', () => {
   it('対象のトークンは 3:1 と想定する背景を宣言している', () => {
     const targets = [...tokens.values()].filter(isNonTextToken);

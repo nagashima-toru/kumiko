@@ -58,7 +58,11 @@
             "on": [
               "color-action-primary-default",
               "color-action-primary-hover",
-              "color-status-danger-solid"
+              "color-status-danger-solid",
+              "color-action-primary-active",
+              "color-action-danger-default",
+              "color-action-danger-hover",
+              "color-action-danger-active"
             ]
           }
         }
@@ -127,6 +131,48 @@
           "$value": "{color.blue.700}",
           "$type": "color",
           "$description": "主操作のホバー",
+          "$extensions": {
+            "kumiko": {
+              "on": ["color-surface-default", "color-surface-canvas"]
+            }
+          }
+        },
+        "active": {
+          "$value": "{color.blue.800}",
+          "$type": "color",
+          "$description": "主操作を押している間の色（:active）。hover よりもう一段濃い",
+          "$extensions": {
+            "kumiko": {
+              "on": ["color-surface-default", "color-surface-canvas"]
+            }
+          }
+        }
+      },
+      "danger": {
+        "default": {
+          "$value": "{color.red.600}",
+          "$type": "color",
+          "$description": "危険な操作（削除ボタンなど）の色。塗りの上には text-inverse（白い文字）を載せてよい。リンク文字として白地・canvas の上で 4.5:1 以上。状態の表示（status-danger-*）とは役割が違うので、ボタンなど操作にはこちらを使う。色だけで危険と伝えず、「削除」などの文言を添える（WCAG 1.4.1）",
+          "$extensions": {
+            "kumiko": {
+              "on": ["color-surface-default", "color-surface-canvas"]
+            }
+          }
+        },
+        "hover": {
+          "$value": "{color.red.700}",
+          "$type": "color",
+          "$description": "危険な操作のホバー",
+          "$extensions": {
+            "kumiko": {
+              "on": ["color-surface-default", "color-surface-canvas"]
+            }
+          }
+        },
+        "active": {
+          "$value": "{color.red.800}",
+          "$type": "color",
+          "$description": "危険な操作を押している間の色（:active）",
           "$extensions": {
             "kumiko": {
               "on": ["color-surface-default", "color-surface-canvas"]
@@ -202,6 +248,17 @@
           "$value": "{color.yellow.200}",
           "$type": "color",
           "$description": "注意（黄）の線（status-caution-bg の背景の縁）"
+        },
+        "solid": {
+          "$value": "{color.yellow.700}",
+          "$type": "color",
+          "$description": "注意（黄）の塗り・アイコン。白い文字（text-inverse）は載せない（白い文字を載せてよい塗りは、status の solid では danger-solid だけ）。文字は status-caution-text を使う。意味を伝えるアイコン・線に使うときは背景に対して 3:1 以上（WCAG 1.4.11）。黄の明るい段階は白地で 3:1 に届かないので、文字と同じ段階を使う。警告（橙）と色だけで区別しない",
+          "$extensions": {
+            "kumiko": {
+              "on": ["color-surface-default", "color-surface-canvas"],
+              "minContrast": 3
+            }
+          }
         }
       },
       "warning": {
