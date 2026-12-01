@@ -3,9 +3,9 @@
 # - その PR をマージすると（changeset が無く、未公開のバージョンがあると）build して npm に公開する
 # 公開するのは @kumiko-ds/tokens だけ（@kumiko-ds/react は private で、公開の対象外）。
 #
-# 認証: 初回は GitHub Secret `NPM_TOKEN`。無ければ失敗で止まる。
-# Trusted Publishing（OIDC）へ移るときは、下の「NPM_TOKEN（Trusted Publishing に移ったら消す）」の印が付いた行を消すだけでよい。
-# id-token: write はそのまま使う（provenance と OIDC の両方に要る）。
+# 認証: npm の Trusted Publishing（OIDC）。トークンは使わない。
+# npm の @kumiko-ds/tokens の設定（Trusted Publisher）に、このリポジトリと release.yml を登録してある。
+# id-token: write が OIDC と provenance の両方に要る。ワークフローのファイル名を変えると公開できなくなる（npm の登録も直す）。
 name: Release
 
 on:
@@ -27,18 +27,8 @@ jobs:
     permissions:
       contents: write # バージョン更新 PR のブランチと、公開したバージョンのタグ
       pull-requests: write # バージョン更新 PR
-      id-token: write # provenance（と Trusted Publishing）用の OIDC トークン
+      id-token: write # Trusted Publishing と provenance 用の OIDC トークン
     steps:
-      # NPM_TOKEN（Trusted Publishing に移ったら消す）ここから
-      - name: NPM_TOKEN が設定されているか確認
-        env:
-          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
-        run: |
-          if [ -z "$NPM_TOKEN" ]; then
-            echo "::error::GitHub Secret NPM_TOKEN が未設定のため、止めます。"
-            exit 1
-          fi
-      # NPM_TOKEN（Trusted Publishing に移ったら消す）ここまで
       # changesets/action v2 は GitHub の API で push する（push-with-git-cli は既定で false）ので、checkout の認証情報は残さない
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -50,6 +40,15 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
           registry-url: https://registry.npmjs.org
+      # Trusted Publishing には npm CLI 11.5.1 以上が要る。pnpm publish は中で npm publish を呼ぶので、npm の版で決まる
+      - name: npm の版を確かめる（11.5.1 以上）
+        run: |
+          v="$(npm --version)"
+          echo "npm $v"
+          if [ "$(printf '%s\n' 11.5.1 "$v" | sort -V | head -n1)" != 11.5.1 ]; then
+            echo "::error::npm $v では Trusted Publishing で公開できません（11.5.1 以上が要る）。"
+            exit 1
+          fi
       - run: pnpm install --frozen-lockfile
       - run: pnpm lint
       - run: pnpm typecheck
@@ -66,7 +65,3 @@ jobs:
           # GitHub の認証は github-token 入力（既定は github.token）。v2 は環境変数 GITHUB_TOKEN を読まない
         env:
           NPM_CONFIG_PROVENANCE: 'true' # --provenance 相当（publishConfig.provenance にも設定済み）
-          # NPM_TOKEN（Trusted Publishing に移ったら消す）ここから
-          # actions/setup-node の registry-url が作る .npmrc が、この NODE_AUTH_TOKEN を読む（changesets/action v2 は .npmrc を書かない）
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-          # NPM_TOKEN（Trusted Publishing に移ったら消す）ここまで
