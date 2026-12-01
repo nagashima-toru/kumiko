@@ -1,6 +1,7 @@
 {
   "name": "@kumiko-ds/react",
   "version": "0.0.0",
+  "private": true,
   "description": "kumiko デザインシステムの React 部品（フェーズ0では空の骨組み）",
   "license": "MIT",
   "type": "module",
@@ -14,10 +15,6 @@
   "files": [
     "dist"
   ],
-  "publishConfig": {
-    "access": "public",
-    "provenance": true
-  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/nagashima-toru/kumiko.git",

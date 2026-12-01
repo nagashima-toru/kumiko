@@ -31,6 +31,10 @@
     "url": "git+https://github.com/nagashima-toru/kumiko.git",
     "directory": "packages/tokens"
   },
+  "homepage": "https://github.com/nagashima-toru/kumiko#readme",
+  "bugs": {
+    "url": "https://github.com/nagashima-toru/kumiko/issues"
+  },
   "scripts": {
     "build": "node build.mjs && tsc -p tsconfig.build.json",
     "typecheck": "tsc --noEmit",

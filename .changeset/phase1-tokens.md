@@ -1,5 +1,5 @@
 ---
-'@kumiko-ds/tokens': minor
+'@kumiko-ds/tokens': patch
 ---
 
 フェーズ1: 最初の適用先アプリの見た目をトークンで表せるようにした。primitive（Tailwind v4 の既定パレットを oklch のまま）、semantic（文字・背景・線・操作・状態の色、書体・サイズ（rem）・太さ・行間、余白、角丸、影、画面幅）を追加。`theme.css` は文字・角丸・影も登録する（画面幅は Tailwind の既定と同じなので登録しない）。`tokens.ts` の色は hex。WCAG 2.2 AA＋選んだ AAA を目標に、文字の色（本文 7:1・それ以外 4.5:1）と非文字の色（3:1）を想定する背景の上でテストで確かめる。フォーカスの枠・押せる大きさ・動きの時間（prefers-reduced-motion で 0）・本文の行間のトークンを追加。

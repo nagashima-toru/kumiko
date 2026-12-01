@@ -65,6 +65,7 @@ pnpm format     # prettier --write
 - 依存の更新は Dependabot の PR（`.github/dependabot.yml`）で受ける。Dependabot の PR には changeset が付かない。開発用の依存（devDependencies）だけの更新なら changeset は要らない。それ以外の更新（パッケージの dependencies・peer の範囲を変えるとき）は、マージ直前の最後の手順として Dependabot のブランチへ `pnpm changeset` を足す（Dependabot が rebase・recreate するとブランチが作り直され、足した changeset が消えるので、その後は足し直す）。major の更新はグループに入れず 1 件ずつの PR で受け、変更点（入力名など）を確かめてからマージする。アクションは SHA で固定し、行末に版のコメントを付ける
 - 各パッケージの `package.json` の `files` は `dist` のみ（tokens は中間ファイルの `dist/tokens.ts` を除く）
 - `typecheck` は先に tokens を build する（react が tokens の `dist` を参照するようになっても、clone 直後に落ちないため）
-- 公開は GitHub Actions の `release.yml` から（手動起動。`NPM_TOKEN` が無ければ失敗で止まる）。最終的には npm の Trusted Publishing（OIDC、`--provenance`）にする
+- 公開は GitHub Actions の `release.yml` から。main への push で changeset があれば「バージョン更新 PR」を作り、それをマージすると `@kumiko-ds/tokens` を公開する。`@kumiko-ds/react` は `private`（フェーズ3まで公開しない）。react だけの changeset は作らず、tokens と同じ changeset にも入れない（changesets が混在を拒むため）
+- 初回の認証は Secret `NPM_TOKEN`（無ければ失敗で止まる）。provenance は常に付ける。Trusted Publishing（OIDC）に移るときは release.yml の「Trusted Publishing に移ったら消す」の行を消す
 - `release.yml` が作るバージョン更新 PR は `GITHUB_TOKEN` 由来のため CI が走らない。main のブランチ保護で `ci` を必須にするときは GitHub App のトークンに切り替える。また「Actions による PR 作成を許可」の設定がリポジトリに要る
 - Storybook（GitHub Pages）・部品（Button など）・Radix UI はフェーズ3で作る
