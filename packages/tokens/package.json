@@ -1,6 +1,6 @@
 {
   "name": "@kumiko-ds/tokens",
-  "version": "0.0.0",
+  "version": "0.0.1",
   "description": "kumiko デザインシステムのデザイントークン（CSS 変数・Tailwind v4 テーマ・TypeScript 定数）",
   "license": "MIT",
   "type": "module",
