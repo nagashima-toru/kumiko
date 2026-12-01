@@ -66,6 +66,6 @@ pnpm format     # prettier --write
 - 各パッケージの `package.json` の `files` は `dist` のみ（tokens は中間ファイルの `dist/tokens.ts` を除く）
 - `typecheck` は先に tokens を build する（react が tokens の `dist` を参照するようになっても、clone 直後に落ちないため）
 - 公開は GitHub Actions の `release.yml` から。main への push で changeset があれば「バージョン更新 PR」を作り、それをマージすると `@kumiko-ds/tokens` を公開する。`@kumiko-ds/react` は `private`（フェーズ3まで公開しない）。react だけの changeset は作らず、tokens と同じ changeset にも入れない（changesets が混在を拒むため）
-- 初回の認証は Secret `NPM_TOKEN`（無ければ失敗で止まる）。provenance は常に付ける。Trusted Publishing（OIDC）に移るときは release.yml の「Trusted Publishing に移ったら消す」の行を消す
+- 公開の認証は npm の Trusted Publishing（OIDC）。トークンは使わない（`NPM_TOKEN` は置かない）。npm の `@kumiko-ds/tokens` の設定に、このリポジトリと `release.yml` を Trusted Publisher として登録してある。ワークフローのファイル名を変えると公開できなくなるので、変えるときは npm の登録も直す。npm CLI 11.5.1 以上が要る（release.yml が確かめる）。provenance は常に付ける
 - `release.yml` が作るバージョン更新 PR は `GITHUB_TOKEN` 由来のため CI が走らない。main のブランチ保護で `ci` を必須にするときは GitHub App のトークンに切り替える。また「Actions による PR 作成を許可」の設定がリポジトリに要る
 - Storybook（GitHub Pages）・部品（Button など）・Radix UI はフェーズ3で作る
