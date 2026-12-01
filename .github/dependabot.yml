@@ -5,17 +5,23 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    # major の更新はグループに入れず、1 件ずつの PR にする（入力名の変更などに気づけるように）
     groups:
       actions:
         patterns: ['*']
+        update-types: ['minor', 'patch']
   - package-ecosystem: npm
     directory: /
     schedule:
       interval: weekly
+    # major の更新はグループに入れず、1 件ずつの PR にする（壊れる更新が、ほかの更新を巻き込まないように）
     groups:
       dev-dependencies:
         dependency-type: development
+        update-types: ['minor', 'patch']
+        # typescript は semver に従わず、typescript-eslint は minor の単位で対応する版を決めるので、別の PR にする
+        exclude-patterns: ['typescript']
     ignore:
-      # typescript-eslint が対応するまで、メジャー更新は止める
+      # typescript-eslint が対応するまで、メジャー更新は止める。マイナー更新は止めず、CI で確かめる
       - dependency-name: typescript
         update-types: ['version-update:semver-major']
