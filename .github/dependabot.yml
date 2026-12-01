@@ -19,6 +19,8 @@ updates:
       dev-dependencies:
         dependency-type: development
         update-types: ['minor', 'patch']
+        # typescript は semver に従わず、typescript-eslint は minor の単位で対応する版を決めるので、別の PR にする
+        exclude-patterns: ['typescript']
     ignore:
       # typescript-eslint が対応するまで、メジャー更新は止める。マイナー更新は止めず、CI で確かめる
       - dependency-name: typescript
