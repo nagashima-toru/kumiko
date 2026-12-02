@@ -9,7 +9,7 @@ kumiko は特定のアプリ向けではなく、複数のアプリで共通に�
 | `@kumiko-ds/tokens/tokens.css`       | CSS 変数（`--ds-*`）。dark は `[data-theme="dark"]` で上書き                  | 必須          |
 | `@kumiko-ds/tokens/theme.css`        | semantic を Tailwind に登録（`bg-surface-default` など）。Tailwind の色は残す | どちらか 1 つ |
 | `@kumiko-ds/tokens/theme-strict.css` | theme.css と同じ登録に加え、Tailwind の色（`gray-500`・`white` など）を消す   | どちらか 1 つ |
-| `@kumiko-ds/tokens/base.css`         | 要素の既定（境界線の色・文字色・背景・フォーカスの隙間の色）                  | 推奨          |
+| `@kumiko-ds/tokens/base.css`         | 要素の既定（境界線の色・文字色・背景・フォーカスの隙間の色・`color-scheme`）  | 推奨          |
 
 ```css
 @import 'tailwindcss';
@@ -42,7 +42,28 @@ Tailwind の既定の色（`text-gray-500` など）をたくさん使うアプ�
 
 すべて `@layer base` に入っているので、アプリのユーティリティや CSS の指定が勝ちます。ただし既定の見た目は変わります。とくに色を指定しない `border` は、文字色の濃い線から `border-default` の薄い線になります。
 
-`color-scheme`（フォームの部品やスクロールバーの明暗）は、まだ設定しません。dark テーマの値が入るときに、`[data-theme="dark"]` と合わせて決めます。
+- `color-scheme`（フォームの部品やスクロールバーの明暗）を、`:root` で `light`、`[data-theme="dark"]` で `dark` にする
+
+## dark テーマ
+
+`html` に `data-theme="dark"` を付けると、semantic の色が dark の値に替わります。`bg-surface-default` などのクラスはそのままで追従するので、色ごとに `dark:` を書く必要はありません。
+
+```html
+<html data-theme="dark"></html>
+```
+
+- **切り替えはアプリが決めます**。kumiko は `prefers-color-scheme` を見ません（OS の設定に合わせるか、利用者が選べるようにするかはアプリによるため）。OS に合わせるなら、アプリが `matchMedia('(prefers-color-scheme: dark)')` を見て `data-theme` を付け外しします。表示の前に付けないと、一瞬 light で描かれます（`<head>` の小さなスクリプトで付ける）
+- **Tailwind の `dark:` を使う所があるなら、kumiko と同じ条件にそろえます**。Tailwind の既定の `dark:` は OS の設定を見るので、`data-theme` とずれます
+
+  ```css
+  @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+  ```
+
+- **一部の要素だけ dark にもできます**（その要素に `data-theme="dark"` を付ける）。ただし `color-scheme` も一緒に替わるのは `base.css` を読み込んでいるときだけです
+- **覆い（`overlay-scrim`）の上のダイアログには、dark では面の縁に `border-control` の線を付けます**。dark では面と覆いの明るさが近く、縁の 3:1（WCAG 1.4.11）に届かないためです（light は面だけで届きます）
+- **影（`shadow-*`）は dark でも同じ値です**。暗い背景では影がほとんど見えないので、浮いた面を見せたいときは線（`border-default` など）か、明るい面（`surface-subtle`）で区別します
+- **JS で値が要るとき**（グラフ・画像の書き出し）は、`tokens.ts` の `tokenValue(name, 'dark')` か `darkTokens` を使います。`tokens` は light の値です
+- **アプリ独自の色（`--color-app-*`）も dark の値を決めます**。`[data-theme="dark"]` で `--app-*` を上書きし、dark の背景（`surface-default`・`surface-canvas`）でも `contrastRatio(tokenValue('color-surface-default', 'dark'), …)` などで基準を確かめます
 
 ## kumiko で対応するか、アプリで対応するか
 
@@ -129,12 +150,12 @@ Tailwind の既定パレットを使ってきたアプリ向けの目安です�
 - **8 系列を超えたら「その他」にまとめるか、グラフを分ける**。9 色目を作りません
 - **散布図など、どの 2 色も隣り合いうるグラフは 3 系列まで**（1〜3 番はどの組も見分けられることを確かめています）
 - **グラフは `surface-default` か `surface-canvas` の上に置く**。`surface-subtle` の上では 3:1 に届かない色があります
-- **1 番は主操作（リンク・主ボタン）と同じ青**。グラフの中に押せる要素を置くときは、形や文言で区別します
+- **1 番は主操作（リンク・主ボタン）と同じ系統の青**。グラフの中に押せる要素を置くときは、形や文言で区別します
 - **凡例か系列名のラベルを必ず添える**（WCAG 1.4.1）。数値やラベルの文字は系列の色でなく、`text-*` の色で書きます
 - **量の 1・2 番と、差の low-1・mid・high-1 は背景に対して 3:1 に届かない**ので、値を数字のラベル・表・凡例の目盛りでも示します（WCAG 1.4.11）
 - **差の色の良し悪しはアプリが決める**（高い＝良いとは限りません）。色だけで良し悪しを伝えません
 - **状態を表す系列（エラー率・合否など）には状態の色（`status-*`）を使う**。1 つのグラフで分類の色と状態の色を混ぜません。分類の色の多く（赤・桃・茶・琥珀・青緑・緑）は状態の色と近く、並べると「エラー」「成功」と取り違えるためです
 
-確かめていること（テスト）: 分類の色は白地・canvas の上で 3:1 以上（WCAG 1.4.11）。隣り合う番号どうしと 1〜3 番の全組は、色覚の違い（P 型・D 型・T 型）のシミュレーション（Machado ら 2009、線形 RGB）でも見分けられる差（OKLab の距離 ×100 で 8 以上、通常の見え方で 15 以上）がある。量の 3〜5 番は白地・canvas で 3:1 以上。量の段階は番号順に暗くなる。差の段階は両側の明るさがそろう。
+確かめていること（テスト。light と dark の両方）: 分類の色は surface-default・canvas の上で 3:1 以上（WCAG 1.4.11）。隣り合う番号どうしと 1〜3 番の全組は、色覚の違い（P 型・D 型・T 型）のシミュレーション（Machado ら 2009、線形 RGB）でも見分けられる差（OKLab の距離 ×100 で 8 以上、通常の見え方で 15 以上）がある。量の 3〜5 番は surface-default・canvas で 3:1 以上。量の段階は番号順に背景から離れる（light では暗く、dark では明るく）。差の段階は両側の明るさがそろう。
 
-dark テーマの値は、dark のトークンを入れるときに、dark の背景で同じ確かめをして決めます。
+dark の分類の色は、同じ色相の中から dark の背景で同じ確かめを満たす段階を選んでいるので、light と段階（明るさ）が違います。系列の並び（1 番は青、2 番は桃…）は同じです。

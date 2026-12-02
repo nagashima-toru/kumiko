@@ -19,19 +19,29 @@ export interface TokenInfo {
   description: string;
   /** 参照先の primitive の名前 */
   ref: string | null;
+  /** dark テーマで上書きされた値。上書きが無ければ null */
+  dark: Pick<TokenInfo, 'value' | 'hex' | 'ref'> | null;
 }
 
-const all = meta as TokenInfo[];
+const raw = meta as TokenInfo[];
+
+/** いま表示しているテーマ（ツールバーで切り替え。preview.ts が html の data-theme に書く） */
+export const currentTheme = (): 'light' | 'dark' =>
+  document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
+
+/** いまのテーマの値に差し替えたトークン（dark なら、上書きされた値・hex・参照先を使う） */
+const all = (): TokenInfo[] =>
+  currentTheme() === 'dark' ? raw.map((t) => (t.dark ? { ...t, ...t.dark } : t)) : raw;
 
 /** semantic のトークンを、名前の接頭辞（例: 'color-text-'）で絞り込む */
 export function semanticTokens(prefix: string): TokenInfo[] {
-  return all.filter((t) => t.layer === 'semantic' && t.name.startsWith(prefix));
+  return all().filter((t) => t.layer === 'semantic' && t.name.startsWith(prefix));
 }
 
 /** 名前の接頭辞を除いた残り（color-text-primary → primary） */
 export const shortName = (token: TokenInfo, prefix: string) => token.name.slice(prefix.length);
 
-/** var() で参照する式。ページの見本は CSS 変数を使い、将来の dark にも追従させる */
+/** var() で参照する式。ページの見本は CSS 変数を使い、dark にも追従させる */
 export const varOf = (token: TokenInfo) => `var(${token.cssVar})`;
 
 /** rem を px に直した表示（1rem = 16px） */
@@ -41,7 +51,7 @@ export const remToPx = (value: string | number) => {
 };
 
 export const tokenByName = (name: string): TokenInfo | undefined =>
-  all.find((t) => t.name === name);
+  all().find((t) => t.name === name);
 
 /** hex（#rrggbb）の相対輝度（WCAG） */
 function luminance(hex: string): number {
@@ -62,4 +72,4 @@ export function contrastRatio(fgHex: string, bgHex: string): number {
 
 /** 想定する背景を持つトークン（文字・アイコン・線・フォーカスの輪） */
 export const tokensWithBackground = (): TokenInfo[] =>
-  all.filter((t) => t.layer === 'semantic' && t.on.length > 0);
+  all().filter((t) => t.layer === 'semantic' && t.on.length > 0);

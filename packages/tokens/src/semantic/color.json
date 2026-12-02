@@ -15,7 +15,7 @@
       "secondary": {
         "$value": "{color.gray.600}",
         "$type": "color",
-        "$description": "補助の文字（本文）。白地・canvas の上で 7:1 以上（WCAG 1.4.6）。surface-subtle の上では 7:1 に届かないので、subtle の上の本文は text-strong 以上を使う",
+        "$description": "補助の文字（本文）。surface-default・canvas の上で 7:1 以上（WCAG 1.4.6）。surface-subtle の上では 7:1 に届かないので、subtle の上の本文は text-strong 以上を使う",
         "$extensions": {
           "kumiko": {
             "on": ["color-surface-default", "color-surface-canvas"],
@@ -26,7 +26,7 @@
       "muted": {
         "$value": "{color.gray.500}",
         "$type": "color",
-        "$description": "表の中の補足・注釈。白地・canvas の上で 4.5:1 以上（WCAG 1.4.3 AA）。本文には使わない（7:1 に届かない）",
+        "$description": "表の中の補足・注釈。surface-default・canvas の上で 4.5:1 以上（WCAG 1.4.3 AA）。本文には使わない（7:1 に届かない）",
         "$extensions": {
           "kumiko": {
             "on": ["color-surface-default", "color-surface-canvas"]
@@ -36,7 +36,7 @@
       "disabled": {
         "$value": "{color.gray.400}",
         "$type": "color",
-        "$description": "無効の部品と飾りだけに使う。WCAG 1.4.3 の例外の範囲でしか使わない（白地でも 4.5:1 に届かず、本文・説明には使えない）"
+        "$description": "無効の部品と飾りだけに使う。WCAG 1.4.3 の例外の範囲でしか使わない（surface-default の上でも 4.5:1 に届かず、本文・説明には使えない）"
       },
       "strong": {
         "$value": "{color.gray.700}",
@@ -52,7 +52,7 @@
       "inverse": {
         "$value": "{color.white}",
         "$type": "color",
-        "$description": "濃い塗りの上の文字。主操作・危険な操作のボタンの塗り（default・hover・active）と danger-solid の上に使う",
+        "$description": "塗りの上の文字（反転の文字。light では白、dark では黒に近い色）。主操作・危険な操作のボタンの塗り（default・hover・active）と danger-solid の上に使う",
         "$extensions": {
           "kumiko": {
             "on": [
@@ -99,7 +99,7 @@
       "control": {
         "$value": "{color.gray.500}",
         "$type": "color",
-        "$description": "入力欄・ボタンなど部品の境界線の色。背景に対して 3:1 以上（WCAG 1.4.11）。区切り線など飾りの線は border-default・border-strong を使う（border-strong は白地で 3:1 に届かず、部品の境界には使えない）",
+        "$description": "入力欄・ボタンなど部品の境界線の色。背景に対して 3:1 以上（WCAG 1.4.11）。区切り線など飾りの線は border-default・border-strong を使う（border-strong は surface-default の上で 3:1 に届かず、部品の境界には使えない）",
         "$extensions": {
           "kumiko": {
             "on": ["color-surface-default", "color-surface-canvas", "color-surface-subtle"],
@@ -112,7 +112,7 @@
       "scrim": {
         "$value": "{color.alpha.black.50}",
         "$type": "color",
-        "$description": "ダイアログ・ドロワーなどの後ろに敷く、半透明の覆い（scrim）。後ろの画面を暗くして、手前の面（surface-default）の縁を、覆いの重なった背景に対して 3:1 以上にする（WCAG 1.4.11）。覆いの上に文字を直接置かない。Tailwind の不透明度の修飾子（/80 など）で薄くしない"
+        "$description": "ダイアログ・ドロワーなどの後ろに敷く、半透明の覆い（scrim）。後ろの画面を暗くして、手前の面（surface-default）の縁を、覆いの重なった背景に対して 3:1 以上にする（WCAG 1.4.11）。dark では面と覆いの明るさが近く 3:1 に届かないので、手前の面に border-control の線を付ける。覆いの上に文字を直接置かない。Tailwind の不透明度の修飾子（/80 など）で薄くしない"
       }
     },
     "action": {
@@ -120,7 +120,7 @@
         "default": {
           "$value": "{color.blue.600}",
           "$type": "color",
-          "$description": "主操作（ボタン・リンク）の色。リンク文字として白地・canvas の上で 4.5:1 以上",
+          "$description": "主操作（ボタン・リンク）の色。リンク文字としてsurface-default・canvas の上で 4.5:1 以上",
           "$extensions": {
             "kumiko": {
               "on": ["color-surface-default", "color-surface-canvas"]
@@ -130,7 +130,7 @@
         "hover": {
           "$value": "{color.blue.700}",
           "$type": "color",
-          "$description": "主操作のホバー。塗りの上には text-inverse（白い文字）を載せてよい。リンク文字として白地・canvas の上で 4.5:1 以上",
+          "$description": "主操作のホバー。塗りの上には text-inverse（反転の文字）を載せてよい。リンク文字としてsurface-default・canvas の上で 4.5:1 以上",
           "$extensions": {
             "kumiko": {
               "on": ["color-surface-default", "color-surface-canvas"]
@@ -140,7 +140,7 @@
         "active": {
           "$value": "{color.blue.800}",
           "$type": "color",
-          "$description": "主操作を押している間の色（:active）。hover よりもう一段濃い。塗りの上には text-inverse（白い文字）を載せてよい。リンク文字として白地・canvas の上で 4.5:1 以上",
+          "$description": "主操作を押している間の色（:active）。hover よりもう一段、背景から離れた色（light では濃く、dark では明るい）。塗りの上には text-inverse（反転の文字）を載せてよい。リンク文字としてsurface-default・canvas の上で 4.5:1 以上",
           "$extensions": {
             "kumiko": {
               "on": ["color-surface-default", "color-surface-canvas"]
@@ -152,7 +152,7 @@
         "default": {
           "$value": "{color.red.600}",
           "$type": "color",
-          "$description": "危険な操作（削除ボタンなど）の色。塗りの上には text-inverse（白い文字）を載せてよい。リンク文字として白地・canvas の上で 4.5:1 以上。状態の表示（status-danger-*）とは役割が違うので、ボタンなど操作にはこちらを使う。色だけで危険と伝えず、「削除」などの文言を添える（WCAG 1.4.1）",
+          "$description": "危険な操作（削除ボタンなど）の色。塗りの上には text-inverse（反転の文字）を載せてよい。リンク文字としてsurface-default・canvas の上で 4.5:1 以上。状態の表示（status-danger-*）とは役割が違うので、ボタンなど操作にはこちらを使う。色だけで危険と伝えず、「削除」などの文言を添える（WCAG 1.4.1）",
           "$extensions": {
             "kumiko": {
               "on": ["color-surface-default", "color-surface-canvas"]
@@ -162,7 +162,7 @@
         "hover": {
           "$value": "{color.red.700}",
           "$type": "color",
-          "$description": "危険な操作のホバー。塗りの上には text-inverse（白い文字）を載せてよい。リンク文字として白地・canvas の上で 4.5:1 以上",
+          "$description": "危険な操作のホバー。塗りの上には text-inverse（反転の文字）を載せてよい。リンク文字としてsurface-default・canvas の上で 4.5:1 以上",
           "$extensions": {
             "kumiko": {
               "on": ["color-surface-default", "color-surface-canvas"]
@@ -172,7 +172,7 @@
         "active": {
           "$value": "{color.red.800}",
           "$type": "color",
-          "$description": "危険な操作を押している間の色（:active）。hover よりもう一段濃い。塗りの上には text-inverse（白い文字）を載せてよい。リンク文字として白地・canvas の上で 4.5:1 以上",
+          "$description": "危険な操作を押している間の色（:active）。hover よりもう一段、背景から離れた色（light では濃く、dark では明るい）。塗りの上には text-inverse（反転の文字）を載せてよい。リンク文字としてsurface-default・canvas の上で 4.5:1 以上",
           "$extensions": {
             "kumiko": {
               "on": ["color-surface-default", "color-surface-canvas"]
@@ -219,7 +219,7 @@
         "solid": {
           "$value": "{color.emerald.600}",
           "$type": "color",
-          "$description": "成功の塗り・アイコン。白い文字（text-inverse）は載せない（4.5:1 に届かない）。文字は status-success-text を使い、塗りの上に文字が要る用途は別のトークンを足してから使う。意味を伝えるアイコン・線に使うときは背景に対して 3:1 以上（WCAG 1.4.11）",
+          "$description": "成功の塗り・アイコン。反転の文字（text-inverse）は載せない（4.5:1 に届かない）。文字は status-success-text を使い、塗りの上に文字が要る用途は別のトークンを足してから使う。意味を伝えるアイコン・線に使うときは背景に対して 3:1 以上（WCAG 1.4.11）",
           "$extensions": {
             "kumiko": {
               "on": ["color-surface-default", "color-surface-canvas"],
@@ -252,7 +252,7 @@
         "solid": {
           "$value": "{color.yellow.700}",
           "$type": "color",
-          "$description": "注意（黄）の塗り・アイコン。白い文字（text-inverse）は載せない（白い文字を載せてよい塗りは、status の solid では danger-solid だけ）。文字は status-caution-text を使う。意味を伝えるアイコン・線に使うときは背景に対して 3:1 以上（WCAG 1.4.11）。黄の明るい段階は白地で 3:1 に届かないので、文字と同じ段階を使う。警告（橙）と色だけで区別しない",
+          "$description": "注意（黄）の塗り・アイコン。反転の文字（text-inverse）は載せない（反転の文字を載せてよい塗りは、status の solid では danger-solid だけ）。文字は status-caution-text を使う。意味を伝えるアイコン・線に使うときは背景に対して 3:1 以上（WCAG 1.4.11）。light では黄の明るい段階が surface-default の上で 3:1 に届かないので、文字と同じ段階を使う。警告（橙）と色だけで区別しない",
           "$extensions": {
             "kumiko": {
               "on": ["color-surface-default", "color-surface-canvas"],
@@ -285,7 +285,7 @@
         "solid": {
           "$value": "{color.orange.600}",
           "$type": "color",
-          "$description": "警告の塗り・アイコン。白い文字（text-inverse）は載せない（4.5:1 に届かない）。文字は status-warning-text を使い、塗りの上に文字が要る用途は別のトークンを足してから使う。意味を伝えるアイコン・線に使うときは背景に対して 3:1 以上（WCAG 1.4.11）",
+          "$description": "警告の塗り・アイコン。反転の文字（text-inverse）は載せない（4.5:1 に届かない）。文字は status-warning-text を使い、塗りの上に文字が要る用途は別のトークンを足してから使う。意味を伝えるアイコン・線に使うときは背景に対して 3:1 以上（WCAG 1.4.11）",
           "$extensions": {
             "kumiko": {
               "on": ["color-surface-default", "color-surface-canvas"],
@@ -318,7 +318,7 @@
         "solid": {
           "$value": "{color.red.600}",
           "$type": "color",
-          "$description": "エラーなど、状態の表示（バッジ・アイコン）の塗り。削除ボタンなど操作には action-danger を使う（hover・active が付き、操作の色として変わる）。白い文字（text-inverse）を載せてよい塗りは、status の solid ではこれだけ。意味を伝えるアイコン・線に使うときは背景に対して 3:1 以上（WCAG 1.4.11）",
+          "$description": "エラーなど、状態の表示（バッジ・アイコン）の塗り。削除ボタンなど操作には action-danger を使う（hover・active が付き、操作の色として変わる）。反転の文字（text-inverse）を載せてよい塗りは、status の solid ではこれだけ。意味を伝えるアイコン・線に使うときは背景に対して 3:1 以上（WCAG 1.4.11）",
           "$extensions": {
             "kumiko": {
               "on": ["color-surface-default", "color-surface-canvas"],
@@ -355,7 +355,7 @@
         "1": {
           "$value": "{color.blue.600}",
           "$type": "color",
-          "$description": "グラフの系列の色（分類）の 1 番目（青）。系列には 1 番から順に割り当てる。白地・canvas の上で 3:1 以上（WCAG 1.4.11）。surface-subtle の上には置かない（3:1 に届かない色がある）。凡例か系列名のラベルを必ず添え、色だけで系列を区別しない（WCAG 1.4.1）。状態（成功・警告・エラー）を表す系列とは 1 つのグラフで混ぜない（近い色があり、取り違える）。主操作（リンク・主ボタン）と同じ青なので、グラフの中に押せる要素を置くときは形や文言で区別する。8 系列を超えるときは「その他」にまとめるか、グラフを分ける。散布図など、どの 2 色も隣り合いうるグラフでは 3 系列まで",
+          "$description": "グラフの系列の色（分類）の 1 番目（青）。系列には 1 番から順に割り当てる。surface-default・canvas の上で 3:1 以上（WCAG 1.4.11）。surface-subtle の上には置かない（3:1 に届かない色がある）。凡例か系列名のラベルを必ず添え、色だけで系列を区別しない（WCAG 1.4.1）。状態（成功・警告・エラー）を表す系列とは 1 つのグラフで混ぜない（近い色があり、取り違える）。主操作（リンク・主ボタン）と同じ青なので、グラフの中に押せる要素を置くときは形や文言で区別する。8 系列を超えるときは「その他」にまとめるか、グラフを分ける。散布図など、どの 2 色も隣り合いうるグラフでは 3 系列まで",
           "$extensions": {
             "kumiko": {
               "on": ["color-surface-default", "color-surface-canvas"],
@@ -366,7 +366,7 @@
         "2": {
           "$value": "{color.pink.600}",
           "$type": "color",
-          "$description": "グラフの系列の色（分類）の 2 番目（桃）。系列には 1 番から順に割り当てる。白地・canvas の上で 3:1 以上（WCAG 1.4.11）。surface-subtle の上には置かない（3:1 に届かない色がある）。凡例か系列名のラベルを必ず添え、色だけで系列を区別しない（WCAG 1.4.1）。状態（成功・警告・エラー）を表す系列とは 1 つのグラフで混ぜない（近い色があり、取り違える）",
+          "$description": "グラフの系列の色（分類）の 2 番目（桃）。系列には 1 番から順に割り当てる。surface-default・canvas の上で 3:1 以上（WCAG 1.4.11）。surface-subtle の上には置かない（3:1 に届かない色がある）。凡例か系列名のラベルを必ず添え、色だけで系列を区別しない（WCAG 1.4.1）。状態（成功・警告・エラー）を表す系列とは 1 つのグラフで混ぜない（近い色があり、取り違える）",
           "$extensions": {
             "kumiko": {
               "on": ["color-surface-default", "color-surface-canvas"],
@@ -377,7 +377,7 @@
         "3": {
           "$value": "{color.orange.800}",
           "$type": "color",
-          "$description": "グラフの系列の色（分類）の 3 番目（茶（橙の濃い段階））。系列には 1 番から順に割り当てる。白地・canvas の上で 3:1 以上（WCAG 1.4.11）。surface-subtle の上には置かない（3:1 に届かない色がある）。凡例か系列名のラベルを必ず添え、色だけで系列を区別しない（WCAG 1.4.1）。状態（成功・警告・エラー）を表す系列とは 1 つのグラフで混ぜない（近い色があり、取り違える）",
+          "$description": "グラフの系列の色（分類）の 3 番目（橙（light では茶に近い濃い段階））。系列には 1 番から順に割り当てる。surface-default・canvas の上で 3:1 以上（WCAG 1.4.11）。surface-subtle の上には置かない（3:1 に届かない色がある）。凡例か系列名のラベルを必ず添え、色だけで系列を区別しない（WCAG 1.4.1）。状態（成功・警告・エラー）を表す系列とは 1 つのグラフで混ぜない（近い色があり、取り違える）",
           "$extensions": {
             "kumiko": {
               "on": ["color-surface-default", "color-surface-canvas"],
@@ -388,7 +388,7 @@
         "4": {
           "$value": "{color.amber.600}",
           "$type": "color",
-          "$description": "グラフの系列の色（分類）の 4 番目（琥珀）。系列には 1 番から順に割り当てる。白地・canvas の上で 3:1 以上（WCAG 1.4.11）。surface-subtle の上には置かない（3:1 に届かない色がある）。凡例か系列名のラベルを必ず添え、色だけで系列を区別しない（WCAG 1.4.1）。状態（成功・警告・エラー）を表す系列とは 1 つのグラフで混ぜない（近い色があり、取り違える）",
+          "$description": "グラフの系列の色（分類）の 4 番目（琥珀）。系列には 1 番から順に割り当てる。surface-default・canvas の上で 3:1 以上（WCAG 1.4.11）。surface-subtle の上には置かない（3:1 に届かない色がある）。凡例か系列名のラベルを必ず添え、色だけで系列を区別しない（WCAG 1.4.1）。状態（成功・警告・エラー）を表す系列とは 1 つのグラフで混ぜない（近い色があり、取り違える）",
           "$extensions": {
             "kumiko": {
               "on": ["color-surface-default", "color-surface-canvas"],
@@ -399,7 +399,7 @@
         "5": {
           "$value": "{color.teal.600}",
           "$type": "color",
-          "$description": "グラフの系列の色（分類）の 5 番目（青緑）。系列には 1 番から順に割り当てる。白地・canvas の上で 3:1 以上（WCAG 1.4.11）。surface-subtle の上には置かない（3:1 に届かない色がある）。凡例か系列名のラベルを必ず添え、色だけで系列を区別しない（WCAG 1.4.1）。状態（成功・警告・エラー）を表す系列とは 1 つのグラフで混ぜない（近い色があり、取り違える）",
+          "$description": "グラフの系列の色（分類）の 5 番目（青緑）。系列には 1 番から順に割り当てる。surface-default・canvas の上で 3:1 以上（WCAG 1.4.11）。surface-subtle の上には置かない（3:1 に届かない色がある）。凡例か系列名のラベルを必ず添え、色だけで系列を区別しない（WCAG 1.4.1）。状態（成功・警告・エラー）を表す系列とは 1 つのグラフで混ぜない（近い色があり、取り違える）",
           "$extensions": {
             "kumiko": {
               "on": ["color-surface-default", "color-surface-canvas"],
@@ -410,7 +410,7 @@
         "6": {
           "$value": "{color.red.500}",
           "$type": "color",
-          "$description": "グラフの系列の色（分類）の 6 番目（赤）。系列には 1 番から順に割り当てる。白地・canvas の上で 3:1 以上（WCAG 1.4.11）。surface-subtle の上には置かない（3:1 に届かない色がある）。凡例か系列名のラベルを必ず添え、色だけで系列を区別しない（WCAG 1.4.1）。状態（成功・警告・エラー）を表す系列とは 1 つのグラフで混ぜない（近い色があり、取り違える）",
+          "$description": "グラフの系列の色（分類）の 6 番目（赤）。系列には 1 番から順に割り当てる。surface-default・canvas の上で 3:1 以上（WCAG 1.4.11）。surface-subtle の上には置かない（3:1 に届かない色がある）。凡例か系列名のラベルを必ず添え、色だけで系列を区別しない（WCAG 1.4.1）。状態（成功・警告・エラー）を表す系列とは 1 つのグラフで混ぜない（近い色があり、取り違える）",
           "$extensions": {
             "kumiko": {
               "on": ["color-surface-default", "color-surface-canvas"],
@@ -421,7 +421,7 @@
         "7": {
           "$value": "{color.violet.600}",
           "$type": "color",
-          "$description": "グラフの系列の色（分類）の 7 番目（紫）。系列には 1 番から順に割り当てる。白地・canvas の上で 3:1 以上（WCAG 1.4.11）。surface-subtle の上には置かない（3:1 に届かない色がある）。凡例か系列名のラベルを必ず添え、色だけで系列を区別しない（WCAG 1.4.1）。状態（成功・警告・エラー）を表す系列とは 1 つのグラフで混ぜない（近い色があり、取り違える）",
+          "$description": "グラフの系列の色（分類）の 7 番目（紫）。系列には 1 番から順に割り当てる。surface-default・canvas の上で 3:1 以上（WCAG 1.4.11）。surface-subtle の上には置かない（3:1 に届かない色がある）。凡例か系列名のラベルを必ず添え、色だけで系列を区別しない（WCAG 1.4.1）。状態（成功・警告・エラー）を表す系列とは 1 つのグラフで混ぜない（近い色があり、取り違える）",
           "$extensions": {
             "kumiko": {
               "on": ["color-surface-default", "color-surface-canvas"],
@@ -432,7 +432,7 @@
         "8": {
           "$value": "{color.green.600}",
           "$type": "color",
-          "$description": "グラフの系列の色（分類）の 8 番目（緑）。系列には 1 番から順に割り当てる。白地・canvas の上で 3:1 以上（WCAG 1.4.11）。surface-subtle の上には置かない（3:1 に届かない色がある）。凡例か系列名のラベルを必ず添え、色だけで系列を区別しない（WCAG 1.4.1）。状態（成功・警告・エラー）を表す系列とは 1 つのグラフで混ぜない（近い色があり、取り違える）",
+          "$description": "グラフの系列の色（分類）の 8 番目（緑）。系列には 1 番から順に割り当てる。surface-default・canvas の上で 3:1 以上（WCAG 1.4.11）。surface-subtle の上には置かない（3:1 に届かない色がある）。凡例か系列名のラベルを必ず添え、色だけで系列を区別しない（WCAG 1.4.1）。状態（成功・警告・エラー）を表す系列とは 1 つのグラフで混ぜない（近い色があり、取り違える）",
           "$extensions": {
             "kumiko": {
               "on": ["color-surface-default", "color-surface-canvas"],
@@ -445,17 +445,17 @@
         "1": {
           "$value": "{color.blue.100}",
           "$type": "color",
-          "$description": "グラフの量の段階（順序）。1 色（青）の濃淡で、値が大きいほど濃い。ヒートマップなど連続の量に使う。1 番目（最も小さい値・ほぼ 0）。背景に近く 3:1 に届かないので、値を数字のラベル・表・凡例の目盛りでも示す（WCAG 1.4.11）"
+          "$description": "グラフの量の段階（順序）。1 色（青）の濃淡で、値が大きいほど背景から離れる（light では濃く、dark では明るい）。ヒートマップなど連続の量に使う。1 番目（最も小さい値・ほぼ 0）。背景に近く 3:1 に届かないので、値を数字のラベル・表・凡例の目盛りでも示す（WCAG 1.4.11）"
         },
         "2": {
           "$value": "{color.blue.300}",
           "$type": "color",
-          "$description": "グラフの量の段階（順序）。1 色（青）の濃淡で、値が大きいほど濃い。ヒートマップなど連続の量に使う。2 番目（小さい値）。背景に対して 3:1 に届かないので、値を数字のラベル・表・凡例の目盛りでも示す（WCAG 1.4.11）"
+          "$description": "グラフの量の段階（順序）。1 色（青）の濃淡で、値が大きいほど背景から離れる（light では濃く、dark では明るい）。ヒートマップなど連続の量に使う。2 番目（小さい値）。背景に対して 3:1 に届かないので、値を数字のラベル・表・凡例の目盛りでも示す（WCAG 1.4.11）"
         },
         "3": {
           "$value": "{color.blue.500}",
           "$type": "color",
-          "$description": "グラフの量の段階（順序）。1 色（青）の濃淡で、値が大きいほど濃い。ヒートマップなど連続の量に使う。3 番目（中くらいの値）。白地・canvas の上で 3:1 以上。段階（ファネルの段・区分の順序）を点や棒で示すときは 3〜5 番を使う",
+          "$description": "グラフの量の段階（順序）。1 色（青）の濃淡で、値が大きいほど背景から離れる（light では濃く、dark では明るい）。ヒートマップなど連続の量に使う。3 番目（中くらいの値）。surface-default・canvas の上で 3:1 以上。段階（ファネルの段・区分の順序）を点や棒で示すときは 3〜5 番を使う",
           "$extensions": {
             "kumiko": {
               "on": ["color-surface-default", "color-surface-canvas"],
@@ -466,7 +466,7 @@
         "4": {
           "$value": "{color.blue.700}",
           "$type": "color",
-          "$description": "グラフの量の段階（順序）。1 色（青）の濃淡で、値が大きいほど濃い。ヒートマップなど連続の量に使う。4 番目（大きい値）。白地・canvas の上で 3:1 以上",
+          "$description": "グラフの量の段階（順序）。1 色（青）の濃淡で、値が大きいほど背景から離れる（light では濃く、dark では明るい）。ヒートマップなど連続の量に使う。4 番目（大きい値）。surface-default・canvas の上で 3:1 以上",
           "$extensions": {
             "kumiko": {
               "on": ["color-surface-default", "color-surface-canvas"],
@@ -477,7 +477,7 @@
         "5": {
           "$value": "{color.blue.900}",
           "$type": "color",
-          "$description": "グラフの量の段階（順序）。1 色（青）の濃淡で、値が大きいほど濃い。ヒートマップなど連続の量に使う。5 番目（最も大きい値）。白地・canvas の上で 3:1 以上",
+          "$description": "グラフの量の段階（順序）。1 色（青）の濃淡で、値が大きいほど背景から離れる（light では濃く、dark では明るい）。ヒートマップなど連続の量に使う。5 番目（最も大きい値）。surface-default・canvas の上で 3:1 以上",
           "$extensions": {
             "kumiko": {
               "on": ["color-surface-default", "color-surface-canvas"],
@@ -490,7 +490,7 @@
         "low-2": {
           "$value": "{color.blue.700}",
           "$type": "color",
-          "$description": "グラフの差（発散）の段階: 基準より大きく低い側（青の濃い段階）。基準（0・平均・前年など）からの差を、青と赤の 2 色で両側に示す。どちらを良い・悪いとするかはアプリが決める（色だけで良し悪しを伝えない）"
+          "$description": "グラフの差（発散）の段階: 基準より大きく低い側（青の背景から遠い段階）。基準（0・平均・前年など）からの差を、青と赤の 2 色で両側に示す。どちらを良い・悪いとするかはアプリが決める（色だけで良し悪しを伝えない）"
         },
         "low-1": {
           "$value": "{color.blue.300}",
@@ -510,7 +510,7 @@
         "high-2": {
           "$value": "{color.red.700}",
           "$type": "color",
-          "$description": "グラフの差（発散）の段階: 基準より大きく高い側（赤の濃い段階）。基準（0・平均・前年など）からの差を、青と赤の 2 色で両側に示す。どちらを良い・悪いとするかはアプリが決める（色だけで良し悪しを伝えない）"
+          "$description": "グラフの差（発散）の段階: 基準より大きく高い側（赤の背景から遠い段階）。基準（0・平均・前年など）からの差を、青と赤の 2 色で両側に示す。どちらを良い・悪いとするかはアプリが決める（色だけで良し悪しを伝えない）"
         }
       }
     }
