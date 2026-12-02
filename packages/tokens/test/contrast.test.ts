@@ -1,7 +1,7 @@
 import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { converter, oklch, parse, wcagContrast } from 'culori';
+import { converter, oklch, parse, toGamut, wcagContrast } from 'culori';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 // @ts-expect-error build.mjs は型定義を持たない JS ファイル
 import { build } from '../build.mjs';
@@ -101,6 +101,56 @@ describe('想定する背景を書いたトークンは、すべて基準以上'
     const withBackground = [...tokens.values()].filter((t) => t.on.length > 0);
     expect(withBackground.length).toBeGreaterThan(0);
     expect(failuresOf(withBackground, TEXT_DEFAULT)).toEqual([]);
+  });
+});
+
+// 上のテストは tokens.ts と同じ「sRGB に丸めた hex」で測る。tokens.css の色は oklch のままなので、
+// 広い色域の画面（Display P3 など）では sRGB の外の色が丸められずに出て、輝度がわずかに変わる。
+// 画面の出し方は 3 通り考えられるので、どれでも基準を割らないことを確かめる。
+describe('広い色域の画面でも、想定する背景の上で基準以上', () => {
+  const toXyz = converter('xyz65');
+  const toP3 = converter('p3');
+  const mapToP3 = toGamut('p3', 'oklch');
+  const luminanceBy: Record<string, (value: string) => number> = {
+    // Display P3 の色域に、CSS Color 4 の方法（明るさを保って彩度を下げる）で収める
+    'P3（色域に写す）': (v) => toXyz(mapToP3(v)).y,
+    // Display P3 の各チャンネルを 0〜1 で切る
+    'P3（切り捨て）': (v) => {
+      const c = toP3(v)!;
+      for (const k of ['r', 'g', 'b'] as const) c[k] = Math.min(1, Math.max(0, c[k]));
+      return toXyz(c).y;
+    },
+    // 色域で丸めない（oklch の値そのものの輝度。P3 より広い画面の目安）
+    'oklch のまま': (v) => toXyz(v)!.y,
+  };
+
+  for (const [label, luminance] of Object.entries(luminanceBy)) {
+    it(label, () => {
+      const failures: string[] = [];
+      const withBackground = [...tokens.values()].filter((t) => t.on.length > 0);
+      for (const fg of withBackground) {
+        const min = fg.minContrast ?? TEXT_DEFAULT;
+        for (const bgName of fg.on) {
+          const [a, b] = [
+            luminance(String(fg.value)),
+            luminance(String(tokens.get(bgName)!.value)),
+          ];
+          const ratio = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+          if (ratio < min)
+            failures.push(`${fg.name} on ${bgName}: ${ratio.toFixed(2)}:1（基準 ${min}:1）`);
+        }
+      }
+      expect(failures).toEqual([]);
+    });
+  }
+
+  it('色の値そのものを測っている（参照ではない）', () => {
+    for (const t of [...tokens.values()].filter((t) => t.on.length > 0)) {
+      for (const name of [t.name, ...t.on]) {
+        const value = String(tokens.get(name)!.value);
+        expect(parse(value), `${name}: ${value}`).toBeDefined();
+      }
+    }
   });
 });
 
