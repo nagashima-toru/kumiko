@@ -2,7 +2,7 @@
 
 複数の Web アプリで共通に使うデザインシステム。デザイントークンと React の部品を、npm の公開パッケージとして配ります。各アプリは依存として取り込み、コピーはしません。
 
-> フェーズ1（トークン）の段階です。部品はまだなく、npm への公開もまだです。
+> フェーズ1（トークン）の段階です。`@kumiko-ds/tokens` は npm に公開しています（0.x）。部品（`@kumiko-ds/react`）はまだなく、公開もしていません。
 
 **Storybook（トークンの見本）: https://nagashima-toru.github.io/kumiko/**
 
@@ -13,7 +13,7 @@
 | `@kumiko-ds/tokens` | `packages/tokens` | デザイントークン（CSS 変数・Tailwind CSS v4 のテーマ・定数） |
 | `@kumiko-ds/react`  | `packages/react`  | React の部品（今は空の骨組み）                               |
 
-スコープ `@kumiko-ds` は仮の名前です。
+0.x のあいだは、互換を壊す変更でも minor までしか上げません。アプリは `~0.0.3` のように範囲を狭くして取り込み、上げるときは CHANGELOG を確かめてください。
 
 ## 使い方（Tailwind CSS v4 前提）
 
