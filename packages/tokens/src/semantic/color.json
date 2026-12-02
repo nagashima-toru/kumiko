@@ -15,7 +15,7 @@
       "secondary": {
         "$value": "{color.gray.600}",
         "$type": "color",
-        "$description": "補助の文字（本文）。surface-default・canvas の上で 7:1 以上（WCAG 1.4.6）。surface-subtle の上では 7:1 に届かないので、subtle の上の本文は text-strong 以上を使う",
+        "$description": "補助の文字（本文）。surface-default・canvas の上で 7:1 以上（WCAG 1.4.6）。light では surface-subtle の上で 7:1 に届かないので、どちらのテーマでも subtle の上の本文は text-strong 以上を使う",
         "$extensions": {
           "kumiko": {
             "on": ["color-surface-default", "color-surface-canvas"],
@@ -120,7 +120,7 @@
         "default": {
           "$value": "{color.blue.600}",
           "$type": "color",
-          "$description": "主操作（ボタン・リンク）の色。リンク文字としてsurface-default・canvas の上で 4.5:1 以上",
+          "$description": "主操作（ボタン・リンク）の色。リンク文字として surface-default・canvas の上で 4.5:1 以上",
           "$extensions": {
             "kumiko": {
               "on": ["color-surface-default", "color-surface-canvas"]
@@ -130,7 +130,7 @@
         "hover": {
           "$value": "{color.blue.700}",
           "$type": "color",
-          "$description": "主操作のホバー。塗りの上には text-inverse（反転の文字）を載せてよい。リンク文字としてsurface-default・canvas の上で 4.5:1 以上",
+          "$description": "主操作のホバー。塗りの上には text-inverse（反転の文字）を載せてよい。リンク文字として surface-default・canvas の上で 4.5:1 以上",
           "$extensions": {
             "kumiko": {
               "on": ["color-surface-default", "color-surface-canvas"]
@@ -140,7 +140,7 @@
         "active": {
           "$value": "{color.blue.800}",
           "$type": "color",
-          "$description": "主操作を押している間の色（:active）。hover よりもう一段、背景から離れた色（light では濃く、dark では明るい）。塗りの上には text-inverse（反転の文字）を載せてよい。リンク文字としてsurface-default・canvas の上で 4.5:1 以上",
+          "$description": "主操作を押している間の色（:active）。hover よりもう一段、背景から離れた色（light では濃く、dark では明るい）。塗りの上には text-inverse（反転の文字）を載せてよい。リンク文字として surface-default・canvas の上で 4.5:1 以上",
           "$extensions": {
             "kumiko": {
               "on": ["color-surface-default", "color-surface-canvas"]
@@ -152,7 +152,7 @@
         "default": {
           "$value": "{color.red.600}",
           "$type": "color",
-          "$description": "危険な操作（削除ボタンなど）の色。塗りの上には text-inverse（反転の文字）を載せてよい。リンク文字としてsurface-default・canvas の上で 4.5:1 以上。状態の表示（status-danger-*）とは役割が違うので、ボタンなど操作にはこちらを使う。色だけで危険と伝えず、「削除」などの文言を添える（WCAG 1.4.1）",
+          "$description": "危険な操作（削除ボタンなど）の色。塗りの上には text-inverse（反転の文字）を載せてよい。リンク文字として surface-default・canvas の上で 4.5:1 以上。状態の表示（status-danger-*）とは役割が違うので、ボタンなど操作にはこちらを使う。色だけで危険と伝えず、「削除」などの文言を添える（WCAG 1.4.1）",
           "$extensions": {
             "kumiko": {
               "on": ["color-surface-default", "color-surface-canvas"]
@@ -162,7 +162,7 @@
         "hover": {
           "$value": "{color.red.700}",
           "$type": "color",
-          "$description": "危険な操作のホバー。塗りの上には text-inverse（反転の文字）を載せてよい。リンク文字としてsurface-default・canvas の上で 4.5:1 以上",
+          "$description": "危険な操作のホバー。塗りの上には text-inverse（反転の文字）を載せてよい。リンク文字として surface-default・canvas の上で 4.5:1 以上",
           "$extensions": {
             "kumiko": {
               "on": ["color-surface-default", "color-surface-canvas"]
@@ -172,7 +172,7 @@
         "active": {
           "$value": "{color.red.800}",
           "$type": "color",
-          "$description": "危険な操作を押している間の色（:active）。hover よりもう一段、背景から離れた色（light では濃く、dark では明るい）。塗りの上には text-inverse（反転の文字）を載せてよい。リンク文字としてsurface-default・canvas の上で 4.5:1 以上",
+          "$description": "危険な操作を押している間の色（:active）。hover よりもう一段、背景から離れた色（light では濃く、dark では明るい）。塗りの上には text-inverse（反転の文字）を載せてよい。リンク文字として surface-default・canvas の上で 4.5:1 以上",
           "$extensions": {
             "kumiko": {
               "on": ["color-surface-default", "color-surface-canvas"]
@@ -219,7 +219,7 @@
         "solid": {
           "$value": "{color.emerald.600}",
           "$type": "color",
-          "$description": "成功の塗り・アイコン。反転の文字（text-inverse）は載せない（4.5:1 に届かない）。文字は status-success-text を使い、塗りの上に文字が要る用途は別のトークンを足してから使う。意味を伝えるアイコン・線に使うときは背景に対して 3:1 以上（WCAG 1.4.11）",
+          "$description": "成功の塗り・アイコン。反転の文字（text-inverse）は載せない（light で 4.5:1 に届かない。載せてよい塗りはテーマで変えない）。文字は status-success-text を使い、塗りの上に文字が要る用途は別のトークンを足してから使う。意味を伝えるアイコン・線に使うときは背景に対して 3:1 以上（WCAG 1.4.11）",
           "$extensions": {
             "kumiko": {
               "on": ["color-surface-default", "color-surface-canvas"],
@@ -285,7 +285,7 @@
         "solid": {
           "$value": "{color.orange.600}",
           "$type": "color",
-          "$description": "警告の塗り・アイコン。反転の文字（text-inverse）は載せない（4.5:1 に届かない）。文字は status-warning-text を使い、塗りの上に文字が要る用途は別のトークンを足してから使う。意味を伝えるアイコン・線に使うときは背景に対して 3:1 以上（WCAG 1.4.11）",
+          "$description": "警告の塗り・アイコン。反転の文字（text-inverse）は載せない（light で 4.5:1 に届かない。載せてよい塗りはテーマで変えない）。文字は status-warning-text を使い、塗りの上に文字が要る用途は別のトークンを足してから使う。意味を伝えるアイコン・線に使うときは背景に対して 3:1 以上（WCAG 1.4.11）",
           "$extensions": {
             "kumiko": {
               "on": ["color-surface-default", "color-surface-canvas"],
@@ -495,7 +495,7 @@
         "low-1": {
           "$value": "{color.blue.300}",
           "$type": "color",
-          "$description": "グラフの差（発散）の段階: 基準より少し低い側（青の淡い段階）。背景に対して 3:1 に届かないので、値を数字のラベル・表でも示す。基準（0・平均・前年など）からの差を、青と赤の 2 色で両側に示す。どちらを良い・悪いとするかはアプリが決める（色だけで良し悪しを伝えない）"
+          "$description": "グラフの差（発散）の段階: 基準より少し低い側（青の背景に近い段階）。背景に対して 3:1 に届かないので、値を数字のラベル・表でも示す。基準（0・平均・前年など）からの差を、青と赤の 2 色で両側に示す。どちらを良い・悪いとするかはアプリが決める（色だけで良し悪しを伝えない）"
         },
         "mid": {
           "$value": "{color.gray.200}",
@@ -505,7 +505,7 @@
         "high-1": {
           "$value": "{color.red.300}",
           "$type": "color",
-          "$description": "グラフの差（発散）の段階: 基準より少し高い側（赤の淡い段階）。背景に対して 3:1 に届かないので、値を数字のラベル・表でも示す。基準（0・平均・前年など）からの差を、青と赤の 2 色で両側に示す。どちらを良い・悪いとするかはアプリが決める（色だけで良し悪しを伝えない）"
+          "$description": "グラフの差（発散）の段階: 基準より少し高い側（赤の背景に近い段階）。背景に対して 3:1 に届かないので、値を数字のラベル・表でも示す。基準（0・平均・前年など）からの差を、青と赤の 2 色で両側に示す。どちらを良い・悪いとするかはアプリが決める（色だけで良し悪しを伝えない）"
         },
         "high-2": {
           "$value": "{color.red.700}",

@@ -111,6 +111,23 @@ describe.each(THEMES)('%s テーマ', (theme) => {
       }
     });
 
+    it('文字の階層: surface-default との比は primary > strong > secondary > muted の順', () => {
+      const bg = tokens.get('color-surface-default')!.hex!;
+      const ratios = ['primary', 'strong', 'secondary', 'muted'].map((k) =>
+        wcagContrast(tokens.get(`color-text-${k}`)!.hex!, bg),
+      );
+      for (let i = 1; i < ratios.length; i++) expect(ratios[i]!).toBeLessThan(ratios[i - 1]!);
+    });
+
+    it('背景の 3 色（canvas・default・subtle）は別の値で、dark では手前ほど明るい', () => {
+      const l = (k: string) => oklch(tokens.get(`color-surface-${k}`)!.hex!)!.l;
+      expect(new Set(['canvas', 'default', 'subtle'].map(l)).size).toBe(3);
+      if (theme === 'dark') {
+        expect(l('canvas')).toBeLessThan(l('default'));
+        expect(l('default')).toBeLessThan(l('subtle'));
+      }
+    });
+
     it('text-secondary は（light で）gray-600 で、surface-subtle の上には置かない', () => {
       const t = tokens.get('color-text-secondary')!;
       if (theme === 'light') expect(t.ref).toBe('color-gray-600');
@@ -292,6 +309,8 @@ describe.each(THEMES)('%s テーマ', (theme) => {
     /** 見分けやすさの基準: 色覚の違い（P 型・D 型・T 型）のシミュレーション後と、そのままの見え方 */
     const CVD_MIN = 8;
     const NORMAL_MIN = 15;
+    /** すべての組（隣り合わない番号どうしを含む）の、通常の見え方での下限 */
+    const ALL_PAIRS_NORMAL_MIN = 10;
     const hexOf = (name: string) => tokens.get(name)!.hex!;
     const group = (prefix: string) =>
       [...tokens.values()].filter((t) => t.layer === 'semantic' && t.name.startsWith(prefix));
@@ -327,6 +346,18 @@ describe.each(THEMES)('%s テーマ', (theme) => {
         ...separationFailures(a, c),
         ...separationFailures(b, c),
       ]).toEqual([]);
+    });
+
+    // 隣り合わない番号どうしも、絞り込みで系列が抜けると並ぶことがある。通常の見え方でははっきり違う色にする
+    it('分類の色は、どの 2 色も通常の見え方で違う（OKLab の距離 ×100 で 10 以上）', () => {
+      const names = categorical();
+      const close = names.flatMap((a, i) =>
+        names.slice(i + 1).flatMap((b) => {
+          const d = deltaE(hexOf(a), hexOf(b));
+          return d >= ALL_PAIRS_NORMAL_MIN ? [] : [`${a} と ${b}: ${d.toFixed(1)}`];
+        }),
+      );
+      expect(close).toEqual([]);
     });
 
     it('分類の色は、状態の塗り（status の solid）と同じ primitive を使わず、状態の系列と混ぜないと説明に書く', () => {
@@ -424,12 +455,6 @@ describe.each(THEMES)('%s テーマ', (theme) => {
       });
       expect(failures).toEqual([]);
     });
-
-    it('dark では面に border-control の線を付けると、説明に書く', () => {
-      expect(tokens.get('color-overlay-scrim')!.description).toContain(
-        'dark では面と覆いの明るさが近く 3:1 に届かないので、手前の面に border-control の線を付ける',
-      );
-    });
   });
 });
 
@@ -473,5 +498,13 @@ describe('文字・フォーカス・動き・押せる大きさ', () => {
     expect(durations.length).toBeGreaterThan(0);
     expect(block).not.toMatch(/: 0ms;/);
     for (const t of durations) expect(block, t.name).toContain(`--ds-${t.name}: 0.01ms;`);
+  });
+});
+
+describe('覆いの説明', () => {
+  it('dark では面に border-control の線を付けると、説明に書く', () => {
+    expect(tokens.get('color-overlay-scrim')!.description).toContain(
+      'dark では面と覆いの明るさが近く 3:1 に届かないので、手前の面に border-control の線を付ける',
+    );
   });
 });

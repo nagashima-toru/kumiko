@@ -28,7 +28,7 @@ const CRITERIA = [
   [
     '1.4.11（AA）',
     'アイコン・線・部品の境界は 3:1 以上',
-    'border-control・action-focus-ring・status-*-solid・グラフの系列の色（data-categorical-*）と量の 3〜5 番。飾りの線（border-default・strong）は対象外。量・差の淡い段階は値をラベル・表でも示す',
+    'border-control・action-focus-ring・status-*-solid・グラフの系列の色（data-categorical-*）と量の 3〜5 番。飾りの線（border-default・strong）は対象外。量・差の背景に近い段階は値をラベル・表でも示す',
   ],
   [
     '1.4.3 の注意（塗りの上の反転の文字）',
@@ -141,7 +141,7 @@ export const Standards: StoryObj = {
 
         <Section
           title="塗りの上の反転の文字（1.4.3）"
-          note="text-inverse と、status の solid・操作の塗り（action）の比を、tokens.meta.json の値から計算して表示します（色を変えると自動で変わります）。4.5:1 に届かない塗りには反転の文字を載せません。載せてよいかは text-inverse の想定する背景で決まります（caution-solid は比が足りても載せません）。"
+          note="text-inverse と、status の solid・操作の塗り（action）の比を、tokens.meta.json の値から計算して表示します（色を変えると自動で変わります）。4.5:1 に届かない塗りには反転の文字を載せません。載せてよいかは text-inverse の想定する背景で決まり、テーマで変えません（dark ではどの塗りも比が足りますが、light で足りない塗りや caution-solid には載せません）。"
         >
           <div className="kd-grid">
             {solidRows.map(({ solid, ratio, allowed }) => (

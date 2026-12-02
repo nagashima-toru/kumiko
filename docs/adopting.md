@@ -52,14 +52,27 @@ Tailwind の既定の色（`text-gray-500` など）をたくさん使うアプ�
 <html data-theme="dark"></html>
 ```
 
-- **切り替えはアプリが決めます**。kumiko は `prefers-color-scheme` を見ません（OS の設定に合わせるか、利用者が選べるようにするかはアプリによるため）。OS に合わせるなら、アプリが `matchMedia('(prefers-color-scheme: dark)')` を見て `data-theme` を付け外しします。表示の前に付けないと、一瞬 light で描かれます（`<head>` の小さなスクリプトで付ける）
+- **切り替えはアプリが決めます**。kumiko は `prefers-color-scheme` を見ません（OS の設定に合わせるか、利用者が選べるようにするかはアプリによるため）。OS に合わせるなら、アプリが `matchMedia('(prefers-color-scheme: dark)')` を見て `data-theme` を付け外しします。表示の前に付けないと一瞬 light で描かれるので、`<head>` の中で付けます
+
+  ```html
+  <script>
+    // 利用者が選んだテーマ（例: localStorage の 'theme'）があればそれを、無ければ OS の設定を使う
+    const saved = localStorage.getItem('theme');
+    const dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+    if (dark) document.documentElement.dataset.theme = 'dark';
+  </script>
+  ```
+
 - **Tailwind の `dark:` を使う所があるなら、kumiko と同じ条件にそろえます**。Tailwind の既定の `dark:` は OS の設定を見るので、`data-theme` とずれます
 
   ```css
   @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
   ```
 
-- **一部の要素だけ dark にもできます**（その要素に `data-theme="dark"` を付ける）。ただし `color-scheme` も一緒に替わるのは `base.css` を読み込んでいるときだけです
+- **一部の要素だけ dark にもできます**（その要素に `data-theme="dark"` を付ける）。ただし次の点に気をつけます
+  - `base.css` の文字色・背景は `html` にしか付かないので、その要素には `bg-surface-canvas text-text-primary` などを自分で付けます
+  - `color-scheme` も一緒に替わるのは `base.css` を読み込んでいるときだけです
+  - 逆に、dark の中の一部だけを light にすること（`data-theme="light"`）はできません
 - **覆い（`overlay-scrim`）の上のダイアログには、dark では面の縁に `border-control` の線を付けます**。dark では面と覆いの明るさが近く、縁の 3:1（WCAG 1.4.11）に届かないためです（light は面だけで届きます）
 - **影（`shadow-*`）は dark で濃い影に替わります**（形は同じで、不透明度を上げています）。それでも暗い背景では弱く見えるので、浮いた面をはっきり見せたいときは線（`border-default` など）も併せて使います
 - **JS で値が要るとき**（グラフ・画像の書き出し）は、`tokens.ts` の `tokenValue(name, 'dark')` か `darkTokens` を使います。`tokens` は light の値です
@@ -156,6 +169,6 @@ Tailwind の既定パレットを使ってきたアプリ向けの目安です�
 - **差の色の良し悪しはアプリが決める**（高い＝良いとは限りません）。色だけで良し悪しを伝えません
 - **状態を表す系列（エラー率・合否など）には状態の色（`status-*`）を使う**。1 つのグラフで分類の色と状態の色を混ぜません。分類の色の多く（赤・桃・茶・琥珀・青緑・緑）は状態の色と近く、並べると「エラー」「成功」と取り違えるためです
 
-確かめていること（テスト。light と dark の両方）: 分類の色は surface-default・canvas の上で 3:1 以上（WCAG 1.4.11）。隣り合う番号どうしと 1〜3 番の全組は、色覚の違い（P 型・D 型・T 型）のシミュレーション（Machado ら 2009、線形 RGB）でも見分けられる差（OKLab の距離 ×100 で 8 以上、通常の見え方で 15 以上）がある。量の 3〜5 番は surface-default・canvas で 3:1 以上。量の段階は番号順に背景から離れる（light では暗く、dark では明るく）。差の段階は両側の明るさがそろう。
+確かめていること（テスト。light と dark の両方）: 分類の色は surface-default・canvas の上で 3:1 以上（WCAG 1.4.11）。隣り合う番号どうしと 1〜3 番の全組は、色覚の違い（P 型・D 型・T 型）のシミュレーション（Machado ら 2009、線形 RGB）でも見分けられる差（OKLab の距離 ×100 で 8 以上、通常の見え方で 15 以上）がある。どの 2 色も、通常の見え方で 10 以上の差がある。量の 3〜5 番は surface-default・canvas で 3:1 以上。量の段階は番号順に背景から離れる（light では暗く、dark では明るく）。差の段階は両側の明るさがそろう。
 
 dark の分類の色は、同じ色相の中から dark の背景で同じ確かめを満たす段階を選んでいるので、light と段階（明るさ）が違います。系列の並び（1 番は青、2 番は桃…）は同じです。
