@@ -8,7 +8,7 @@
 - pnpm workspaces のモノレポ（Node は LTS）
 - `@kumiko-ds/tokens`（`packages/tokens`）: デザイントークン。依存なし
 - `@kumiko-ds/react`（`packages/react`）: React の部品。tokens と react を peer に持つ（アプリが版を固定できるようにするため。開発用には devDependencies にも置く）
-- スコープ `@kumiko-ds` で npm に公開済み（`@kumiko-ds/tokens`）。変えるとアプリの依存と import の書き換えが要るので、変えるならアプリへの組み込みの前に（オーナーが決める）。それまでは名前を文書やコードに散らさない
+- スコープ `@kumiko-ds` で npm に公開済み（`@kumiko-ds/tokens`）。変えるとアプリの依存と import の書き換えが要るので、変えるならアプリへの組み込みの前に（オーナーが決める）。名前は文書やコードに散らさない
 
 ## 守ること
 
