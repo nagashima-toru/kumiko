@@ -1,7 +1,7 @@
 import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { converter, oklch, parse, toGamut, wcagContrast } from 'culori';
+import { converter, displayable, oklch, parse, toGamut, wcagContrast } from 'culori';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 // @ts-expect-error build.mjs は型定義を持たない JS ファイル
 import { build } from '../build.mjs';
@@ -50,14 +50,18 @@ const isNonTextToken = (t: Meta) =>
     /^color-data-categorical-/.test(t.name) ||
     /^color-data-sequential-[345]$/.test(t.name));
 
-const failuresOf = (fgs: Meta[], fallback: number) => {
+/** 2 つのトークンのコントラスト比。既定は tokens.ts と同じ「sRGB に丸めた hex」で測る */
+type RatioOf = (fg: Meta, bg: Meta) => number;
+const hexRatio: RatioOf = (fg, bg) => wcagContrast(fg.hex!, bg.hex!);
+
+const failuresOf = (fgs: Meta[], fallback: number, ratioOf: RatioOf = hexRatio) => {
   const failures: string[] = [];
   for (const fg of fgs) {
     const min = fg.minContrast ?? fallback;
     for (const bgName of fg.on) {
       const bg = tokens.get(bgName);
       expect(bg, `${fg.name} の背景 ${bgName} が存在する`).toBeDefined();
-      const ratio = wcagContrast(fg.hex!, bg!.hex!);
+      const ratio = ratioOf(fg, bg!);
       if (ratio < min)
         failures.push(`${fg.name} on ${bgName}: ${ratio.toFixed(2)}:1（基準 ${min}:1）`);
     }
@@ -107,50 +111,44 @@ describe('想定する背景を書いたトークンは、すべて基準以上'
 // 上のテストは tokens.ts と同じ「sRGB に丸めた hex」で測る。tokens.css の色は oklch のままなので、
 // 広い色域の画面（Display P3 など）では sRGB の外の色が丸められずに出て、輝度がわずかに変わる。
 // 画面の出し方は 3 通り考えられるので、どれでも基準を割らないことを確かめる。
+// sRGB と Display P3 は白点（D65）も転送関数も同じなので、XYZ の Y がそのまま WCAG の相対輝度になる。
+// 3 通りに差が出るのは、P3 の外の色が入ったとき（いまのトークンはすべて P3 の内側）。
 describe('広い色域の画面でも、想定する背景の上で基準以上', () => {
   const toXyz = converter('xyz65');
   const toP3 = converter('p3');
   const mapToP3 = toGamut('p3', 'oklch');
   const luminanceBy: Record<string, (value: string) => number> = {
-    // Display P3 の色域に、CSS Color 4 の方法（明るさを保って彩度を下げる）で収める
+    // CSS Color 4 の方法（明るさを保って彩度を下げる）で Display P3 の色域に収める
     'P3（色域に写す）': (v) => toXyz(mapToP3(v)).y,
-    // Display P3 の各チャンネルを 0〜1 で切る
+    // Display P3 の各チャンネルを 0〜1 で切る。いまのブラウザは画面の色域の外をこう出すので、実機に最も近い
     'P3（切り捨て）': (v) => {
       const c = toP3(v)!;
       for (const k of ['r', 'g', 'b'] as const) c[k] = Math.min(1, Math.max(0, c[k]));
       return toXyz(c).y;
     },
-    // 色域で丸めない（oklch の値そのものの輝度。P3 より広い画面の目安）
+    // 色域で丸めない（oklch の値そのものの輝度）。P3 より広い画面（Rec.2020 など）の目安
     'oklch のまま': (v) => toXyz(v)!.y,
   };
+  const withBackground = () => [...tokens.values()].filter((t) => t.on.length > 0);
 
   for (const [label, luminance] of Object.entries(luminanceBy)) {
     it(label, () => {
-      const failures: string[] = [];
-      const withBackground = [...tokens.values()].filter((t) => t.on.length > 0);
-      for (const fg of withBackground) {
-        const min = fg.minContrast ?? TEXT_DEFAULT;
-        for (const bgName of fg.on) {
-          const [a, b] = [
-            luminance(String(fg.value)),
-            luminance(String(tokens.get(bgName)!.value)),
-          ];
-          const ratio = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
-          if (ratio < min)
-            failures.push(`${fg.name} on ${bgName}: ${ratio.toFixed(2)}:1（基準 ${min}:1）`);
-        }
-      }
-      expect(failures).toEqual([]);
+      const ratioOf: RatioOf = (fg, bg) => {
+        const [a, b] = [luminance(String(fg.value)), luminance(String(bg.value))];
+        return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+      };
+      expect(failuresOf(withBackground(), TEXT_DEFAULT, ratioOf)).toEqual([]);
     });
   }
 
-  it('色の値そのものを測っている（参照ではない）', () => {
-    for (const t of [...tokens.values()].filter((t) => t.on.length > 0)) {
-      for (const name of [t.name, ...t.on]) {
-        const value = String(tokens.get(name)!.value);
-        expect(parse(value), `${name}: ${value}`).toBeDefined();
-      }
+  it('色の値そのもの（参照ではない）を測り、sRGB の外の色を含む', () => {
+    const values = new Set<string>();
+    for (const t of withBackground()) {
+      for (const name of [t.name, ...t.on]) values.add(String(tokens.get(name)!.value));
     }
+    for (const value of values) expect(parse(value), value).toBeDefined();
+    // sRGB の外の色が無いと、上のテストは sRGB のテストと同じ値を測るだけになる
+    expect([...values].filter((v) => !displayable(v)).length).toBeGreaterThan(0);
   });
 });
 
