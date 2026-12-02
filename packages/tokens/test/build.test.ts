@@ -48,16 +48,17 @@ describe('tokens.css', () => {
 describe('dark テーマ（[data-theme="dark"]）', () => {
   const darkBlock = async () =>
     /\[data-theme="dark"\] \{([\s\S]*?)\n\}/.exec(await read('tokens.css'))?.[1] ?? '';
+  const semantic = async () =>
+    (
+      JSON.parse(await read('tokens.meta.json')) as { name: string; layer: string; type: string }[]
+    ).filter((t) => t.layer === 'semantic');
   const semanticColors = async () =>
-    (JSON.parse(await read('tokens.meta.json')) as { name: string; layer: string; type: string }[])
-      .filter((t) => t.layer === 'semantic' && t.type === 'color')
-      .map((t) => t.name);
+    (await semantic()).filter((t) => t.type === 'color').map((t) => t.name);
 
   it('semantic を primitive の var() で上書きする', async () => {
     const block = await darkBlock();
     expect(block).toContain('--ds-color-surface-default: var(--ds-color-gray-900);');
-    for (const [, value] of block.matchAll(/:\s*([^;]+);/g))
-      expect(value).toMatch(/^var\(--ds-color-/);
+    for (const [, value] of block.matchAll(/:\s*([^;]+);/g)) expect(value).toMatch(/^var\(--ds-/);
   });
 
   // 色を足したときに dark の値を決め忘れない。覆い（scrim）はどちらのテーマでも同じ値
@@ -69,8 +70,14 @@ describe('dark テーマ（[data-theme="dark"]）', () => {
     expect(missing).toEqual([]);
   });
 
+  it('影は dark 用の濃い影（shadow-strong-*）に替える（暗い背景で見えるように）', async () => {
+    const block = await darkBlock();
+    for (const [i, name] of ['sm', 'md', 'lg', 'xl'].entries())
+      expect(block).toContain(`--ds-shadow-${name}: var(--ds-shadow-strong-${i + 1});`);
+  });
+
   it('semantic に無い名前を作らない（dark.json の書き間違いで、light に無いトークンが増えない）', async () => {
-    const names = new Set(await semanticColors());
+    const names = new Set((await semantic()).map((t) => t.name));
     const extra = [...(await darkBlock()).matchAll(/^\s*--ds-([^:]+):/gm)]
       .map((m) => m[1]!)
       .filter((name) => !names.has(name));

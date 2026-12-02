@@ -61,7 +61,7 @@ Tailwind の既定の色（`text-gray-500` など）をたくさん使うアプ�
 
 - **一部の要素だけ dark にもできます**（その要素に `data-theme="dark"` を付ける）。ただし `color-scheme` も一緒に替わるのは `base.css` を読み込んでいるときだけです
 - **覆い（`overlay-scrim`）の上のダイアログには、dark では面の縁に `border-control` の線を付けます**。dark では面と覆いの明るさが近く、縁の 3:1（WCAG 1.4.11）に届かないためです（light は面だけで届きます）
-- **影（`shadow-*`）は dark でも同じ値です**。暗い背景では影がほとんど見えないので、浮いた面を見せたいときは線（`border-default` など）か、明るい面（`surface-subtle`）で区別します
+- **影（`shadow-*`）は dark で濃い影に替わります**（形は同じで、不透明度を上げています）。それでも暗い背景では弱く見えるので、浮いた面をはっきり見せたいときは線（`border-default` など）も併せて使います
 - **JS で値が要るとき**（グラフ・画像の書き出し）は、`tokens.ts` の `tokenValue(name, 'dark')` か `darkTokens` を使います。`tokens` は light の値です
 - **アプリ独自の色（`--color-app-*`）も dark の値を決めます**。`[data-theme="dark"]` で `--app-*` を上書きし、dark の背景（`surface-default`・`surface-canvas`）でも `contrastRatio(tokenValue('color-surface-default', 'dark'), …)` などで基準を確かめます
 

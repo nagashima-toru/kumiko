@@ -258,5 +258,23 @@
         }
       }
     }
+  },
+  "shadow": {
+    "sm": {
+      "$value": "{shadow.strong.1}",
+      "$type": "shadow"
+    },
+    "md": {
+      "$value": "{shadow.strong.2}",
+      "$type": "shadow"
+    },
+    "lg": {
+      "$value": "{shadow.strong.3}",
+      "$type": "shadow"
+    },
+    "xl": {
+      "$value": "{shadow.strong.4}",
+      "$type": "shadow"
+    }
   }
 }
