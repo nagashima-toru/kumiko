@@ -76,6 +76,29 @@ describe('dark テーマ（[data-theme="dark"]）', () => {
       expect(block).toContain(`--ds-shadow-${name}: var(--ds-shadow-strong-${i + 1});`);
   });
 
+  it('dark の影は light と同じ形で、どの層も不透明度が light より高い', async () => {
+    const css = await read('tokens.css');
+    const valueOf = (name: string) => new RegExp(`--ds-${name}: ([^;]+);`).exec(css)?.[1] ?? '';
+    // 「0 1px 3px 0 rgb(0 0 0 / 0.1), …」を、形（ずれ・ぼかし・広がり）と不透明度の組に分ける
+    const layers = (value: string) =>
+      value.split(/,(?![^(]*\))/).map((layer) => {
+        const m = /^\s*(.+?)\s+rgb\(0 0 0 \/ ([\d.]+)\)\s*$/.exec(layer);
+        expect(m, layer).not.toBeNull();
+        return { shape: m![1], alpha: Number(m![2]) };
+      });
+    for (const i of [1, 2, 3, 4]) {
+      const [light, dark] = [
+        layers(valueOf(`shadow-level-${i}`)),
+        layers(valueOf(`shadow-strong-${i}`)),
+      ];
+      expect(
+        dark.map((l) => l.shape),
+        `${i}`,
+      ).toEqual(light.map((l) => l.shape));
+      for (const [j, l] of light.entries()) expect(dark[j]!.alpha, `${i}`).toBeGreaterThan(l.alpha);
+    }
+  });
+
   it('semantic に無い名前を作らない（dark.json の書き間違いで、light に無いトークンが増えない）', async () => {
     const names = new Set((await semantic()).map((t) => t.name));
     const extra = [...(await darkBlock()).matchAll(/^\s*--ds-([^:]+):/gm)]
