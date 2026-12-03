@@ -438,22 +438,31 @@ describe.each(THEMES)('%s テーマ', (theme) => {
       expect(scrim.hex).toMatch(/^#[0-9a-f]{8}$/);
     });
 
-    // light は面（surface-default）そのもので縁が 3:1 以上になる。dark は面と覆いの明るさが近く届かないので、
-    // 面に付ける線（border-control）で 3:1 以上にする（説明に書く）
-    const edge = theme === 'light' ? 'color-surface-default' : 'color-border-control';
-
-    it(`どの背景に重ねても、手前の面の縁（${edge}）が 3:1 以上になる（WCAG 1.4.11）`, () => {
+    // 手前の面には、どちらのテーマでも border-control の線を付ける（説明に書く）。
+    // 縁は面と線のどちらかが、覆いの重なった背景に対して 3:1 以上なら見分けられる（light は面、dark は線）
+    it('どの背景に重ねても、手前の面の縁（面か border-control の線）が 3:1 以上になる（WCAG 1.4.11）', () => {
       const scrim = String(tokens.get('color-overlay-scrim')!.value);
-      const panel = tokens.get(edge)!.hex!;
+      const edges = ['color-surface-default', 'color-border-control'].map(
+        (name) => tokens.get(name)!.hex!,
+      );
       const failures = [
         'color-surface-canvas',
         'color-surface-default',
         'color-surface-subtle',
       ].flatMap((bg) => {
-        const ratio = wcagContrast(panel, composite(scrim, tokens.get(bg)!.hex!));
+        const behind = composite(scrim, tokens.get(bg)!.hex!);
+        const ratio = Math.max(...edges.map((edge) => wcagContrast(edge, behind)));
         return ratio >= NON_TEXT_MIN ? [] : [`${bg} の上: ${ratio.toFixed(2)}:1`];
       });
       expect(failures).toEqual([]);
+    });
+
+    it('線（border-control）は手前の面の上で 3:1 以上（線そのものが面の上で見える）', () => {
+      const ratio = wcagContrast(
+        tokens.get('color-border-control')!.hex!,
+        tokens.get('color-surface-default')!.hex!,
+      );
+      expect(ratio).toBeGreaterThanOrEqual(NON_TEXT_MIN);
     });
   });
 });
@@ -502,9 +511,9 @@ describe('文字・フォーカス・動き・押せる大きさ', () => {
 });
 
 describe('覆いの説明', () => {
-  it('dark では面に border-control の線を付けると、説明に書く', () => {
+  it('手前の面には、どちらのテーマでも border-control の線を付けると、説明に書く', () => {
     expect(tokens.get('color-overlay-scrim')!.description).toContain(
-      'dark では面と覆いの明るさが近く 3:1 に届かないので、手前の面に border-control の線を付ける',
+      '手前の面（surface-default）の縁には、どちらのテーマでも border-control の線を付ける',
     );
   });
 });

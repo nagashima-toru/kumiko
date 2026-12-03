@@ -73,7 +73,7 @@ Tailwind の既定の色（`text-gray-500` など）をたくさん使うアプ�
   - `base.css` の文字色・背景は `html` にしか付かないので、その要素には `bg-surface-canvas text-text-primary` などを自分で付けます
   - `color-scheme` も一緒に替わるのは `base.css` を読み込んでいるときだけです
   - 逆に、dark の中の一部だけを light にすること（`data-theme="light"`）はできません
-- **覆い（`overlay-scrim`）の上のダイアログには、dark では面の縁に `border-control` の線を付けます**。dark では面と覆いの明るさが近く、縁の 3:1（WCAG 1.4.11）に届かないためです（light は面だけで届きます）
+- **覆い（`overlay-scrim`）の上のダイアログには、どちらのテーマでも面の縁に `border-control` の線を付けます**（`border border-control`）。dark では面と覆いの明るさが近く、面だけでは縁の 3:1（WCAG 1.4.11）に届かないため線で見せます。light は面だけでも届きますが、テーマで書き分けずに済むよう、同じ線を付けます
 - **影（`shadow-*`）は dark で濃い影に替わります**（形は同じで、不透明度を上げています）。それでも暗い背景では弱く見えるので、浮いた面をはっきり見せたいときは線（`border-default` など）も併せて使います
 - **JS で値が要るとき**（グラフ・画像の書き出し）は、`tokens.ts` の `tokenValue(name, 'dark')` か `darkTokens` を使います。`tokens` は light の値です
 - **アプリ独自の色（`--color-app-*`）も dark の値を決めます**。`[data-theme="dark"]` で `--app-*` を上書きし、dark の背景（`surface-default`・`surface-canvas`）でも `contrastRatio(tokenValue('color-surface-default', 'dark'), …)` などで基準を確かめます
