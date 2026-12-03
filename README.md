@@ -13,7 +13,7 @@
 | `@kumiko-ds/tokens` | `packages/tokens` | デザイントークン（CSS 変数・Tailwind CSS v4 のテーマ・定数） |
 | `@kumiko-ds/react`  | `packages/react`  | React の部品（今は空の骨組み）                               |
 
-1.0.0 までは、機能追加も修正も patch（0.0.x）で出し、互換を壊す変更だけ minor（0.x.0）を上げます。アプリは `~0.0.3`（0.0.x の更新を受け取り、0.1.0 は受け取らない）で取り込んでください。`pnpm add` の既定の `^0.0.3` では 0.0.3 に固定されます。minor を上げるときは [CHANGELOG](packages/tokens/CHANGELOG.md) の「壊れる点と移り方」を確かめてください。
+1.0.0 までは、機能追加も修正も patch（0.0.x）で出し、互換を壊す変更だけ minor（0.x.0）を上げます。アプリは `~0.0.4`（0.0.x の更新を受け取り、0.1.0 は受け取らない）で取り込んでください。`pnpm add` の既定の `^0.0.4` では 0.0.4 に固定されます。minor を上げるときは [CHANGELOG](packages/tokens/CHANGELOG.md) の「壊れる点と移り方」を確かめてください。
 
 ## 使い方（Tailwind CSS v4 前提）
 
@@ -30,7 +30,7 @@ pnpm add @kumiko-ds/tokens
 @import '@kumiko-ds/tokens/base.css';
 ```
 
-- `tokens.css`: CSS 変数（`--ds-color-action-primary-hover` など）。dark は `[data-theme="dark"]` で上書き
+- `tokens.css`: CSS 変数（`--ds-color-action-primary-hover` など）。`html` に `data-theme="dark"` を付けると dark の値に替わる（[docs/adopting.md](./docs/adopting.md#dark-テーマ)）
 - `theme.css`: CSS 変数を Tailwind の色・余白などとして登録（`bg-action-primary-default`、`p-inset-md` など）。Tailwind の既定の色は残すので、置き換えの途中でも画面は崩れません
 - `theme-strict.css`: `theme.css` と同じ登録に加え、Tailwind の既定の色（`gray-500`・`white` など）を消します。置き換えが済んだアプリが、生の色の書き戻りを防ぐために使います
 - `base.css`: 境界線の既定色・文字色・背景・フォーカスの隙間の色を semantic にします（`@layer base` なのでアプリの指定が勝ちます）

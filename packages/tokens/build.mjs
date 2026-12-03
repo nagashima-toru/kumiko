@@ -118,6 +118,15 @@ export const BASE_CSS = `/* ${HEADER} */
     border-color: var(--${PREFIX}-color-border-default);
   }
 
+  /* フォームの部品・スクロールバーの明暗をテーマに合わせる */
+  :root {
+    color-scheme: light;
+  }
+
+  [data-theme='dark'] {
+    color-scheme: dark;
+  }
+
   html {
     color: var(--${PREFIX}-color-text-primary);
     background-color: var(--${PREFIX}-color-surface-canvas);
@@ -171,7 +180,7 @@ StyleDictionary.registerFormat({
     });
     return [
       `// ${HEADER}`,
-      '/** semantic トークンの値（light テーマ）。グラフや画像の書き出しなど、JS で値が要る場合に使う。色は hex（CSS は oklch で、sRGB の外の色は近い値に丸めている。透明度つきの色は #rrggbbaa）。文字サイズ・行間は rem。 */',
+      '/** semantic トークンの値（light テーマ。dark で変わる値は darkTokens）。グラフや画像の書き出しなど、JS で値が要る場合に使う。色は hex（CSS は oklch で、sRGB の外の色は近い値に丸めている。透明度つきの色は #rrggbbaa）。文字サイズ・行間は rem。 */',
       'export const tokens = {',
       ...entries,
       '} as const;',
@@ -193,7 +202,6 @@ StyleDictionary.registerFormat({
   name: 'kumiko/meta',
   format: ({ dictionary }) => {
     const meta = dictionary.allTokens.map((token) => {
-      const original = token.original.$value;
       const hex = token.$type === 'color' ? toHex(token.$value) : undefined;
       const on = token.$extensions?.kumiko?.on;
       const description = [
@@ -214,10 +222,7 @@ StyleDictionary.registerFormat({
         minContrast: token.$extensions?.kumiko?.minContrast ?? null,
         description,
         // 参照先（primitive）の名前。直接の値なら null
-        ref:
-          typeof original === 'string' && /^\{.+\}$/.test(original)
-            ? original.slice(1, -1).replaceAll('.', '-')
-            : null,
+        ref: refOf(token),
       };
     });
     return `${JSON.stringify(meta, null, 2)}\n`;
@@ -243,6 +248,59 @@ function createDictionary({ source, include, files, warnings = 'error' }) {
       },
     },
   });
+}
+
+/** 参照先（primitive）の名前。直接の値なら null */
+const refOf = (token) => {
+  const original = token.original.$value;
+  return typeof original === 'string' && /^\{.+\}$/.test(original)
+    ? original.slice(1, -1).replaceAll('.', '-')
+    : null;
+};
+
+/** meta の各トークンに、dark テーマで上書きされた値（dark）を足す。上書きが無ければ null */
+function withDarkMeta(json, darkTokens) {
+  const byName = new Map(darkTokens.map((t) => [baseName(t), t]));
+  const meta = JSON.parse(json).map((entry) => {
+    const token = byName.get(entry.name);
+    const hex = token && token.$type === 'color' ? toHex(token.$value) : undefined;
+    return {
+      ...entry,
+      dark: token ? { value: token.$value, hex: hex?.hex ?? null, ref: refOf(token) } : null,
+    };
+  });
+  return `${JSON.stringify(meta, null, 2)}\n`;
+}
+
+/** tokens.ts に、dark テーマで値が変わるトークンの定数（darkTokens）を足す */
+function withDarkTs(ts, darkTokens) {
+  const entries = darkTokens.map((token) => {
+    const hex = token.$type === 'color' ? toHex(token.$value) : undefined;
+    const value = hex ? hex.hex : token.$value;
+    const note = hex?.rounded ? ' // sRGB の外。hex は近い値に丸めた' : '';
+    return `  ${JSON.stringify(baseName(token))}: ${JSON.stringify(value)},${note}`;
+  });
+  return [
+    ts.trimEnd(),
+    '',
+    '/** dark テーマ（[data-theme="dark"]）で上書きするトークン（themes/dark.json）。ここに無いトークンは tokens と同じ値。形は tokens と同じ */',
+    'export const darkTokens = {',
+    ...entries,
+    '} as const satisfies Partial<Record<TokenName, string | number>>;',
+    '',
+    '/** テーマ（light が既定。dark は html の data-theme="dark"） */',
+    "export type Theme = 'light' | 'dark';",
+    '',
+    '/** テーマを指定して値を得る（グラフ・画像の書き出しなど、JS で値が要る場合）。色なら string の型になる */',
+    'export function tokenValue<N extends TokenName>(',
+    '  name: N,',
+    "  theme: Theme = 'light',",
+    '): (typeof tokens)[N] | (N extends keyof typeof darkTokens ? (typeof darkTokens)[N] : never) {',
+    "  if (theme === 'dark' && name in darkTokens) return darkTokens[name as keyof typeof darkTokens] as never;",
+    '  return tokens[name];',
+    '}',
+    '',
+  ].join('\n');
 }
 
 /**
@@ -299,6 +357,9 @@ export async function build(outDir = path.join(root, 'dist')) {
   });
   const [darkOutput] = await dark.formatPlatform('css');
   const hasDark = Boolean(darkOutput?.output);
+  const darkTokens = hasDark
+    ? (await dark.getPlatformTokens('css')).allTokens.filter((t) => layerOf(t) === 'theme')
+    : [];
 
   // 動きを減らす設定（WCAG 2.3.3）: 動きの時間をほぼ 0 にする。
   // 0ms だと transition の長さが 0 になり transitionend が発火しないので、見た目は 0 と同じ 0.01ms にする
@@ -316,6 +377,8 @@ export async function build(outDir = path.join(root, 'dist')) {
   const written = [];
   for (const { destination, output } of outputs) {
     let body = output;
+    if (destination === 'tokens.meta.json') body = withDarkMeta(body, darkTokens);
+    if (destination === 'tokens.ts') body = withDarkTs(body, darkTokens);
     if (destination === 'tokens.css') {
       if (hasDark) {
         body = `${body.trimEnd()}\n\n${darkOutput.output.replace(/^\/\*\*[\s\S]*?\*\/\s*/, '')}`;

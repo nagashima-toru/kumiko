@@ -30,22 +30,22 @@
     "sm": {
       "$value": "{shadow.level.1}",
       "$type": "shadow",
-      "$description": "わずかな浮き（カード・入力欄）。Tailwind では shadow-sm（v4 の値。v3 の shadow と同じ）"
+      "$description": "わずかな浮き（カード・入力欄）。Tailwind では shadow-sm（v4 の値。v3 の shadow と同じ）。dark テーマでは、形が同じで濃い影（shadow-strong-*）に替わる"
     },
     "md": {
       "$value": "{shadow.level.2}",
       "$type": "shadow",
-      "$description": "小さく浮く面（ドロップダウン）。Tailwind では shadow-md"
+      "$description": "小さく浮く面（ドロップダウン）。Tailwind では shadow-md。dark テーマでは、形が同じで濃い影（shadow-strong-*）に替わる"
     },
     "lg": {
       "$value": "{shadow.level.3}",
       "$type": "shadow",
-      "$description": "浮く面（ポップオーバー・メニュー）。Tailwind では shadow-lg"
+      "$description": "浮く面（ポップオーバー・メニュー）。Tailwind では shadow-lg。dark テーマでは、形が同じで濃い影（shadow-strong-*）に替わる"
     },
     "xl": {
       "$value": "{shadow.level.4}",
       "$type": "shadow",
-      "$description": "最も手前の面（ダイアログ）。Tailwind では shadow-xl"
+      "$description": "最も手前の面（ダイアログ）。Tailwind では shadow-xl。dark テーマでは、形が同じで濃い影（shadow-strong-*）に替わる"
     }
   },
   "breakpoint": {

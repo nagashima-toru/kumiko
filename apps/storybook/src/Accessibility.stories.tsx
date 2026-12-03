@@ -23,17 +23,17 @@ const CRITERIA = [
   [
     '1.4.6（AAA・本文だけ）',
     '本文は 7:1 以上',
-    'text-primary・text-secondary（gray-600）・text-strong。surface-subtle の上の本文は text-strong 以上',
+    'text-primary・text-secondary・text-strong。surface-subtle の上の本文は text-strong 以上',
   ],
   [
     '1.4.11（AA）',
     'アイコン・線・部品の境界は 3:1 以上',
-    'border-control・action-focus-ring・status-*-solid・グラフの系列の色（data-categorical-*）と量の 3〜5 番。飾りの線（border-default・strong）は対象外。量・差の淡い段階は値をラベル・表でも示す',
+    'border-control・action-focus-ring・status-*-solid・グラフの系列の色（data-categorical-*）と量の 3〜5 番。飾りの線（border-default・strong）は対象外。量・差の背景に近い段階は値をラベル・表でも示す',
   ],
   [
-    '1.4.3 の注意（塗りの上の白い文字）',
-    '白い文字を載せてよい塗りは、操作の塗り（action-primary・action-danger の default・hover・active）と、status の solid では danger-solid だけ',
-    'success-solid・warning-solid は白い文字が 4.5:1 に届かない（比は下の「塗りの上の白い文字」で計算して表示）。caution-solid は 4.5:1 を超えるが、黄の塗りに白い文字は読みにくいので載せない（text-inverse の想定する背景に入れていない）。どれもアイコンと線用で、文字は status-*-text を使う',
+    '1.4.3 の注意（塗りの上の反転の文字）',
+    '反転の文字（text-inverse。light では白、dark では黒に近い色）を載せてよい塗りは、操作の塗り（action-primary・action-danger の default・hover・active）と、status の solid では danger-solid だけ',
+    'light では success-solid・warning-solid は白い文字が 4.5:1 に届かない（比は下の「塗りの上の反転の文字」で、ツールバーで選んだテーマの値で計算して表示）。caution-solid は 4.5:1 を超えるが、黄の塗りに白い文字は読みにくいので載せない（text-inverse の想定する背景に入れていない）。どれもアイコンと線用で、文字は status-*-text を使う',
   ],
   [
     '1.4.8 の一部（AAA）',
@@ -99,7 +99,7 @@ export const Standards: StoryObj = {
         .filter((r): r is { fg: TokenInfo; bg: TokenInfo } => Boolean(r.bg)),
     );
     const inverse = tokenByName('color-text-inverse');
-    // 白い文字を載せうる塗り: status の solid と、操作の塗り（フォーカスの輪は塗りではないので除く）
+    // 反転の文字を載せうる塗り: status の solid と、操作の塗り（フォーカスの輪は塗りではないので除く）
     const solidRows = [
       ...semanticTokens('color-status-').filter((t) => t.name.endsWith('-solid')),
       ...semanticTokens('color-action-').filter((t) => !t.name.startsWith('color-action-focus-')),
@@ -130,7 +130,7 @@ export const Standards: StoryObj = {
 
         <Section
           title="コントラストの実測"
-          note="想定する背景ごとの比（tokens.ts と同じ hex で計算）。同じ計算を `pnpm test` が確かめます。text-disabled は無効の部品と飾り専用で対象外です。"
+          note="想定する背景ごとの比（ツールバーで選んだテーマの値を、tokens.ts と同じ hex にして計算）。同じ計算を `pnpm test` が確かめます。text-disabled は無効の部品と飾り専用で対象外です。"
         >
           <div className="kd-grid">
             {rows.map(({ fg, bg }) => (
@@ -140,8 +140,8 @@ export const Standards: StoryObj = {
         </Section>
 
         <Section
-          title="塗りの上の白い文字（1.4.3）"
-          note="text-inverse と、status の solid・操作の塗り（action）の比を、tokens.meta.json の値から計算して表示します（色を変えると自動で変わります）。4.5:1 に届かない塗りには白い文字を載せません。載せてよいかは text-inverse の想定する背景で決まります（caution-solid は比が足りても載せません）。"
+          title="塗りの上の反転の文字（1.4.3）"
+          note="text-inverse と、status の solid・操作の塗り（action）の比を、tokens.meta.json の値から計算して表示します（色を変えると自動で変わります）。4.5:1 に届かない塗りには反転の文字を載せません。載せてよいかは text-inverse の想定する背景で決まり、テーマで変えません（dark ではどの塗りも比が足りますが、light で足りない塗りや caution-solid には載せません）。"
         >
           <div className="kd-grid">
             {solidRows.map(({ solid, ratio, allowed }) => (
@@ -151,7 +151,7 @@ export const Standards: StoryObj = {
                   className="kd-value"
                   style={{ color: allowed ? undefined : 'var(--ds-color-status-danger-text)' }}
                 >
-                  白い文字との比 {ratio.toFixed(2)}:1{' '}
+                  反転の文字との比 {ratio.toFixed(2)}:1{' '}
                   {allowed
                     ? '○ 載せてよい'
                     : `× 載せない${ratio < 4.5 ? '（4.5:1 未満）' : '（text-inverse の背景に入っていない）'}`}

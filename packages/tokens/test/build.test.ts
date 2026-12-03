@@ -45,6 +45,69 @@ describe('tokens.css', () => {
   });
 });
 
+describe('dark テーマ（[data-theme="dark"]）', () => {
+  const darkBlock = async () =>
+    /\[data-theme="dark"\] \{([\s\S]*?)\n\}/.exec(await read('tokens.css'))?.[1] ?? '';
+  const semantic = async () =>
+    (
+      JSON.parse(await read('tokens.meta.json')) as { name: string; layer: string; type: string }[]
+    ).filter((t) => t.layer === 'semantic');
+  const semanticColors = async () =>
+    (await semantic()).filter((t) => t.type === 'color').map((t) => t.name);
+
+  it('semantic を primitive の var() で上書きする', async () => {
+    const block = await darkBlock();
+    expect(block).toContain('--ds-color-surface-default: var(--ds-color-gray-900);');
+    for (const [, value] of block.matchAll(/:\s*([^;]+);/g)) expect(value).toMatch(/^var\(--ds-/);
+  });
+
+  // 色を足したときに dark の値を決め忘れない。覆い（scrim）はどちらのテーマでも同じ値
+  it('semantic の色はすべて上書きする（覆いを除く）', async () => {
+    const block = await darkBlock();
+    const missing = (await semanticColors()).filter(
+      (name) => name !== 'color-overlay-scrim' && !block.includes(`--ds-${name}:`),
+    );
+    expect(missing).toEqual([]);
+  });
+
+  it('影は dark 用の濃い影（shadow-strong-*）に替える（暗い背景で見えるように）', async () => {
+    const block = await darkBlock();
+    for (const [i, name] of ['sm', 'md', 'lg', 'xl'].entries())
+      expect(block).toContain(`--ds-shadow-${name}: var(--ds-shadow-strong-${i + 1});`);
+  });
+
+  it('dark の影は light と同じ形で、どの層も不透明度が light より高い', async () => {
+    const css = await read('tokens.css');
+    const valueOf = (name: string) => new RegExp(`--ds-${name}: ([^;]+);`).exec(css)?.[1] ?? '';
+    // 「0 1px 3px 0 rgb(0 0 0 / 0.1), …」を、形（ずれ・ぼかし・広がり）と不透明度の組に分ける
+    const layers = (value: string) =>
+      value.split(/,(?![^(]*\))/).map((layer) => {
+        const m = /^\s*(.+?)\s+rgb\(0 0 0 \/ ([\d.]+)\)\s*$/.exec(layer);
+        expect(m, layer).not.toBeNull();
+        return { shape: m![1], alpha: Number(m![2]) };
+      });
+    for (const i of [1, 2, 3, 4]) {
+      const [light, dark] = [
+        layers(valueOf(`shadow-level-${i}`)),
+        layers(valueOf(`shadow-strong-${i}`)),
+      ];
+      expect(
+        dark.map((l) => l.shape),
+        `${i}`,
+      ).toEqual(light.map((l) => l.shape));
+      for (const [j, l] of light.entries()) expect(dark[j]!.alpha, `${i}`).toBeGreaterThan(l.alpha);
+    }
+  });
+
+  it('semantic に無い名前を作らない（dark.json の書き間違いで、light に無いトークンが増えない）', async () => {
+    const names = new Set((await semantic()).map((t) => t.name));
+    const extra = [...(await darkBlock()).matchAll(/^\s*--ds-([^:]+):/gm)]
+      .map((m) => m[1]!)
+      .filter((name) => !names.has(name));
+    expect(extra).toEqual([]);
+  });
+});
+
 describe('theme.css', () => {
   it('Tailwind v4 の @theme で semantic の CSS 変数を登録する', async () => {
     const css = await read('theme.css');
@@ -126,6 +189,12 @@ describe('base.css', () => {
   it('primitive を参照しない', async () => {
     expect(await read('base.css')).not.toMatch(/--ds-color-(gray|blue|white|black)/);
   });
+
+  it('フォームの部品・スクロールバーの明暗（color-scheme）をテーマに合わせる', async () => {
+    const css = await read('base.css');
+    expect(css).toMatch(/:root \{\s*color-scheme: light;\s*\}/);
+    expect(css).toMatch(/\[data-theme='dark'\] \{\s*color-scheme: dark;\s*\}/);
+  });
 });
 
 describe('tokens.ts', () => {
@@ -152,6 +221,21 @@ describe('tokens.ts', () => {
     expect(ts).toContain('"space-5": "20px"');
     expect(ts).toContain('"font-size-sm": "0.875rem"');
     expect(ts).toContain('"breakpoint-md": "768px"');
+  });
+
+  it('dark で変わる値（darkTokens）と、テーマを指定して値を得る関数（tokenValue）を出す', async () => {
+    const { tokens, darkTokens, tokenValue } = (await import(path.join(outDir, 'tokens.ts'))) as {
+      tokens: Record<string, string>;
+      darkTokens: Record<string, string>;
+      tokenValue: (name: string, theme?: 'light' | 'dark') => string;
+    };
+    expect(darkTokens['color-surface-default']).toBe('#101828');
+    expect(darkTokens['color-overlay-scrim']).toBeUndefined();
+    expect(tokenValue('color-surface-default')).toBe(tokens['color-surface-default']);
+    expect(tokenValue('color-surface-default', 'dark')).toBe('#101828');
+    // dark で変わらない値は light と同じ
+    expect(tokenValue('color-overlay-scrim', 'dark')).toBe(tokens['color-overlay-scrim']);
+    expect(tokenValue('space-inset-md', 'dark')).toBe('16px');
   });
 });
 

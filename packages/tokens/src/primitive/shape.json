@@ -39,6 +39,25 @@
         "$value": "0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1)",
         "$type": "shadow"
       }
+    },
+    "strong": {
+      "1": {
+        "$value": "0 1px 3px 0 rgb(0 0 0 / 0.5), 0 1px 2px -1px rgb(0 0 0 / 0.4)",
+        "$type": "shadow"
+      },
+      "2": {
+        "$value": "0 4px 6px -1px rgb(0 0 0 / 0.5), 0 2px 4px -2px rgb(0 0 0 / 0.4)",
+        "$type": "shadow"
+      },
+      "3": {
+        "$value": "0 10px 15px -3px rgb(0 0 0 / 0.5), 0 4px 6px -4px rgb(0 0 0 / 0.4)",
+        "$type": "shadow"
+      },
+      "4": {
+        "$value": "0 20px 25px -5px rgb(0 0 0 / 0.5), 0 8px 10px -6px rgb(0 0 0 / 0.4)",
+        "$type": "shadow"
+      },
+      "$description": "濃い影（dark テーマ用）。形は level と同じで、暗い背景でも見えるよう不透明度を上げている"
     }
   },
   "breakpoint": {
