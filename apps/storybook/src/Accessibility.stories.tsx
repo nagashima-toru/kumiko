@@ -28,7 +28,7 @@ const CRITERIA = [
   [
     '1.4.11（AA）',
     'アイコン・線・部品の境界は 3:1 以上',
-    'border-control・action-focus-ring・status-*-solid・グラフの系列の色（data-categorical-*）と量の 3〜5 番。飾りの線（border-default・strong）は対象外。量・差の背景に近い段階は値をラベル・表でも示す',
+    'border-control・action-focus-ring・status-*-solid・グラフの系列の色（data-categorical-*）と量の 3〜5 番。飾りの線（border-subtle・default・strong）は対象外。量・差の背景に近い段階は値をラベル・表でも示す',
   ],
   [
     '1.4.3 の注意（塗りの上の反転の文字）',

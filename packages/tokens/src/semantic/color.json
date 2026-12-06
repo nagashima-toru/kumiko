@@ -86,6 +86,11 @@
       }
     },
     "border": {
+      "subtle": {
+        "$value": "{color.gray.100}",
+        "$type": "color",
+        "$description": "border-default より淡い、目立たせない飾りの線（表の中の罫線・項目の間の区切りなど）。主に surface-default の上で使う（light の surface-canvas の上ではごく淡く、surface-subtle の上ではどちらのテーマでも背景と同じ色になり見えない。行の hover や縞模様に surface-subtle を使う表では border-default を使う）。入力欄・ボタンなど部品の境界には border-control を使う"
+      },
       "default": {
         "$value": "{color.gray.200}",
         "$type": "color",
@@ -99,7 +104,7 @@
       "control": {
         "$value": "{color.gray.500}",
         "$type": "color",
-        "$description": "入力欄・ボタンなど部品の境界線の色。背景に対して 3:1 以上（WCAG 1.4.11）。区切り線など飾りの線は border-default・border-strong を使う（border-strong は surface-default の上で 3:1 に届かず、部品の境界には使えない）",
+        "$description": "入力欄・ボタンなど部品の境界線の色。背景に対して 3:1 以上（WCAG 1.4.11）。区切り線など飾りの線は border-subtle・border-default・border-strong を使う（border-strong は surface-default の上で 3:1 に届かず、部品の境界には使えない）",
         "$extensions": {
           "kumiko": {
             "on": ["color-surface-default", "color-surface-canvas", "color-surface-subtle"],
