@@ -87,6 +87,16 @@
           "$type": "color"
         }
       },
+      "selected": {
+        "text": {
+          "$value": "{color.blue.100}",
+          "$type": "color"
+        },
+        "bg": {
+          "$value": "{color.blue.900}",
+          "$type": "color"
+        }
+      },
       "focus": {
         "ring": {
           "$value": "{color.blue.500}",

@@ -185,6 +185,23 @@
           }
         }
       },
+      "selected": {
+        "text": {
+          "$value": "{color.blue.700}",
+          "$type": "color",
+          "$description": "選択中の項目（タブ・絞り込み・トグルなど）の文字。action-selected-bg の上と、背景を塗らない選択中（下線のタブなど）の surface-default・canvas の上で 4.5:1 以上（WCAG 1.4.3）。選択中を色だけで示さない（WCAG 1.4.1）。aria-pressed・aria-selected などで状態を伝え、見た目でも下線・印・太字など色以外の違いを添える",
+          "$extensions": {
+            "kumiko": {
+              "on": ["color-action-selected-bg", "color-surface-default", "color-surface-canvas"]
+            }
+          }
+        },
+        "bg": {
+          "$value": "{color.blue.100}",
+          "$type": "color",
+          "$description": "選択中の項目（タブ・絞り込み・トグルなど）の背景。文字は action-selected-text を載せる。選択中を色だけで示さない（WCAG 1.4.1）。見た目でも下線・印・太字など色以外の違いを添える"
+        }
+      },
       "focus": {
         "ring": {
           "$value": "{color.blue.500}",

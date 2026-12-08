@@ -55,7 +55,7 @@ const CRITERIA = [
   [
     '1.4.1（A）',
     '色だけで意味を伝えない',
-    '注意（caution）と警告（warning）、成功・エラー（success / danger）は文言・アイコンを添える。グラフの系列には凡例か系列名のラベルを添える',
+    '注意（caution）と警告（warning）、成功・エラー（success / danger）は文言・アイコンを添える。グラフの系列には凡例か系列名のラベルを添える。選択中（action-selected）は aria-pressed・aria-selected と、下線・印・太字など色以外の違いを添える',
   ],
 ] as const;
 
@@ -99,10 +99,13 @@ export const Standards: StoryObj = {
         .filter((r): r is { fg: TokenInfo; bg: TokenInfo } => Boolean(r.bg)),
     );
     const inverse = tokenByName('color-text-inverse');
-    // 反転の文字を載せうる塗り: status の solid と、操作の塗り（フォーカスの輪は塗りではないので除く）
+    // 反転の文字を載せうる塗り: status の solid と、操作の塗り（主操作・危険な操作）。フォーカスの輪と選択中（selected）は反転の文字の塗りではないので除く
     const solidRows = [
       ...semanticTokens('color-status-').filter((t) => t.name.endsWith('-solid')),
-      ...semanticTokens('color-action-').filter((t) => !t.name.startsWith('color-action-focus-')),
+      ...semanticTokens('color-action-').filter(
+        (t) =>
+          t.name.startsWith('color-action-primary-') || t.name.startsWith('color-action-danger-'),
+      ),
     ]
       .filter((t) => t.hex && inverse?.hex)
       .map((solid) => ({
