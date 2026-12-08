@@ -4,10 +4,15 @@
       "primary": {
         "$value": "{color.gray.900}",
         "$type": "color",
-        "$description": "文字の基本色（見出し・本文）。本文の基準（7:1 以上、WCAG 1.4.6）",
+        "$description": "文字の基本色（見出し・本文）。本文の基準（7:1 以上、WCAG 1.4.6）。選択中の背景（action-selected-bg）の上にも載せてよい",
         "$extensions": {
           "kumiko": {
-            "on": ["color-surface-default", "color-surface-canvas", "color-surface-subtle"],
+            "on": [
+              "color-surface-default",
+              "color-surface-canvas",
+              "color-surface-subtle",
+              "color-action-selected-bg"
+            ],
             "minContrast": 7
           }
         }
@@ -189,24 +194,29 @@
         "text": {
           "$value": "{color.blue.700}",
           "$type": "color",
-          "$description": "選択中の項目（タブ・絞り込み・トグルなど）の文字。action-selected-bg の上と、背景を塗らない選択中（下線のタブなど）の surface-default・canvas の上で 4.5:1 以上（WCAG 1.4.3）。選択中を色だけで示さない（WCAG 1.4.1）。aria-pressed・aria-selected などで状態を伝え、見た目でも下線・印・太字など色以外の違いを添える",
+          "$description": "選択中の項目（タブ・絞り込み・トグルなど）の文字。action-selected-bg の上と、背景を塗らない選択中（下線のタブなど）の surface-default・canvas・subtle の上で 4.5:1 以上（WCAG 1.4.3）。選択中を色だけで示さない（WCAG 1.4.1）。aria-pressed・aria-selected などで状態を伝え、見た目でも下線や印を添える。下線・印はこの色で付ける（周りの背景に対して 3:1 以上になる。WCAG 1.4.11）。border-default・strong の線は 3:1 に届かないので、選択中の手がかりには使わない。太字はほかの手がかりに添えるだけにする",
           "$extensions": {
             "kumiko": {
-              "on": ["color-action-selected-bg", "color-surface-default", "color-surface-canvas"]
+              "on": [
+                "color-action-selected-bg",
+                "color-surface-default",
+                "color-surface-canvas",
+                "color-surface-subtle"
+              ]
             }
           }
         },
         "bg": {
           "$value": "{color.blue.100}",
           "$type": "color",
-          "$description": "選択中の項目（タブ・絞り込み・トグルなど）の背景。文字は action-selected-text を載せる。選択中を色だけで示さない（WCAG 1.4.1）。見た目でも下線・印・太字など色以外の違いを添える"
+          "$description": "選択中の項目（タブ・絞り込み・トグルなど）の背景。文字は action-selected-text か text-primary だけを載せる（text-muted や border-control は、この上では基準に届かない）。周りの面との差が小さいので、この塗りだけで選択中を示さない（WCAG 1.4.1）。下線・印を action-selected-text の色で添える。フォーカスの輪はこの塗りの内側に描かず、ring-offset を付けて周りの面の上に描く"
         }
       },
       "focus": {
         "ring": {
           "$value": "{color.blue.500}",
           "$type": "color",
-          "$description": "フォーカスの輪の色。周りの背景に対して 3:1 以上（WCAG 1.4.11）。フォーカスの有無で同じ画素が 3:1 以上変わる（WCAG 2.4.13）。太さは size-focus-ring-width",
+          "$description": "フォーカスの輪の色。周りの背景に対して 3:1 以上（WCAG 1.4.11）。フォーカスの有無で同じ画素が 3:1 以上変わる（WCAG 2.4.13）。太さは size-focus-ring-width。塗りのある項目（action-selected-bg など）では、輪を塗りの内側に描かず、ring-offset を付けて周りの面の上に描く",
           "$extensions": {
             "kumiko": {
               "on": ["color-surface-default", "color-surface-canvas", "color-surface-subtle"],
