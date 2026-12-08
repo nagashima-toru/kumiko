@@ -28,7 +28,7 @@ const CRITERIA = [
   [
     '1.4.11（AA）',
     'アイコン・線・部品の境界は 3:1 以上',
-    'border-control・action-focus-ring・status-*-solid・グラフの系列の色（data-categorical-*）と量の 3〜5 番。飾りの線（border-subtle・default・strong）は対象外。量・差の背景に近い段階は値をラベル・表でも示す',
+    'border-control・action-focus-ring・選択中の下線・印（action-selected-text）・status-*-solid・グラフの系列の色（data-categorical-*）と量の 3〜5 番。飾りの線（border-subtle・default・strong）は対象外。量・差の背景に近い段階は値をラベル・表でも示す',
   ],
   [
     '1.4.3 の注意（塗りの上の反転の文字）',
@@ -55,7 +55,7 @@ const CRITERIA = [
   [
     '1.4.1（A）',
     '色だけで意味を伝えない',
-    '注意（caution）と警告（warning）、成功・エラー（success / danger）は文言・アイコンを添える。グラフの系列には凡例か系列名のラベルを添える。選択中（action-selected）は aria-pressed・aria-selected と、下線・印・太字など色以外の違いを添える',
+    '注意（caution）と警告（warning）、成功・エラー（success / danger）は文言・アイコンを添える。グラフの系列には凡例か系列名のラベルを添える。選択中（action-selected）は aria-pressed・aria-selected と、action-selected-text の色の下線・印を添える（塗りや太字だけで示さない）',
   ],
 ] as const;
 
@@ -99,12 +99,12 @@ export const Standards: StoryObj = {
         .filter((r): r is { fg: TokenInfo; bg: TokenInfo } => Boolean(r.bg)),
     );
     const inverse = tokenByName('color-text-inverse');
-    // 反転の文字を載せうる塗り: status の solid と、操作の塗り（主操作・危険な操作）。フォーカスの輪と選択中（selected）は反転の文字の塗りではないので除く
+    // 反転の文字を載せうる塗り: status の solid と、操作の塗り。フォーカスの輪と選択中（selected）は反転の文字を載せる塗りではないので除く（除く側を列挙し、操作の塗りを足したときに表から漏れないようにする）
+    const notInverseFill = ['color-action-focus-', 'color-action-selected-'];
     const solidRows = [
       ...semanticTokens('color-status-').filter((t) => t.name.endsWith('-solid')),
       ...semanticTokens('color-action-').filter(
-        (t) =>
-          t.name.startsWith('color-action-primary-') || t.name.startsWith('color-action-danger-'),
+        (t) => !notInverseFill.some((prefix) => t.name.startsWith(prefix)),
       ),
     ]
       .filter((t) => t.hex && inverse?.hex)
