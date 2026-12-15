@@ -8,6 +8,7 @@
 - pnpm workspaces のモノレポ（Node は LTS）
 - `@kumiko-ds/tokens`（`packages/tokens`）: デザイントークン。依存なし
 - `@kumiko-ds/react`（`packages/react`）: React の部品。tokens と react を peer に持つ（アプリが版を固定できるようにするため。開発用には devDependencies にも置く）
+- `@kumiko-ds/lint-config`（`packages/lint-config`）: アプリ向けの lint の共有設定。今は stylelint の規則 `kumiko/no-primitive-var`（primitive の CSS 変数の直接参照を検出）。tokens と stylelint を peer に持つ。primitive の名前の一覧は tokens の配布物（`primitiveNames`）から読む。ソースは JS（JSDoc で型を書き、tsc で `dist` に出す）。npm に登録するまで `private`
 - スコープ `@kumiko-ds` で npm に公開済み（`@kumiko-ds/tokens`）。スコープはこれで確定（変えるとアプリの依存と import の書き換えが要るため、変えない）。名前は文書やコードに散らさない
 
 ## 守ること
@@ -48,7 +49,7 @@
 - 出力は `packages/tokens/dist/`（git 管理外）: `tokens.css`（CSS 変数。色は Tailwind v4 と同じ oklch）・`base.css`（要素の既定: 境界線の色・文字色・背景・ring-offset の色・`color-scheme`。`@layer base`）・`theme.css`（Tailwind CSS v4 の `@theme`。semantic のみ登録。動きの時間は `duration-fast` などで使える。長さを指定しない `transition` の既定（`--default-transition-duration`）は fast（reduce で 0.01ms）。開閉など大きな動きには `duration-normal` などを付ける。画面幅は登録しない）・`theme-strict.css`（theme.css と同じ登録＋Tailwind 標準の色を消す）・`tokens.ts`（JS 用の定数と型。色は hex に丸める。dark で変わる値の `darkTokens` とテーマを指定する `tokenValue`、アプリが足した色を確かめる `contrastRatio` も出す）
 - Tailwind 標準の色を消す（`--color-*: initial`）のは `theme-strict.css` だけ。`theme.css` は残す（アプリが置き換えの途中でも取り込めるように。置き換えが済んだら strict に替える）。どちらも余白は `p-4` などの基準を残し、`--spacing` を変えない
 - 数字の余白の段階（`space-4` など）は Tailwind を使わない CSS 向け。`theme.css` には登録しない
-- `tokens.css` には primitive の CSS 変数も出る（semantic が `var()` で参照するため）が、アプリからの参照は禁止。stylelint の禁止ルール（`stylelint.config.js`）が primitive の JSON から名前の一覧を作って検出する（色相を列挙しないので、`alpha`・`black`・`white` なども漏れない）
+- `tokens.css` には primitive の CSS 変数も出る（semantic が `var()` で参照するため）が、アプリからの参照は禁止。stylelint の規則 `kumiko/no-primitive-var` が検出する（宣言の値と `@apply` などの引数）。アプリには `@kumiko-ds/lint-config` で配り、名前の一覧は tokens の `primitiveNames`（build で primitive の JSON から作る。色相を列挙しないので、`alpha`・`black`・`white` なども漏れない）。このリポジトリの `stylelint.config.js` は同じ規則を使い、build を待たずに lint できるよう一覧を src の JSON から作る（配る一覧と同じことをテストで確かめる）
 - Tailwind v3 のプリセット（`tailwind-preset.js`）は作らない
 
 ## 開発
@@ -66,7 +67,7 @@ pnpm format     # prettier --write
 - 依存の更新は Dependabot の PR（`.github/dependabot.yml`）で受ける。Dependabot の PR には changeset が付かない。開発用の依存（devDependencies）だけの更新なら changeset は要らない。それ以外の更新（パッケージの dependencies・peer の範囲を変えるとき）は、マージ直前の最後の手順として Dependabot のブランチへ `pnpm changeset` を足す（Dependabot が rebase・recreate するとブランチが作り直され、足した changeset が消えるので、その後は足し直す）。major の更新はグループに入れず 1 件ずつの PR で受け、変更点（入力名など）を確かめてからマージする。アクションは SHA で固定し、行末に版のコメントを付ける
 - 各パッケージの `package.json` の `files` は `dist` のみ（tokens は中間ファイルの `dist/tokens.ts` を除く）
 - `typecheck` は先に tokens を build する（react が tokens の `dist` を参照するようになっても、clone 直後に落ちないため）
-- 公開は GitHub Actions の `release.yml` から。main への push で changeset があれば「バージョン更新 PR」を作り、それをマージすると `@kumiko-ds/tokens` を公開する。`@kumiko-ds/react` は `private`（フェーズ3まで公開しない）。react だけの changeset は作らず、tokens と同じ changeset にも入れない（changesets が混在を拒むため）
+- 公開は GitHub Actions の `release.yml` から。main への push で changeset があれば「バージョン更新 PR」を作り、それをマージすると `@kumiko-ds/tokens` を公開する。`@kumiko-ds/react` は `private`（フェーズ3まで公開しない）。`@kumiko-ds/lint-config` も npm に登録するまで `private`。private のパッケージだけの changeset は作らず、tokens と同じ changeset にも入れない（changesets が混在を拒むため）
 - 公開の認証は npm の Trusted Publishing（OIDC）。トークンは使わない（`NPM_TOKEN` は置かない）。npm の `@kumiko-ds/tokens` の設定に、このリポジトリと `release.yml` を Trusted Publisher として登録してある。ワークフローのファイル名を変えると公開できなくなるので、変えるときは npm の登録も直す。npm CLI 11.5.1 以上が要る（release.yml が確かめる）。provenance は常に付ける
 - `release.yml` が作るバージョン更新 PR は `GITHUB_TOKEN` 由来のため CI が走らない。main のブランチ保護で `ci` を必須にするときは GitHub App のトークンに切り替える。また「Actions による PR 作成を許可」の設定がリポジトリに要る
 - Storybook（GitHub Pages）・部品（Button など）・Radix UI はフェーズ3で作る

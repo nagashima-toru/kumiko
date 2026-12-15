@@ -206,10 +206,26 @@ describe('tokens.ts', () => {
     expect(ts).toContain('export function cssVar(');
   });
 
-  it('primitive は含めない', async () => {
+  it('primitive の値は含めない（名前の一覧だけを出す）', async () => {
     const ts = await read('tokens.ts');
-    expect(ts).not.toContain('"color-blue-');
-    expect(ts).not.toContain('"space-step-');
+    const values = ts.slice(0, ts.indexOf('export const primitiveNames'));
+    expect(values).not.toContain('"color-blue-');
+    expect(values).not.toContain('"space-step-');
+  });
+
+  it('lint 向けに primitive と semantic の名前の一覧を出す', async () => {
+    const { primitiveNames, semanticNames, tokens } = (await import(
+      path.join(outDir, 'tokens.ts')
+    )) as {
+      primitiveNames: readonly string[];
+      semanticNames: readonly string[];
+      tokens: Record<string, unknown>;
+    };
+    expect(primitiveNames).toContain('color-blue-600');
+    expect(primitiveNames).toContain('space-step-4');
+    expect(primitiveNames).not.toContain('color-text-primary');
+    expect([...semanticNames].sort()).toEqual(Object.keys(tokens).sort());
+    expect(semanticNames.filter((name) => primitiveNames.includes(name))).toEqual([]);
   });
 
   it('グラフ・画像の書き出し向けに hex や px の値を持つ', async () => {

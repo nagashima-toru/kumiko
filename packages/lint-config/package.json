@@ -1,0 +1,50 @@
+{
+  "name": "@kumiko-ds/lint-config",
+  "version": "0.0.0",
+  "private": true,
+  "description": "kumiko デザインシステムの lint の共有設定（stylelint: primitive の CSS 変数の直接参照を検出する）",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    "./stylelint": {
+      "types": "./dist/stylelint.d.ts",
+      "default": "./dist/stylelint.js"
+    },
+    "./stylelint-plugin": {
+      "types": "./dist/stylelint-plugin.d.ts",
+      "default": "./dist/stylelint-plugin.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nagashima-toru/kumiko.git",
+    "directory": "packages/lint-config"
+  },
+  "homepage": "https://github.com/nagashima-toru/kumiko/blob/main/packages/lint-config/README.md",
+  "bugs": {
+    "url": "https://github.com/nagashima-toru/kumiko/issues"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "peerDependencies": {
+    "@kumiko-ds/tokens": "workspace:~",
+    "stylelint": "^16.0.0 || ^17.0.0 || ^18.0.0"
+  },
+  "devDependencies": {
+    "@kumiko-ds/tokens": "workspace:~",
+    "@types/node": "^24.0.0",
+    "stylelint": "^18.1.0",
+    "vitest": "^5.1.2"
+  }
+}
