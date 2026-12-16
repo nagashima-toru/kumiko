@@ -1,6 +1,6 @@
 {
   "name": "@kumiko-ds/lint-config",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "description": "kumiko デザインシステムの lint の共有設定（stylelint: primitive の CSS 変数の直接参照、ESLint: クラス名の生の色を検出する）",
   "license": "MIT",
   "type": "module",
