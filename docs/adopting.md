@@ -34,6 +34,26 @@ Tailwind の既定の色（`text-gray-500` など）をたくさん使うアプ�
 
 余白（`p-4` など）・大きさ（`w-14`・`max-w-7xl` など）・画面幅（`sm:` など）は Tailwind の基準のままです。kumiko は Tailwind の `--spacing` を変えません。
 
+## lint で決まりを確かめる
+
+アプリが参照してよいのは semantic のトークンだけです。CSS に primitive の CSS 変数（`--ds-color-blue-600` など）を書いていないかを、stylelint の共有設定 `@kumiko-ds/lint-config` で確かめます。置き換えを始める前（上の 1 の時点）から入れておくと、置き換えの途中で primitive が紛れ込むのを防げます。
+
+```sh
+pnpm add -D @kumiko-ds/lint-config stylelint
+```
+
+```js
+// stylelint.config.js
+export default {
+  extends: ['@kumiko-ds/lint-config/stylelint'],
+};
+```
+
+- 宣言の値（`color: var(--ds-color-blue-600)`）と、`@apply` などの引数（`@apply bg-[var(--ds-color-blue-600)]`）を見ます
+- primitive の名前の一覧は、入れている `@kumiko-ds/tokens` の版のものを使います。トークンが増えても設定は変えません
+- TSX・JSX のクラス名の中（`className="bg-[var(--ds-color-blue-600)]"`）は stylelint では見られません（ESLint の規則を準備中）
+- 詳しくは [@kumiko-ds/lint-config の README](../packages/lint-config/README.md)
+
 ## base.css がすること
 
 - 境界線の既定色を `border-default` にする（Tailwind v4 の既定は文字色と同じ currentColor）

@@ -2,8 +2,6 @@
 
 kumiko デザインシステムの lint の共有設定です。アプリが kumiko の決まりを守れているかを、レビューの前に機械で確かめます。
 
-> まだ npm に公開していません（公開の準備中）。
-
 ## stylelint: primitive の CSS 変数の直接参照を検出する
 
 アプリが参照してよいのは semantic のトークンだけです。CSS に primitive の CSS 変数（`--ds-color-blue-600` など）を書くと知らせます。

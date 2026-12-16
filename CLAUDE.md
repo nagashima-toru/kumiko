@@ -8,7 +8,7 @@
 - pnpm workspaces のモノレポ（Node は LTS）
 - `@kumiko-ds/tokens`（`packages/tokens`）: デザイントークン。依存なし
 - `@kumiko-ds/react`（`packages/react`）: React の部品。tokens と react を peer に持つ（アプリが版を固定できるようにするため。開発用には devDependencies にも置く）
-- `@kumiko-ds/lint-config`（`packages/lint-config`）: アプリ向けの lint の共有設定。今は stylelint の規則 `kumiko/no-primitive-var`（primitive の CSS 変数の直接参照を検出）。tokens と stylelint を peer に持つ。primitive の名前の一覧は tokens の配布物（`primitiveNames`）から読む。ソースは JS（JSDoc で型を書き、tsc で `dist` に出す）。npm に登録するまで `private`
+- `@kumiko-ds/lint-config`（`packages/lint-config`）: アプリ向けの lint の共有設定。今は stylelint の規則 `kumiko/no-primitive-var`（primitive の CSS 変数の直接参照を検出）。tokens と stylelint を peer に持つ。primitive の名前の一覧は tokens の配布物（`primitiveNames`）から読む。ソースは JS（JSDoc で型を書き、tsc で `dist` に出す）。npm に公開済み
 - スコープ `@kumiko-ds` で npm に公開済み（`@kumiko-ds/tokens`）。スコープはこれで確定（変えるとアプリの依存と import の書き換えが要るため、変えない）。名前は文書やコードに散らさない
 
 ## 守ること
@@ -67,7 +67,7 @@ pnpm format     # prettier --write
 - 依存の更新は Dependabot の PR（`.github/dependabot.yml`）で受ける。Dependabot の PR には changeset が付かない。開発用の依存（devDependencies）だけの更新なら changeset は要らない。それ以外の更新（パッケージの dependencies・peer の範囲を変えるとき）は、マージ直前の最後の手順として Dependabot のブランチへ `pnpm changeset` を足す（Dependabot が rebase・recreate するとブランチが作り直され、足した changeset が消えるので、その後は足し直す）。major の更新はグループに入れず 1 件ずつの PR で受け、変更点（入力名など）を確かめてからマージする。アクションは SHA で固定し、行末に版のコメントを付ける
 - 各パッケージの `package.json` の `files` は `dist` のみ（tokens は中間ファイルの `dist/tokens.ts` を除く）
 - `typecheck` は先に tokens を build する（react が tokens の `dist` を参照するようになっても、clone 直後に落ちないため）
-- 公開は GitHub Actions の `release.yml` から。main への push で changeset があれば「バージョン更新 PR」を作り、それをマージすると `@kumiko-ds/tokens` を公開する。`@kumiko-ds/react` は `private`（フェーズ3まで公開しない）。`@kumiko-ds/lint-config` も npm に登録するまで `private`。private のパッケージだけの changeset は作らず、tokens と同じ changeset にも入れない（changesets が混在を拒むため）
-- 公開の認証は npm の Trusted Publishing（OIDC）。トークンは使わない（`NPM_TOKEN` は置かない）。npm の `@kumiko-ds/tokens` の設定に、このリポジトリと `release.yml` を Trusted Publisher として登録してある。ワークフローのファイル名を変えると公開できなくなるので、変えるときは npm の登録も直す。npm CLI 11.5.1 以上が要る（release.yml が確かめる）。provenance は常に付ける
+- 公開は GitHub Actions の `release.yml` から。main への push で changeset があれば「バージョン更新 PR」を作り、それをマージすると `@kumiko-ds/tokens` と `@kumiko-ds/lint-config` のうち、版が上がったものを公開する（版はパッケージごとに独立）。`@kumiko-ds/react` は `private`（フェーズ3まで公開しない）。react だけの changeset は作らず、公開するパッケージと同じ changeset にも入れない（changesets が混在を拒むため）
+- 公開の認証は npm の Trusted Publishing（OIDC）。トークンは使わない（`NPM_TOKEN` は置かない）。npm の各パッケージ（`@kumiko-ds/tokens`・`@kumiko-ds/lint-config`）の設定に、このリポジトリと `release.yml` を Trusted Publisher として登録してある。パッケージを新しく公開するときは、npm に一度手元から公開してパッケージを作り（Trusted Publisher はパッケージが無いと登録できない。手元では provenance を作れないので、`publishConfig.provenance` を一時的に外す）、Trusted Publisher を登録してから `release.yml` で公開するワークフローのファイル名を変えると公開できなくなるので、変えるときは npm の登録も直す。npm CLI 11.5.1 以上が要る（release.yml が確かめる）。provenance は常に付ける
 - `release.yml` が作るバージョン更新 PR は `GITHUB_TOKEN` 由来のため CI が走らない。main のブランチ保護で `ci` を必須にするときは GitHub App のトークンに切り替える。また「Actions による PR 作成を許可」の設定がリポジトリに要る
 - Storybook（GitHub Pages）・部品（Button など）・Radix UI はフェーズ3で作る
