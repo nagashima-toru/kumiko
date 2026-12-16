@@ -1,7 +1,6 @@
 {
   "name": "@kumiko-ds/lint-config",
   "version": "0.0.0",
-  "private": true,
   "description": "kumiko デザインシステムの lint の共有設定（stylelint: primitive の CSS 変数の直接参照を検出する）",
   "license": "MIT",
   "type": "module",

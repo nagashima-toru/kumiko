@@ -1,10 +1,10 @@
 # リリース。main への push で動く。
 # - リリース待ちの changeset があれば「バージョン更新 PR」を作る（または更新する）
 # - その PR をマージすると（changeset が無く、未公開のバージョンがあると）build して npm に公開する
-# 公開するのは @kumiko-ds/tokens だけ（@kumiko-ds/react は private で、公開の対象外）。
+# 公開するのは @kumiko-ds/tokens と @kumiko-ds/lint-config（@kumiko-ds/react は private で、公開の対象外）。
 #
 # 認証: npm の Trusted Publishing（OIDC）。トークンは使わない。
-# npm の @kumiko-ds/tokens の設定（Trusted Publisher）に、このリポジトリと release.yml を登録してある。
+# npm の各パッケージ（@kumiko-ds/tokens・@kumiko-ds/lint-config）の設定（Trusted Publisher）に、このリポジトリと release.yml を登録してある。
 # id-token: write が OIDC と provenance の両方に要る。ワークフローのファイル名を変えると公開できなくなる（npm の登録も直す）。
 name: Release
 
