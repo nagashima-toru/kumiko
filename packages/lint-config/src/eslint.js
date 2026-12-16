@@ -9,7 +9,7 @@ import plugin from './eslint-plugin.js';
 const config = [
   {
     name: 'kumiko/no-raw-color-class',
-    files: ['**/*.{js,jsx,mjs,ts,tsx,mts}'],
+    files: ['**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}'],
     plugins: { kumiko: plugin },
     rules: {
       'kumiko/no-raw-color-class': ['error', { primitiveNames: [...primitiveNames] }],

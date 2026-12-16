@@ -50,8 +50,20 @@ describe('checkClassName: 1 つのクラス名の判定', () => {
     'text-[color:#333]',
     '[color:#fff]',
     'hover:bg-[hsl(0_0%_50%)]/50',
+    'bg-[red]',
+    'text-[white]',
+    'border-[DarkSlateGray]',
   ])('任意値の色: %s', (className) => {
     expect(checkClassName(className, null)?.messageId).toBe('arbitrary');
+  });
+
+  it.each([
+    'bg-[var(--color-gray-500)]',
+    'bg-(--color-red-500)',
+    'text-[var(--color-white)]',
+    'hover:border-[color:var(--color-blue-600)]/50',
+  ])('Tailwind の色の CSS 変数: %s', (className) => {
+    expect(checkClassName(className, null)?.messageId).toBe('tailwindVar');
   });
 
   it.each([
@@ -79,6 +91,13 @@ describe('checkClassName: 1 つのクラス名の判定', () => {
     'bg-[var(--ds-color-surface-default)]',
     'animate-spin',
     'gray-500',
+    'bg-[transparent]',
+    'text-[currentColor]',
+    'border-[inherit]',
+    'bg-[var(--color-surface-default)]',
+    'bg-[var(--color-app-grade-a)]',
+    'bg-[var(--my--color-red-500)]',
+    'font-[bold]',
   ])('通す: %s', (className) => {
     expect(checkClassName(className, null)).toBeNull();
   });
@@ -153,23 +172,25 @@ describe('kumiko/no-raw-color-class（共有設定で TSX を lint）', () => {
     ).toEqual([]);
   });
 
-  it('関数と属性の名前を設定で足せる', () => {
+  it('関数と属性の名前を設定で足せる（既定の className・clsx なども見続ける）', () => {
     const extra: Linter.Config[] = [
       {
         plugins: { kumiko: plugin },
         rules: {
-          'kumiko/no-raw-color-class': [
-            'error',
-            { callees: ['tw'], attributes: ['className', 'wrapperClass'] },
-          ],
+          'kumiko/no-raw-color-class': ['error', { callees: ['tw'], attributes: ['wrapperClass'] }],
         },
       },
     ];
     expect(
-      lint('const a = tw("bg-gray-100");\nconst b = <X wrapperClass="text-white" />;', extra).map(
-        (m) => m.id,
-      ),
-    ).toEqual(['palette', 'palette']);
+      lint(
+        [
+          'const a = tw("bg-gray-100");',
+          'const b = <X wrapperClass="text-white" />;',
+          'const c = <div className={clsx("border-red-200")} />;',
+        ].join('\n'),
+        extra,
+      ).map((m) => m.id),
+    ).toEqual(['palette', 'palette', 'palette']);
   });
 
   it('1 つの文字列に複数あれば、それぞれ知らせる', async () => {

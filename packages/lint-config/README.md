@@ -65,17 +65,18 @@ export default [
 
 規則の名前は `kumiko/no-raw-color-class` です。
 
-| 知らせるもの                   | 例                                                                 |
-| ------------------------------ | ------------------------------------------------------------------ |
-| Tailwind の既定の色            | `bg-gray-500`・`text-white`・`hover:border-red-200`・`bg-black/50` |
-| 任意値の色                     | `bg-[#2563eb]`・`text-[rgb(0_0_0)]`・`[color:#fff]`                |
-| 任意値の primitive の CSS 変数 | `bg-[var(--ds-color-blue-600)]`・`bg-(--ds-color-blue-600)`        |
+| 知らせるもの                      | 例                                                                                  |
+| --------------------------------- | ----------------------------------------------------------------------------------- |
+| Tailwind の既定の色               | `bg-gray-500`・`text-white`・`hover:border-red-200`・`bg-black/50`                  |
+| 任意値の色                        | `bg-[#2563eb]`・`text-[rgb(0_0_0)]`・`bg-[red]`・`[color:#fff]`                     |
+| 任意値の Tailwind の色の CSS 変数 | `bg-[var(--color-gray-500)]`・`bg-(--color-red-500)`（`theme-strict.css` で消える） |
+| 任意値の primitive の CSS 変数    | `bg-[var(--ds-color-blue-600)]`・`bg-(--ds-color-blue-600)`                         |
 
 - kumiko の semantic（`bg-surface-default`）、アプリ独自の色（`bg-app-grade-a`）、`transparent`・`current`・`inherit`、色ではない指定（`text-sm`・`border-2`）は通します
 - 見る場所は、`className`・`class` 属性と、`clsx`・`cn`・`cx`・`classnames`・`twMerge`・`twJoin`・`cva`・`tv` の引数です（文字列・テンプレート文字列・三項演算子・論理演算子・配列・オブジェクトのキーと値）
 - `hover:`・`dark:`・`sm:` などの前置き、`/50` の透明度、`!` も読み解きます
 - Tailwind の既定の色でも kumiko の色でもない名前（`bg-primary` など）は検出しません。`theme-strict.css` では作られないので、置き換えのときに確かめてください
-- 関数や属性の名前を足すときは、規則の設定に渡します
+- 関数や属性の名前を足すときは、規則の設定に渡します（既定の名前に足されます）
 
 ```js
 import { primitiveNames } from '@kumiko-ds/tokens';
@@ -90,7 +91,7 @@ export default [
         {
           primitiveNames: [...primitiveNames],
           callees: ['tw'],
-          attributes: ['className', 'wrapperClass'],
+          attributes: ['wrapperClass'],
         },
       ],
     },

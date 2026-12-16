@@ -88,6 +88,33 @@ const palettePattern = new RegExp(
 );
 const colorLiteralPattern = /^(?:#[0-9a-f]{3,8}|(?:rgba?|hsla?|hwb|oklch|oklab|lab|lch|color)\()/i;
 
+/** CSS の色の名前（transparent・currentcolor など、色を持たない名前は除く）。任意値に書いた bg-[red] などを見つける */
+const cssNamedColors = new Set(
+  (
+    'aliceblue antiquewhite aqua aquamarine azure beige bisque black blanchedalmond blue blueviolet brown ' +
+    'burlywood cadetblue chartreuse chocolate coral cornflowerblue cornsilk crimson cyan darkblue darkcyan ' +
+    'darkgoldenrod darkgray darkgreen darkgrey darkkhaki darkmagenta darkolivegreen darkorange darkorchid ' +
+    'darkred darksalmon darkseagreen darkslateblue darkslategray darkslategrey darkturquoise darkviolet ' +
+    'deeppink deepskyblue dimgray dimgrey dodgerblue firebrick floralwhite forestgreen fuchsia gainsboro ' +
+    'ghostwhite gold goldenrod gray green greenyellow grey honeydew hotpink indianred indigo ivory khaki ' +
+    'lavender lavenderblush lawngreen lemonchiffon lightblue lightcoral lightcyan lightgoldenrodyellow ' +
+    'lightgray lightgreen lightgrey lightpink lightsalmon lightseagreen lightskyblue lightslategray ' +
+    'lightslategrey lightsteelblue lightyellow lime limegreen linen magenta maroon mediumaquamarine ' +
+    'mediumblue mediumorchid mediumpurple mediumseagreen mediumslateblue mediumspringgreen ' +
+    'mediumturquoise mediumvioletred midnightblue mintcream mistyrose moccasin navajowhite navy oldlace ' +
+    'olive olivedrab orange orangered orchid palegoldenrod palegreen paleturquoise palevioletred ' +
+    'papayawhip peachpuff peru pink plum powderblue purple rebeccapurple red rosybrown royalblue ' +
+    'saddlebrown salmon sandybrown seagreen seashell sienna silver skyblue slateblue slategray slategrey ' +
+    'snow springgreen steelblue tan teal thistle tomato turquoise violet wheat white whitesmoke yellow ' +
+    'yellowgreen'
+  ).split(' '),
+);
+
+/** Tailwind 自身の色の CSS 変数（--color-gray-500 など）。theme-strict.css が消すので、任意値に書くと strict で黙って効かなくなる */
+const tailwindColorVarPattern = new RegExp(
+  `(?<![\\w-])--color-(?:(?:${tailwindHues.join('|')})-\\d+|white|black)(?![\\w-])`,
+);
+
 /**
  * 前置き（hover:・dark:・sm:・[&>*]: など）と、重要度の ! と、負の値の - を外したユーティリティを返す
  * @param {string} className
@@ -112,7 +139,7 @@ function utilityOf(className) {
  * 1 つのクラス名を調べ、問題があれば messageId と data を返す
  * @param {string} className
  * @param {RegExp | null} primitivePattern
- * @returns {{ messageId: 'palette' | 'arbitrary' | 'primitive', data: Record<string, string> } | null}
+ * @returns {{ messageId: 'palette' | 'arbitrary' | 'primitive' | 'tailwindVar', data: Record<string, string> } | null}
  */
 export function checkClassName(className, primitivePattern) {
   const utility = utilityOf(className);
@@ -128,8 +155,12 @@ export function checkClassName(className, primitivePattern) {
       const primitive = primitivePattern.exec(value);
       if (primitive) return { messageId: 'primitive', data: { className, name: primitive[0] } };
     }
+    const tailwindVar = tailwindColorVarPattern.exec(value);
+    if (tailwindVar) return { messageId: 'tailwindVar', data: { className, name: tailwindVar[0] } };
     const bare = value.replace(/^color:/, '');
-    if (colorLiteralPattern.test(bare)) return { messageId: 'arbitrary', data: { className } };
+    if (colorLiteralPattern.test(bare) || cssNamedColors.has(bare.toLowerCase())) {
+      return { messageId: 'arbitrary', data: { className } };
+    }
     return null;
   }
   if (palettePattern.test(utility)) return { messageId: 'palette', data: { className } };
@@ -158,7 +189,9 @@ const noRawColorClass = {
     ],
     messages: {
       palette:
-        'Tailwind の既定の色 {{className}} は使えません。kumiko の semantic（bg-surface-default など）かアプリ独自の色（--color-app-*）を使ってください',
+        'Tailwind の既定の色 {{className}} は使えません。kumiko の semantic（docs/adopting.md の移行表）かアプリ独自の色（--color-app-*）を使ってください',
+      tailwindVar:
+        'Tailwind の色の CSS 変数 {{name}} は使えません（{{className}}。theme-strict.css で消えます）。kumiko の semantic かアプリ独自の色（--color-app-*）を使ってください',
       arbitrary:
         '任意値の色 {{className}} は使えません。kumiko の semantic かアプリ独自の色（--color-app-*）を使ってください',
       primitive:
@@ -172,7 +205,7 @@ const noRawColorClass = {
       ? primitiveVarPattern(options.primitiveNames)
       : null;
     const callees = new Set([...DEFAULT_CALLEES, ...(options.callees ?? [])]);
-    const attributes = new Set(options.attributes ?? DEFAULT_ATTRIBUTES);
+    const attributes = new Set([...DEFAULT_ATTRIBUTES, ...(options.attributes ?? [])]);
 
     /**
      * @param {import('estree').Node} node
