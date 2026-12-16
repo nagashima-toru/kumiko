@@ -303,6 +303,28 @@ function withDarkTs(ts, darkTokens) {
   ].join('\n');
 }
 
+/** tokens.ts に、primitive と semantic の名前の一覧を足す（lint の規則が、入れた版と同じ一覧で判定するため） */
+function withNamesTs(ts, allTokens) {
+  const names = (layer) =>
+    allTokens
+      .filter((token) => layerOf(token) === layer)
+      .map((token) => `  ${JSON.stringify(baseName(token))},`);
+  return [
+    ts.trimEnd(),
+    '',
+    '/** primitive のトークンの名前。lint の規則が、アプリが primitive を直接使っていないか確かめるのに使う。アプリはこの名前の値を参照しない */',
+    'export const primitiveNames = [',
+    ...names('primitive'),
+    '] as const;',
+    '',
+    '/** semantic のトークンの名前（アプリが参照してよい名前）。lint の規則が、使ってよい名前の一覧として使う */',
+    'export const semanticNames = [',
+    ...names('semantic'),
+    '] as const;',
+    '',
+  ].join('\n');
+}
+
 /**
  * ビルドして outDir に書き出す。
  * @param {string} [outDir]
@@ -361,9 +383,10 @@ export async function build(outDir = path.join(root, 'dist')) {
     ? (await dark.getPlatformTokens('css')).allTokens.filter((t) => layerOf(t) === 'theme')
     : [];
 
+  const { allTokens } = await light.getPlatformTokens('css');
+
   // 動きを減らす設定（WCAG 2.3.3）: 動きの時間をほぼ 0 にする。
   // 0ms だと transition の長さが 0 になり transitionend が発火しないので、見た目は 0 と同じ 0.01ms にする
-  const { allTokens } = await light.getPlatformTokens('css');
   const motion = allTokens.filter(
     (token) => layerOf(token) === 'semantic' && token.path[0] === 'motion-duration',
   );
@@ -378,7 +401,7 @@ export async function build(outDir = path.join(root, 'dist')) {
   for (const { destination, output } of outputs) {
     let body = output;
     if (destination === 'tokens.meta.json') body = withDarkMeta(body, darkTokens);
-    if (destination === 'tokens.ts') body = withDarkTs(body, darkTokens);
+    if (destination === 'tokens.ts') body = withNamesTs(withDarkTs(body, darkTokens), allTokens);
     if (destination === 'tokens.css') {
       if (hasDark) {
         body = `${body.trimEnd()}\n\n${darkOutput.output.replace(/^\/\*\*[\s\S]*?\*\/\s*/, '')}`;

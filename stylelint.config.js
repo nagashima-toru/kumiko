@@ -1,15 +1,24 @@
-// アプリ・部品の CSS が primitive の CSS 変数（--ds-color-blue-600 など）を直接使わないよう検出する。
-// primitive の一覧は packages/tokens/src/primitive の JSON から作るので、トークンを足しても設定は変えなくてよい。
+// このリポジトリの CSS が primitive の CSS 変数（--ds-color-blue-600 など）を直接使わないよう検出する。
+// 規則はアプリに配る @kumiko-ds/lint-config と同じもの（kumiko/no-primitive-var）を使う。
+// primitive の一覧は、build を待たずに lint できるよう packages/tokens/src/primitive の JSON から作る
+// （配る一覧と同じになることを packages/lint-config のテストで確かめる）。トークンを足しても設定は変えなくてよい。
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+
+import plugin, { ruleName } from './packages/lint-config/src/stylelint-plugin.js';
 
 const primitiveDir = path.join(
   path.dirname(fileURLToPath(import.meta.url)),
   'packages/tokens/src/primitive',
 );
 
-/** DTCG の JSON から、葉（$value を持つノード）のパスを集める */
+/**
+ * DTCG の JSON から、葉（$value を持つノード）のパスを集める
+ * @param {unknown} node
+ * @param {string[]} [trail]
+ * @returns {string[][]}
+ */
 function leafPaths(node, trail = []) {
   if (node && typeof node === 'object' && '$value' in node) return [trail];
   return Object.entries(node ?? {})
@@ -22,18 +31,10 @@ export const primitiveNames = readdirSync(primitiveDir)
   .flatMap((file) => leafPaths(JSON.parse(readFileSync(path.join(primitiveDir, file), 'utf8'))))
   .map((trail) => trail.join('-'));
 
-// --ds-color-blue-600 は禁止、--ds-color-blue-600-x のような別名や semantic の --ds-color-text-primary は許す
-const primitiveVar = new RegExp(`--ds-(?:${primitiveNames.join('|')})(?![\\w-])`);
-
 export default {
   ignoreFiles: ['**/dist/**', '**/node_modules/**', '**/storybook-static/**'],
+  plugins: [plugin],
   rules: {
-    'declaration-property-value-disallowed-list': [
-      { '/.*/': [primitiveVar] },
-      {
-        message: (property, value) =>
-          `primitive の CSS 変数は直接使えません（${property}: ${value}）。semantic のトークンを使ってください`,
-      },
-    ],
+    [ruleName]: [true, { primitiveNames }],
   },
 };
