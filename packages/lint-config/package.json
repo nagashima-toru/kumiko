@@ -1,7 +1,7 @@
 {
   "name": "@kumiko-ds/lint-config",
   "version": "0.0.1",
-  "description": "kumiko デザインシステムの lint の共有設定（stylelint: primitive の CSS 変数の直接参照を検出する）",
+  "description": "kumiko デザインシステムの lint の共有設定（stylelint: primitive の CSS 変数の直接参照、ESLint: クラス名の生の色を検出する）",
   "license": "MIT",
   "type": "module",
   "sideEffects": false,
@@ -13,6 +13,14 @@
     "./stylelint-plugin": {
       "types": "./dist/stylelint-plugin.d.ts",
       "default": "./dist/stylelint-plugin.js"
+    },
+    "./eslint": {
+      "types": "./dist/eslint.d.ts",
+      "default": "./dist/eslint.js"
+    },
+    "./eslint-plugin": {
+      "types": "./dist/eslint-plugin.d.ts",
+      "default": "./dist/eslint-plugin.js"
     }
   },
   "files": [
@@ -38,12 +46,24 @@
   },
   "peerDependencies": {
     "@kumiko-ds/tokens": "workspace:~",
+    "eslint": "^9.0.0 || ^10.0.0",
     "stylelint": "^16.0.0 || ^17.0.0 || ^18.0.0"
   },
   "devDependencies": {
     "@kumiko-ds/tokens": "workspace:~",
+    "@types/estree": "^1.0.8",
     "@types/node": "^24.0.0",
+    "eslint": "^10.16.0",
     "stylelint": "^18.1.0",
+    "typescript-eslint": "^8.74.0",
     "vitest": "^5.1.2"
+  },
+  "peerDependenciesMeta": {
+    "eslint": {
+      "optional": true
+    },
+    "stylelint": {
+      "optional": true
+    }
   }
 }
