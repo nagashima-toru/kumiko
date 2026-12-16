@@ -8,7 +8,7 @@
 - pnpm workspaces のモノレポ（Node は LTS）
 - `@kumiko-ds/tokens`（`packages/tokens`）: デザイントークン。依存なし
 - `@kumiko-ds/react`（`packages/react`）: React の部品。tokens と react を peer に持つ（アプリが版を固定できるようにするため。開発用には devDependencies にも置く）
-- `@kumiko-ds/lint-config`（`packages/lint-config`）: アプリ向けの lint の共有設定。今は stylelint の規則 `kumiko/no-primitive-var`（primitive の CSS 変数の直接参照を検出）。tokens と stylelint を peer に持つ。primitive の名前の一覧は tokens の配布物（`primitiveNames`）から読む。ソースは JS（JSDoc で型を書き、tsc で `dist` に出す）。npm に公開済み
+- `@kumiko-ds/lint-config`（`packages/lint-config`）: アプリ向けの lint の共有設定。stylelint の規則 `kumiko/no-primitive-var`（CSS の primitive の CSS 変数の直接参照を検出）と、ESLint の規則 `kumiko/no-raw-color-class`（JSX のクラス名の Tailwind の既定の色・任意値の色・任意値の primitive を検出。Tailwind の色の名前を禁止の一覧にし、semantic とアプリの色は自然に通す）。tokens を peer に、eslint と stylelint を任意の peer に持つ。primitive の名前の一覧は tokens の配布物（`primitiveNames`）から読む。ソースは JS（JSDoc で型を書き、tsc で `dist` に出す）。npm に公開済み
 - スコープ `@kumiko-ds` で npm に公開済み（`@kumiko-ds/tokens`）。スコープはこれで確定（変えるとアプリの依存と import の書き換えが要るため、変えない）。名前は文書やコードに散らさない
 
 ## 守ること
@@ -47,7 +47,7 @@
 - CSS 変数は `--ds-` を頭に付ける（`--ds-color-action-primary-hover`）
 - テーマは light が既定。dark は `src/themes/dark.json` で semantic を上書きし、`[data-theme="dark"]` に出力する。semantic の色はすべて dark の値を持つ（覆いの `overlay-scrim` を除く。テストで検出）。色を足すときは dark の値も決め、コントラストと色覚のテストは light と dark の両方で回る。切り替えはアプリが `html` の `data-theme` で行い、kumiko は `prefers-color-scheme` を見ない
 - 出力は `packages/tokens/dist/`（git 管理外）: `tokens.css`（CSS 変数。色は Tailwind v4 と同じ oklch）・`base.css`（要素の既定: 境界線の色・文字色・背景・ring-offset の色・`color-scheme`。`@layer base`）・`theme.css`（Tailwind CSS v4 の `@theme`。semantic のみ登録。動きの時間は `duration-fast` などで使える。長さを指定しない `transition` の既定（`--default-transition-duration`）は fast（reduce で 0.01ms）。開閉など大きな動きには `duration-normal` などを付ける。画面幅は登録しない）・`theme-strict.css`（theme.css と同じ登録＋Tailwind 標準の色を消す）・`tokens.ts`（JS 用の定数と型。色は hex に丸める。dark で変わる値の `darkTokens` とテーマを指定する `tokenValue`、アプリが足した色を確かめる `contrastRatio` も出す）
-- Tailwind 標準の色を消す（`--color-*: initial`）のは `theme-strict.css` だけ。`theme.css` は残す（アプリが置き換えの途中でも取り込めるように。置き換えが済んだら strict に替える）。どちらも余白は `p-4` などの基準を残し、`--spacing` を変えない
+- Tailwind 標準の色を消す（`--color-*: initial`）のは `theme-strict.css` だけ（strict に替える前に、`kumiko/no-raw-color-class` で生の色を無くしてもらう）。`theme.css` は残す（アプリが置き換えの途中でも取り込めるように。置き換えが済んだら strict に替える）。どちらも余白は `p-4` などの基準を残し、`--spacing` を変えない
 - 数字の余白の段階（`space-4` など）は Tailwind を使わない CSS 向け。`theme.css` には登録しない
 - `tokens.css` には primitive の CSS 変数も出る（semantic が `var()` で参照するため）が、アプリからの参照は禁止。stylelint の規則 `kumiko/no-primitive-var` が検出する（宣言の値と `@apply` などの引数）。アプリには `@kumiko-ds/lint-config` で配り、名前の一覧は tokens の `primitiveNames`（build で primitive の JSON から作る。色相を列挙しないので、`alpha`・`black`・`white` なども漏れない）。このリポジトリの `stylelint.config.js` は同じ規則を使い、build を待たずに lint できるよう一覧を src の JSON から作る（配る一覧と同じことをテストで確かめる）
 - Tailwind v3 のプリセット（`tailwind-preset.js`）は作らない

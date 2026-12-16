@@ -3,6 +3,10 @@
 // primitive の名前の一覧は 2 つ目の設定（primitiveNames）で受け取る。共有設定（stylelint.js）は @kumiko-ds/tokens の一覧を渡す。
 import stylelint from 'stylelint';
 
+import { primitiveVarPattern } from './primitive-var.js';
+
+export { primitiveVarPattern };
+
 const {
   createPlugin,
   utils: { report, ruleMessages, validateOptions },
@@ -16,23 +20,8 @@ export const messages = ruleMessages(ruleName, {
     `primitive の CSS 変数 ${name} は直接使えません。semantic のトークンを使ってください`,
 });
 
-/** @param {string} text */
-const escapeRegExp = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-
 /** @param {unknown} value */
 const isString = (value) => typeof value === 'string';
-
-/**
- * primitive の名前の一覧から、CSS 変数の参照を見つける正規表現を作る。
- * --ds-color-blue-600 は見つけ、--ds-color-blue-600-x・--app--ds-color-blue-600 のような別名や semantic の --ds-color-text-primary は見つけない
- * @param {readonly string[]} primitiveNames
- */
-export function primitiveVarPattern(primitiveNames) {
-  return new RegExp(
-    `(?<![\\w-])--ds-(?:${primitiveNames.map(escapeRegExp).join('|')})(?![\\w-])`,
-    'g',
-  );
-}
 
 /** @type {import('stylelint').Rule<boolean, { primitiveNames: string[] }>} */
 const rule = (primary, secondaryOptions) => (root, result) => {

@@ -36,7 +36,7 @@ Tailwind の既定の色（`text-gray-500` など）をたくさん使うアプ�
 
 ## lint で決まりを確かめる
 
-アプリが参照してよいのは semantic のトークンだけです。CSS に primitive の CSS 変数（`--ds-color-blue-600` など）を書いていないかを、stylelint の共有設定 `@kumiko-ds/lint-config` で確かめます。置き換えを始める前（上の 1 の時点）から入れておくと、置き換えの途中で primitive が紛れ込むのを防げます。
+アプリが参照してよいのは semantic のトークンだけです。CSS に primitive の CSS 変数（`--ds-color-blue-600` など）を書いていないかを、stylelint の共有設定 `@kumiko-ds/lint-config` で確かめます（`pnpm add -D` には使う道具だけを入れます。ESLint の規則も使うなら `eslint` も）。置き換えを始める前（上の 1 の時点）から入れておくと、置き換えの途中で primitive が紛れ込むのを防げます。
 
 ```sh
 pnpm add -D @kumiko-ds/lint-config stylelint
@@ -51,7 +51,20 @@ export default {
 
 - 宣言の値（`color: var(--ds-color-blue-600)`）と、`@apply` などの引数（`@apply bg-[var(--ds-color-blue-600)]`）を見ます
 - primitive の名前の一覧は、入れている `@kumiko-ds/tokens` の版のものを使います。トークンが増えても設定は変えません
-- TSX・JSX のクラス名の中（`className="bg-[var(--ds-color-blue-600)]"`）は stylelint では見られません（ESLint の規則を準備中）
+- TSX・JSX のクラス名の中（`className="bg-[var(--ds-color-blue-600)]"`）は stylelint では見られないので、下の ESLint の規則で見ます
+
+JSX のクラス名は、ESLint の共有設定で確かめます。Tailwind の既定の色（`bg-gray-500`・`text-white` など）・任意値の色（`bg-[#2563eb]`）・任意値の primitive を知らせます。`theme-strict.css` に替える（上の 4）前に入れて、残りを無くしてから替えます。替えた後も外さず、書き戻りを防ぎます。
+
+```js
+// eslint.config.js
+import kumiko from '@kumiko-ds/lint-config/eslint';
+
+export default [
+  // ...アプリの設定（JSX・TSX のパーサーなど）
+  ...kumiko,
+];
+```
+
 - 詳しくは [@kumiko-ds/lint-config の README](../packages/lint-config/README.md)
 
 ## base.css がすること
