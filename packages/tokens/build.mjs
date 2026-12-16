@@ -312,7 +312,7 @@ function withNamesTs(ts, allTokens) {
   return [
     ts.trimEnd(),
     '',
-    '/** primitive のトークンの名前。lint の規則（@kumiko-ds/lint-config）が、アプリが primitive を直接使っていないか確かめるのに使う。アプリはこの名前の値を参照しない */',
+    '/** primitive のトークンの名前。lint の規則が、アプリが primitive を直接使っていないか確かめるのに使う。アプリはこの名前の値を参照しない */',
     'export const primitiveNames = [',
     ...names('primitive'),
     '] as const;',

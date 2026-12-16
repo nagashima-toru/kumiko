@@ -38,6 +38,6 @@ export default {
 };
 ```
 
-`@kumiko-ds/tokens` と `stylelint`（16 以上）は peer の依存です。アプリで入れてください。
+`@kumiko-ds/tokens` と `stylelint`（16〜18）は peer の依存です。アプリで入れてください。
 
 ライセンスは MIT です。

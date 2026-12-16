@@ -69,6 +69,39 @@ describe('kumiko/no-primitive-var: primitive の CSS 変数の直接参照を検
     ).toHaveLength(2);
   });
 
+  it('同じ名前が 2 回あっても、それぞれの位置を指す', async () => {
+    const code =
+      '.a { background: linear-gradient(var(--ds-color-blue-600), var(--ds-color-blue-600)); }';
+    const { results } = await stylelint.lint({
+      code,
+      config: sharedConfig,
+      codeFilename: 'app.css',
+    });
+    const columns = results[0]!.warnings.map((w) => [w.column, w.endColumn]);
+    const first = code.indexOf('--ds-color-blue-600') + 1;
+    const second = code.lastIndexOf('--ds-color-blue-600') + 1;
+    const length = '--ds-color-blue-600'.length;
+    expect(columns).toEqual([
+      [first, first + length],
+      [second, second + length],
+    ]);
+  });
+
+  it('@apply の中の位置も指す', async () => {
+    const code = '.a { @apply  p-4 bg-[var(--ds-color-blue-600)]; }';
+    const { results } = await stylelint.lint({
+      code,
+      config: sharedConfig,
+      codeFilename: 'app.css',
+    });
+    expect(results[0]!.warnings.map((w) => w.column)).toEqual([code.indexOf('--ds-') + 1]);
+  });
+
+  it('名前の途中に --ds- を含む別の変数は見つけない', async () => {
+    expect(await lint('.a { color: var(--app--ds-color-blue-600); }')).toEqual([]);
+    expect(await lint('.a { --app--ds-color-blue-600: red; }')).toEqual([]);
+  });
+
   it('このリポジトリの設定も同じ規則で検出する', async () => {
     expect(await lintWith(rootConfig, '.a { color: var(--ds-color-blue-600); }')).toHaveLength(1);
     expect(
