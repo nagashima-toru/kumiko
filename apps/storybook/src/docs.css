@@ -247,3 +247,106 @@ body {
   border-radius: var(--ds-radius-lg);
   box-shadow: var(--ds-shadow-xl);
 }
+
+/* ガイド（docs/ の Markdown） */
+.kd-guide {
+  font-size: var(--ds-font-size-base);
+  line-height: var(--ds-line-height-body);
+}
+
+.kd-guide h1,
+.kd-guide h2,
+.kd-guide h3 {
+  margin: var(--ds-space-8) 0 var(--ds-space-3);
+  font-weight: var(--ds-font-weight-semibold);
+}
+
+.kd-guide h1 {
+  margin-top: 0;
+  font-size: var(--ds-font-size-2xl);
+  line-height: var(--ds-line-height-2xl);
+}
+
+.kd-guide h2 {
+  padding-bottom: var(--ds-space-2);
+  border-bottom: 1px solid var(--ds-color-border-default);
+  font-size: var(--ds-font-size-xl);
+  line-height: var(--ds-line-height-xl);
+}
+
+.kd-guide h3 {
+  font-size: var(--ds-font-size-lg);
+  line-height: var(--ds-line-height-lg);
+}
+
+.kd-guide a {
+  color: var(--ds-color-action-primary-default);
+  text-decoration: underline;
+}
+
+.kd-guide a:hover {
+  color: var(--ds-color-action-primary-hover);
+}
+
+.kd-guide a:focus-visible,
+.kd-guide-scroll:focus-visible {
+  outline: var(--ds-size-focus-ring-width) solid var(--ds-color-action-focus-ring);
+  outline-offset: var(--ds-size-focus-ring-offset);
+}
+
+.kd-guide li {
+  margin-bottom: var(--ds-space-1);
+}
+
+.kd-guide code {
+  font-family: var(--ds-font-family-mono);
+  font-size: var(--ds-font-size-sm);
+  overflow-wrap: anywhere;
+}
+
+/* 色のトークンの名前の前に付ける見本 */
+.kd-guide-swatch {
+  display: inline-block;
+  width: var(--ds-space-3);
+  height: var(--ds-space-3);
+  margin-right: var(--ds-space-1);
+  border: 1px solid var(--ds-color-border-control);
+  border-radius: var(--ds-radius-sm);
+  vertical-align: middle;
+}
+
+.kd-guide-scroll {
+  margin: var(--ds-space-4) 0;
+  overflow-x: auto;
+}
+
+.kd-guide pre {
+  box-sizing: border-box;
+  width: max-content;
+  min-width: 100%;
+  margin: 0;
+  padding: var(--ds-space-4);
+  border: 1px solid var(--ds-color-border-default);
+  border-radius: var(--ds-radius-md);
+  background: var(--ds-color-surface-default);
+}
+
+.kd-guide table {
+  min-width: 100%;
+  border-collapse: collapse;
+  font-size: var(--ds-font-size-sm);
+}
+
+.kd-guide th,
+.kd-guide td {
+  min-width: 6rem;
+  padding: var(--ds-space-2) var(--ds-space-3);
+  border: 1px solid var(--ds-color-border-default);
+  text-align: left;
+  vertical-align: top;
+}
+
+.kd-guide th {
+  background: var(--ds-color-surface-subtle);
+  color: var(--ds-color-text-strong);
+}
