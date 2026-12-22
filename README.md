@@ -2,7 +2,7 @@
 
 複数の Web アプリで共通に使うデザインシステム。デザイントークンと React の部品を、npm の公開パッケージとして配ります。各アプリは依存として取り込み、コピーはしません。
 
-> フェーズ1（トークン）の段階です。`@kumiko-ds/tokens` と、アプリ向けの lint の共有設定 `@kumiko-ds/lint-config` は npm に公開しています（0.x）。部品（`@kumiko-ds/react`）はまだなく、公開もしていません。
+> フェーズ1（トークン）の段階です。`@kumiko-ds/tokens` 、アプリ向けの lint の共有設定 `@kumiko-ds/lint-config`、デザインガイド `@kumiko-ds/docs` は npm に公開しています（0.x）。部品（`@kumiko-ds/react`）はまだなく、公開もしていません。
 
 **Storybook（トークンの見本）: https://nagashima-toru.github.io/kumiko/**
 
@@ -19,7 +19,7 @@ kumiko は、日本の木工の技法「組子（くみこ）」から取った�
 | `@kumiko-ds/tokens`      | `packages/tokens`      | デザイントークン（CSS 変数・Tailwind CSS v4 のテーマ・定数） |
 | `@kumiko-ds/react`       | `packages/react`       | React の部品（今は空の骨組み）                               |
 | `@kumiko-ds/lint-config` | `packages/lint-config` | アプリ向けの lint の共有設定（stylelint・ESLint）            |
-| `@kumiko-ds/docs`        | `packages/docs`        | デザインガイド（`docs/` の Markdown）。npm への公開は準備中  |
+| `@kumiko-ds/docs`        | `packages/docs`        | デザインガイド（`docs/` の Markdown）                        |
 
 1.0.0 までは、機能追加も修正も patch（0.0.x）で出し、互換を壊す変更だけ minor（0.x.0）を上げます。アプリは `~0.0.4`（0.0.x の更新を受け取り、0.1.0 は受け取らない）で取り込んでください。`pnpm add` の既定の `^0.0.4` では 0.0.4 に固定されます。minor を上げるときは [CHANGELOG](packages/tokens/CHANGELOG.md) の「壊れる点と移り方」を確かめてください。
 
