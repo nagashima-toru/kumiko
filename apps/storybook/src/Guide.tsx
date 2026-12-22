@@ -12,8 +12,11 @@ const storyIds: Record<string, string> = {
   layout: 'guide-layout--page',
 };
 
-/** 別のガイドの見出しへ移るとき、表示した後に合わせる見出し */
-let pendingHash = '';
+/**
+ * 次にガイドを表示したとき、位置を合わせる見出し（最初は URL の #、その後は押したリンクの #）。
+ * 1 回使ったら消す。Storybook は別のページへ移っても URL の # を残すので、表示のたびに URL を読むと、前の見出しに戻ってしまう
+ */
+let pendingHash = window.location.hash;
 
 const escapeHtml = (text: string) =>
   text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
@@ -43,7 +46,7 @@ const marked = new Marked({
     link({ href, tokens }) {
       const text = this.parser.parseInline(tokens);
       // Storybook の iframe は <base target="_parent"> なので、行き先の枠を必ず書く
-      const [, name, hash = ''] = /^(?:\.\/([\w-]+)\.md)?(#.*)?$/.exec(href) ?? [];
+      const [, name, hash = ''] = /^(?:(?:\.\/)?([\w-]+)\.md)?(#.*)?$/.exec(href) ?? [];
       const id = name && storyIds[name];
       if (id) {
         return `<a href="?id=${id}&amp;viewMode=story${hash}" target="_self" data-story="${id}">${text}</a>`;
@@ -79,9 +82,9 @@ function handleClick(event: MouseEvent<HTMLElement>) {
 /** docs/ のガイドを表示する */
 export function Guide({ name, markdown }: { name: string; markdown: string }) {
   useEffect(() => {
-    const hash = pendingHash || window.location.hash;
+    const heading = document.getElementById(decodeURIComponent(pendingHash.slice(1)));
     pendingHash = '';
-    if (hash) document.getElementById(decodeURIComponent(hash.slice(1)))?.scrollIntoView();
+    if (heading) heading.scrollIntoView();
     else window.scrollTo(0, 0);
   }, [name]);
 

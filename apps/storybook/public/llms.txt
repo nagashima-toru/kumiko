@@ -4,7 +4,7 @@
 
 ## ガイド
 
-画面を作る・直すときは、先に次の 2 つを読む。npm の `@kumiko-ds/docs` にも同じ内容が入っている（`node_modules/@kumiko-ds/docs/dist/`）。
+画面を作る・直すときは、先に次の 2 つを読む。ここにあるのは最新の版で、アプリが入れている `@kumiko-ds/tokens` にまだ無いトークンが載っていることがある。アプリに npm の `@kumiko-ds/docs` が入っていれば、そちら（`node_modules/@kumiko-ds/docs/dist/`）を読む。
 
 - [アプリへの取り込み方](https://nagashima-toru.github.io/kumiko/guides/adopting.md): 取り込みの手順、dark テーマ、アプリ独自の色の決まり、Tailwind の色からの移行表、グラフの色
 - [画面の配置の型](https://nagashima-toru.github.io/kumiko/guides/layout.md): 見出しの操作・一覧のツールバー・絞り込みの欄・一括操作・行ごとの操作・読み込み中・空・エラーの並べ方
@@ -17,4 +17,4 @@
 
 ## Optional
 
-- [Storybook](https://nagashima-toru.github.io/kumiko/): トークンの見本（表示に JavaScript が要る）
+- [Storybook](https://nagashima-toru.github.io/kumiko/): ガイドとトークンの見本（表示に JavaScript が要る）
