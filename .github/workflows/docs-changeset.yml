@@ -1,0 +1,32 @@
+# 配るガイドを変えた PR に、@kumiko-ds/docs の changeset があるかを確かめる。
+# npm に出さなくてよい変更（誤字など）は、PR にラベル no-docs-release を付けて通す。
+# 空の changeset（pnpm changeset --empty）では通さない。main に空のものだけが残ると、release.yml が公開を飛ばすため。
+name: Docs changeset
+
+on:
+  pull_request:
+    # ラベルの付け外しでも確かめ直す
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docs-changeset-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  docs-changeset:
+    if: ${{ !contains(github.event.pull_request.labels.*.name, 'no-docs-release') }}
+    runs-on: ubuntu-latest
+    steps:
+      # PR ではマージコミットを取るので、親（HEAD^1）が PR の元の main になる
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - run: node packages/docs/check-changeset.mjs HEAD^1
