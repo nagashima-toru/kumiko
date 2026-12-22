@@ -90,7 +90,7 @@ pnpm check   # lint → typecheck → test → build（CI と同じ）
 
 - トークンの定義は `packages/tokens/src/`（JSON）。`pnpm --filter @kumiko-ds/tokens build` で `dist/` に生成します
 - バージョンは Changesets で管理します。変更を入れる PR では `pnpm changeset` で変更メモを足してください
-- デザインガイドの正本は `docs/` です。変えたら `@kumiko-ds/docs` の changeset を足します（無いと PR の CI が落ちます。npm に出さなくてよい変更は `pnpm changeset --empty`）。`@kumiko-ds/docs` は build でここから作ります（使う側のエージェントへの読ませ方は [packages/docs/README.md](./packages/docs/README.md)）
+- デザインガイドの正本は `docs/` です。`docs/` か `packages/docs/README.md` を変えたら、`@kumiko-ds/docs` の changeset を足します（無いと PR の検査が落ちます。`pnpm check` では確かめません）。npm に出さなくてよい変更は、PR にラベル `no-docs-release` を付けます。`@kumiko-ds/docs` は build でここから作ります（使う側のエージェントへの読ませ方は [packages/docs/README.md](./packages/docs/README.md)）
 - 規約は [CLAUDE.md](./CLAUDE.md) を見てください
 
 ## ライセンス

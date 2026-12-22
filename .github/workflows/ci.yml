@@ -17,17 +17,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 2 # PR ではマージコミットを取るので、親（HEAD^1）が PR の元の main になる
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - name: docs/ を変えた PR に @kumiko-ds/docs の changeset があるか確かめる
-        if: github.event_name == 'pull_request'
-        run: node packages/docs/check-changeset.mjs HEAD^1
       - run: pnpm lint
       - run: pnpm typecheck
       - run: pnpm test

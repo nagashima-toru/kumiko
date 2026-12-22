@@ -1,15 +1,18 @@
-// docs/ を変えた PR に @kumiko-ds/docs の changeset があるかを確かめる（CI の PR で使う）。
+// 配るガイドを変えた PR に changeset があるかを確かめる（.github/workflows/docs-changeset.yml で使う）。
 // docs/ はパッケージの外にあり、changesets は変更に気づかないため。
 // 使い方: node packages/docs/check-changeset.mjs <比べる元のコミット>
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 
 import { isChangesetMissing } from './src/changeset.js';
 
 const base = process.argv[2];
 if (!base) throw new Error('比べる元のコミットを渡してください');
 
-const root = new URL('../../', import.meta.url);
+const root = join(import.meta.dirname, '../..');
+/** @type {{ name: string }} */
+const { name } = JSON.parse(readFileSync(join(import.meta.dirname, 'package.json'), 'utf8'));
 
 /** @param {string[]} options */
 const diff = (...options) =>
@@ -22,14 +25,14 @@ const diff = (...options) =>
 
 const changesets = diff('--diff-filter=AM')
   .filter((path) => /^\.changeset\/[^/]+\.md$/.test(path))
-  .map((path) => readFileSync(new URL(path, root), 'utf8'));
+  .map((path) => readFileSync(join(root, path), 'utf8'));
 
-if (isChangesetMissing(diff(), changesets)) {
+if (isChangesetMissing(diff(), changesets, name)) {
   console.error(
     [
-      '配るガイド（docs/*.md か packages/docs/README.md）を変えていますが、@kumiko-ds/docs の changeset がありません。',
-      '- npm に出す変更なら: pnpm changeset で @kumiko-ds/docs を選ぶ',
-      '- 出さなくてよい変更（誤字など）なら: pnpm changeset --empty',
+      `配るガイド（docs/*.md か packages/docs/README.md）を変えていますが、${name} の changeset がありません。`,
+      `- npm に出す変更なら: pnpm changeset で ${name} を選ぶ`,
+      '- 出さなくてよい変更（誤字など）なら: PR にラベル no-docs-release を付ける',
     ].join('\n'),
   );
   process.exit(1);
