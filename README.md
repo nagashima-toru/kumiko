@@ -4,7 +4,17 @@
 
 > フェーズ1（トークン）の段階です。`@kumiko-ds/tokens` 、アプリ向けの lint の共有設定 `@kumiko-ds/lint-config`、デザインガイド `@kumiko-ds/docs` は npm に公開しています（0.x）。部品（`@kumiko-ds/react`）はまだなく、公開もしていません。
 
-**Storybook（トークンの見本）: https://nagashima-toru.github.io/kumiko/**
+**Storybook（ガイドとトークンの見本）: https://nagashima-toru.github.io/kumiko/**
+
+## ガイドの読み方
+
+デザインガイド（取り込み方・画面の配置の型）の正本は [docs/](./docs) です。次の所から読めます。Storybook と llms.txt は main の最新、npm は入れた版のガイドです。アプリの中では、使っているトークンの版とずれないよう npm の方を読んでください。
+
+| 読む人・場面                   | 場所                                                                                                              |
+| ------------------------------ | ----------------------------------------------------------------------------------------------------------------- |
+| 人がブラウザで読む             | [Storybook](https://nagashima-toru.github.io/kumiko/) の「ガイド」                                                |
+| アプリのリポジトリの中から読む | npm の [`@kumiko-ds/docs`](./packages/docs/README.md)（エージェントに読ませるための `CLAUDE.md` の 1 行もここに） |
+| エージェントが URL から読む    | [llms.txt](https://nagashima-toru.github.io/kumiko/llms.txt)（ガイドの Markdown とパッケージの README への入口）  |
 
 ## 名前の由来
 

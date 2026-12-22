@@ -1,5 +1,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 
+import { slug } from './slug.js';
+
 const root = new URL('../../../', import.meta.url);
 const docs = new URL('docs/', root);
 const repositoryUrl = 'https://github.com/nagashima-toru/kumiko/blob/main/';
@@ -20,21 +22,14 @@ const unsupported = [
 ];
 
 /**
- * GitHub と同じ決まりで、見出しからページ内リンクの名前を作る。
+ * 見出しから、ページ内リンクの名前の一覧を作る。
  *
  * @param {string} text
  * @returns {Set<string>}
  */
 function anchors(text) {
   const headings = text.replace(fence, '').matchAll(/^#+ (.+)$/gm);
-  return new Set(
-    [...headings].map(([, heading = '']) =>
-      heading
-        .toLowerCase()
-        .replace(/[^\p{L}\p{M}\p{N}\p{Pc}\- ]/gu, '')
-        .replaceAll(' ', '-'),
-    ),
-  );
+  return new Set([...headings].map(([, heading = '']) => slug(heading)));
 }
 
 /**

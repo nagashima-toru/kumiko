@@ -2,15 +2,16 @@
   "name": "kumiko-storybook",
   "version": "0.0.0",
   "private": true,
-  "description": "kumiko の Storybook（トークンのページ。GitHub Pages に公開する）",
+  "description": "kumiko の Storybook（ガイドとトークンのページ。GitHub Pages に公開する）",
   "license": "MIT",
   "type": "module",
   "scripts": {
-    "dev": "pnpm --filter @kumiko-ds/tokens build && storybook dev -p 6006",
-    "build": "pnpm --filter @kumiko-ds/tokens build && storybook build",
+    "dev": "pnpm --filter @kumiko-ds/tokens --filter @kumiko-ds/docs build && storybook dev -p 6006",
+    "build": "pnpm --filter @kumiko-ds/tokens --filter @kumiko-ds/docs build && storybook build",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@kumiko-ds/docs": "workspace:^",
     "@kumiko-ds/tokens": "workspace:^",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
@@ -20,6 +21,7 @@
     "@types/node": "^24.19.4",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
+    "marked": "^18.4.2",
     "storybook": "^10.6.9",
     "vite": "^8.4.0"
   }

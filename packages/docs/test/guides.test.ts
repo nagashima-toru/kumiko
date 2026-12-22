@@ -1,3 +1,5 @@
+import { readdirSync, readFileSync } from 'node:fs';
+
 import { describe, expect, it } from 'vitest';
 
 import { readGuides, rewriteLinks } from '../src/guides.js';
@@ -12,6 +14,22 @@ describe('readGuides', () => {
     const guides = readGuides();
     expect([...guides.keys()]).toEqual(expect.arrayContaining([...names]));
     expect(guides.get('adopting.md')).toContain(`(${repositoryUrl}packages/lint-config/README.md)`);
+  });
+});
+
+describe('Storybook のサイト', () => {
+  const app = new URL('../../../apps/storybook/', import.meta.url);
+  const src = new URL('src/', app);
+  const stories = readdirSync(src)
+    .filter((file) => file.endsWith('.stories.tsx'))
+    .map((file) => readFileSync(new URL(file, src), 'utf8'));
+
+  it.each([...readGuides().keys()])('%s が llms.txt とガイドのページにある', (file) => {
+    const name = file.replace(/\.md$/, '');
+    expect(readFileSync(new URL('public/llms.txt', app), 'utf8')).toContain(`/guides/${file})`);
+    expect(readFileSync(new URL('Guide.tsx', src), 'utf8')).toContain(`'guide-${name}--page'`);
+    const story = stories.find((text) => text.includes(`id: 'guide-${name}'`));
+    expect(story, 'ガイドのページ').toContain(`'@kumiko-ds/docs/${file}?raw'`);
   });
 });
 
