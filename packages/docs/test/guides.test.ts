@@ -1,0 +1,57 @@
+import { describe, expect, it } from 'vitest';
+
+import { readGuides, rewriteLinks } from '../src/guides.js';
+
+const names = new Set(['adopting.md', 'layout.md']);
+const rewrite = (text: string) => rewriteLinks('adopting.md', text, names);
+const repositoryUrl = 'https://github.com/nagashima-toru/kumiko/blob/main/';
+
+describe('readGuides', () => {
+  // リンク切れや扱えない書き方があれば、readGuides がエラーで止まる
+  it('取り込み方と画面の配置の型を、リンクを確かめて返す', () => {
+    const guides = readGuides();
+    expect([...guides.keys()]).toEqual(expect.arrayContaining([...names]));
+    expect(guides.get('adopting.md')).toContain(`(${repositoryUrl}packages/lint-config/README.md)`);
+  });
+});
+
+describe('rewriteLinks', () => {
+  it('ガイドの外を指すリンクを GitHub の URL に替える', () => {
+    expect(rewrite('[a](../README.md#開発)')).toBe(
+      `[a](${repositoryUrl}README.md${encodeURI('#開発')})`,
+    );
+  });
+
+  it('文字がインラインコードのリンクも替える', () => {
+    expect(rewrite('[`a`](../README.md)')).toBe(`[\`a\`](${repositoryUrl}README.md)`);
+  });
+
+  it('ガイド同士・ページ内・URL のリンクは変えない', () => {
+    const text =
+      '# 型 `a`\n\n[a](./layout.md#4-一括操作) [b](#型-a) [c](https://example.com/) ![d](https://example.com/d.png)';
+    expect(rewrite(text)).toBe(text);
+  });
+
+  it.each([
+    '`[a](./none.md)`',
+    '``[a](./none.md) ` <img src="a.png">``',
+    '```md\n[a](../README.md)\n[a]: ./none.md\n```',
+    '- 例\n\n  ~~~md\n  ![a](./none.png)\n  ~~~',
+  ])('コードの中は変えない: %j', (text) => {
+    expect(rewrite(text)).toBe(text);
+  });
+
+  it.each([
+    ['[a](../missing.md)', 'リンク先がありません'],
+    ['[a](../../outside.md)', 'リンク先がありません'],
+    ['[a](../README.md#無い見出し)', '見出しがありません'],
+    ['[a](./layout.md#無い見出し)', '見出しがありません'],
+    ['[a](#無い見出し)', '見出しがありません'],
+    ['![a](./a.png)', '相対パスの画像'],
+    ['[a][b]\n\n[b]: ../README.md', '参照形式のリンク'],
+    ['<a href="../README.md">a</a>', 'HTML のリンク・画像'],
+    ['<img src="./a.png">', 'HTML のリンク・画像'],
+  ])('切れるリンクと扱えない書き方で止まる: %j', (text, message) => {
+    expect(() => rewrite(text)).toThrow(message);
+  });
+});

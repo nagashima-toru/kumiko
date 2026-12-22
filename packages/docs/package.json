@@ -1,0 +1,37 @@
+{
+  "name": "@kumiko-ds/docs",
+  "version": "0.0.0",
+  "private": true,
+  "description": "kumiko デザインシステムのデザインガイド（取り込み方・画面の配置の型）の Markdown",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    "./*.md": "./dist/*.md"
+  },
+  "files": [
+    "dist"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nagashima-toru/kumiko.git",
+    "directory": "packages/docs"
+  },
+  "homepage": "https://github.com/nagashima-toru/kumiko/blob/main/packages/docs/README.md",
+  "bugs": {
+    "url": "https://github.com/nagashima-toru/kumiko/issues"
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "vitest": "^5.1.2"
+  }
+}
