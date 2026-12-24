@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { StrictMode, useState } from 'react';
 import { expect, it, vi } from 'vitest';
@@ -81,6 +81,22 @@ it('DialogTrigger で開いても、閉じるとトリガーにフォーカス�
   );
   await userEvent.click(button('トリガー'));
   expect(document.activeElement).toBe(screen.getByRole('textbox'));
+  await userEvent.keyboard('{Escape}');
+  await closed();
+  await waitFor(() => expect(document.activeElement).toBe(button('トリガー')));
+});
+
+it('押してもトリガーにフォーカスが移らないブラウザ（Safari）でも、囲む要素でなくトリガーに戻る', async () => {
+  render(
+    <main tabIndex={-1}>
+      <Dialog>
+        <DialogTrigger>トリガー</DialogTrigger>
+        <DialogContent title="項目を追加" />
+      </Dialog>
+    </main>,
+  );
+  screen.getByRole('main').focus();
+  fireEvent.click(button('トリガー'));
   await userEvent.keyboard('{Escape}');
   await closed();
   await waitFor(() => expect(document.activeElement).toBe(button('トリガー')));

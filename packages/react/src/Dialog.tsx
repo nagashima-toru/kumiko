@@ -9,7 +9,10 @@ export type DialogProps = Omit<Radix.DialogProps, 'modal'>;
 export type DialogTriggerProps = Radix.DialogTriggerProps;
 export type DialogCloseProps = Radix.DialogCloseProps;
 
-export interface DialogContentProps extends Omit<Radix.DialogContentProps, 'title' | 'asChild'> {
+export interface DialogContentProps extends Omit<
+  Radix.DialogContentProps,
+  'title' | 'asChild' | 'forceMount'
+> {
   /** 見出し。読み上げの名前になる */
   title: string;
   /** 見出しの下の補足。読み上げの説明になる */
@@ -67,8 +70,11 @@ export const DialogContent = forwardRef<HTMLDivElement, DialogContentProps>(func
           if (event.defaultPrevented || opener === document.body) return;
           if (!(opener instanceof HTMLElement || opener instanceof SVGElement)) return;
           opener.focus();
-          // 戻せなかったとき（要素が消えた・無効になった）は止めず、DialogTrigger に戻す Radix の動きに任せる
-          if (document.activeElement === opener) event.preventDefault();
+          // 次のときは止めず、DialogTrigger があればそこに戻す Radix の動きに続ける
+          // - 戻せなかった（要素が消えた・無効になった）
+          // - 控えたのがトリガーを囲む要素だった（Safari は押したボタンにフォーカスを移さない）
+          const wrapsTrigger = opener.querySelector('[aria-haspopup="dialog"]') !== null;
+          if (document.activeElement === opener && !wrapsTrigger) event.preventDefault();
         }}
       >
         <OpenerKeeper openerRef={openerRef} />
