@@ -239,6 +239,22 @@ describe('tokens.ts', () => {
     expect(ts).toContain('"breakpoint-md": "768px"');
   });
 
+  it('ダイアログの幅を tokens.css と tokens.ts に出し、theme.css には登録しない（max-w-* で足りる）', async () => {
+    const [css, ts, theme] = await Promise.all(
+      ['tokens.css', 'tokens.ts', 'theme.css'].map((name) => read(name)),
+    );
+    for (const [size, primitive, value] of [
+      ['sm', 'size-384', '24rem'],
+      ['md', 'size-448', '28rem'],
+      ['lg', 'size-896', '56rem'],
+    ] as const) {
+      expect(css).toContain(`--ds-${primitive}: ${value};`);
+      expect(css).toContain(`--ds-size-dialog-${size}: var(--ds-${primitive});`);
+      expect(ts).toContain(`"size-dialog-${size}": "${value}"`);
+    }
+    expect(theme).not.toContain('size-dialog');
+  });
+
   it('dark で変わる値（darkTokens）と、テーマを指定して値を得る関数（tokenValue）を出す', async () => {
     const { tokens, darkTokens, tokenValue } = (await import(path.join(outDir, 'tokens.ts'))) as {
       tokens: Record<string, string>;

@@ -91,6 +91,23 @@
           "$description": "フォーカスの枠と部品の間隔"
         }
       }
+    },
+    "dialog": {
+      "sm": {
+        "$value": "{size.384}",
+        "$type": "dimension",
+        "$description": "ダイアログの幅の上限。短い入力や結果の知らせに使う"
+      },
+      "md": {
+        "$value": "{size.448}",
+        "$type": "dimension",
+        "$description": "ダイアログの幅の上限。ふつうの入力に使う（既定）"
+      },
+      "lg": {
+        "$value": "{size.896}",
+        "$type": "dimension",
+        "$description": "ダイアログの幅の上限。表やグラフなど幅の要る中身に使う"
+      }
     }
   },
   "motion-duration": {
