@@ -1,6 +1,6 @@
 {
   "name": "@kumiko-ds/docs",
-  "version": "0.0.2",
+  "version": "0.0.3",
   "description": "kumiko デザインシステムのデザインガイド（取り込み方・画面の配置の型）の Markdown",
   "license": "MIT",
   "type": "module",

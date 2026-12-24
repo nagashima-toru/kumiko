@@ -1,5 +1,12 @@
 # @kumiko-ds/tokens
 
+## 0.0.9
+
+### Patch Changes
+
+- f24ac6f: ダイアログの幅の上限 `size-dialog-sm`（24rem。短い入力や結果の知らせ）・`size-dialog-md`（28rem。ふつうの入力。既定）・`size-dialog-lg`（56rem。表やグラフなど幅の要る中身）を足す。`theme.css` には登録しない。Tailwind では順に `max-w-sm`・`max-w-md`・`max-w-4xl` が同じ幅（`max-w-lg` は 32rem で別の幅）
+- c827169: 重なりの順のトークン `z-index-sticky`（画面の中で貼り付ける要素）と `z-index-overlay`（ダイアログなど `body` の直下に出す手前の面）を足す。Tailwind では `z-sticky`・`z-overlay` で使える。使い分けは「アプリへの取り込み方」の「重なりの順（z-index）」に書いた
+
 ## 0.0.8
 
 ### Patch Changes
