@@ -30,17 +30,6 @@ const preview: Preview = {
   ],
   parameters: {
     layout: 'fullscreen',
-    options: {
-      storySort: {
-        order: [
-          'ガイド',
-          ['アプリへの取り込み方', '画面の配置の型'],
-          'アクセシビリティの基準',
-          'トークン',
-          ['色', '文字', '余白', '角丸', '影', '画面幅'],
-        ],
-      },
-    },
   },
 };
 
