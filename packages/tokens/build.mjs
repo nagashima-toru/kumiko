@@ -30,7 +30,8 @@ const TAILWIND_VARIABLE = {
   'font-weight': (rest) => `--font-weight-${rest}`,
   radius: (rest) => `--radius-${rest}`,
   shadow: (rest) => `--shadow-${rest}`,
-  // 押せる部品の大きさだけ h-target-default などで使えるようにする（フォーカスの枠の太さなどは登録しない）
+  // 押せる部品の大きさだけ h-target-default などで使えるようにする（フォーカスの枠の太さなどは登録しない。
+  // ダイアログの幅は、Tailwind の max-w-sm / max-w-md / max-w-4xl と同じ値なので登録しない）
   size: (rest) => (rest.startsWith('target-') ? `--spacing-${rest}` : null),
   // duration-fast / duration-normal / duration-slow で使えるようにする（Tailwind v4 の duration-* は --transition-duration-* を読む）
   'motion-duration': (rest) => `--transition-duration-${rest}`,
@@ -180,7 +181,7 @@ StyleDictionary.registerFormat({
     });
     return [
       `// ${HEADER}`,
-      '/** semantic トークンの値（light テーマ。dark で変わる値は darkTokens）。グラフや画像の書き出しなど、JS で値が要る場合に使う。色は hex（CSS は oklch で、sRGB の外の色は近い値に丸めている。透明度つきの色は #rrggbbaa）。文字サイズ・行間は rem。 */',
+      '/** semantic トークンの値（light テーマ。dark で変わる値は darkTokens）。グラフや画像の書き出しなど、JS で値が要る場合に使う。色は hex（CSS は oklch で、sRGB の外の色は近い値に丸めている。透明度つきの色は #rrggbbaa）。文字サイズ・行間・ダイアログの幅は rem。 */',
       'export const tokens = {',
       ...entries,
       '} as const;',

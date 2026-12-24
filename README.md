@@ -76,7 +76,7 @@ Storybook の「トークン」に、色・文字・余白・角丸・影・画�
 - 余白の段階の番号は Tailwind の `p-4` などと同じです（`space-4` = 16px）。Tailwind を使わない CSS から使うためのもので、`theme.css` には登録しません
 - 値の元は Tailwind v4 の既定パレットです。CSS（`tokens.css`）は oklch のまま、`tokens.ts` だけ hex に丸めます（sRGB の外の色は近い値になります）。Tailwind の色との対応は [docs/adopting.md](./docs/adopting.md) の移行表にあります
 - 文字の色は、説明にある背景の上でコントラスト 4.5:1 以上になることをテストで確かめています。`color-text-disabled` は無効の部品と飾り専用です
-- 文字サイズ・行間は rem です（ブラウザの文字サイズ設定に追従します）。画面幅（sm / md / lg）は Tailwind の既定と同じなので `theme.css` には登録せず、`tokens.ts` にだけ値があります
+- 文字サイズ・行間・ダイアログの幅は rem です（ブラウザの文字サイズ設定に追従します）。画面幅（sm / md / lg）は Tailwind の既定と同じなので `theme.css` には登録せず、`tokens.ts` にだけ値があります
 - 手元で見るには `pnpm --filter kumiko-storybook dev`
 
 ## 開発
