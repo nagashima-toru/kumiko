@@ -16,9 +16,16 @@ export function buildStyles(srcDir, distDir) {
     .map((file) => file.split(path.sep).join('/'))
     .filter((file) => file.endsWith('.css'))
     .sort();
-  const parts = files.map(
-    (file) => `/* ${file} */\n${readFileSync(path.join(srcDir, file), 'utf8').trim()}\n`,
-  );
+  const parts = files.map((file) => {
+    const css = readFileSync(path.join(srcDir, file), 'utf8').trim();
+    // レイヤーに入れ忘れるとアプリの Tailwind のクラスに勝ってしまい、@import はつなぐと効かなくなる
+    if (!/^(\/\*[\s\S]*?\*\/\s*)*@layer components\s*\{/.test(css)) {
+      throw new Error(
+        `${file}: 部品の CSS は @layer components { … } で始める（@import は使わない）`,
+      );
+    }
+    return `/* ${file} */\n${css}\n`;
+  });
   mkdirSync(distDir, { recursive: true });
   writeFileSync(path.join(distDir, 'styles.css'), [HEADER, ...parts].join('\n'));
 }

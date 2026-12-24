@@ -33,3 +33,16 @@ it('src の部品ごとの CSS を、パスの順に dist/styles.css にまと�
 it('CSS を持つ部品が無くても、styles.css を作る（exports の行き先が無くならない）', () => {
   expect(styles()).toMatch(/^\/\* 自動生成ファイル/);
 });
+
+it.each([
+  ['レイヤーに入れ忘れた CSS', '.ds-a {\n  margin: 0;\n}'],
+  ['@import で始まる CSS', "@import './b.css';\n@layer components {\n}"],
+])('%s は build を止める', (_name, css) => {
+  writeFileSync(path.join(src(), 'a.css'), css);
+  expect(styles).toThrow('a.css');
+});
+
+it('先頭にコメントがあってもよい', () => {
+  writeFileSync(path.join(src(), 'a.css'), '/* 説明 */\n@layer components {\n}\n');
+  expect(styles()).toContain('/* 説明 */\n@layer components {');
+});
