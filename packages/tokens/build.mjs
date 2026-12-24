@@ -35,6 +35,8 @@ const TAILWIND_VARIABLE = {
   size: (rest) => (rest.startsWith('target-') ? `--spacing-${rest}` : null),
   // duration-fast / duration-normal / duration-slow で使えるようにする（Tailwind v4 の duration-* は --transition-duration-* を読む）
   'motion-duration': (rest) => `--transition-duration-${rest}`,
+  // z-sticky / z-overlay で使えるようにする（z-10 などの数字のクラスは Tailwind のまま）
+  'z-index': (rest) => `--z-index-${rest}`,
   // メディアクエリの中では var() が使えないため登録しない（Tailwind の既定 sm / md / lg と同じ値）
   breakpoint: () => null,
 };

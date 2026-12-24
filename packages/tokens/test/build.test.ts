@@ -255,6 +255,19 @@ describe('tokens.ts', () => {
     expect(theme).not.toContain('size-dialog');
   });
 
+  it('重なりの順は、手前に出す面（overlay）が貼り付ける要素（sticky）より大きく、Tailwind に登録する', async () => {
+    const css = await read('tokens.css');
+    const theme = await read('theme.css');
+    const { tokens } = (await import(path.join(outDir, 'tokens.ts'))) as {
+      tokens: Record<string, number>;
+    };
+    expect(tokens['z-index-overlay']).toBeGreaterThan(tokens['z-index-sticky']!);
+    for (const name of ['sticky', 'overlay']) {
+      expect(css).toMatch(new RegExp(`--ds-z-index-${name}: var\\(--ds-z-index-\\d+\\);`));
+      expect(theme).toContain(`--z-index-${name}: var(--ds-z-index-${name});`);
+    }
+  });
+
   it('dark で変わる値（darkTokens）と、テーマを指定して値を得る関数（tokenValue）を出す', async () => {
     const { tokens, darkTokens, tokenValue } = (await import(path.join(outDir, 'tokens.ts'))) as {
       tokens: Record<string, string>;
