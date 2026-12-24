@@ -1,2 +1,2 @@
-// @kumiko-ds/react のエントリ。部品はフェーズ3以降で追加する。
-export {};
+// @kumiko-ds/react のエントリ。部品を足したらここから出す
+export * from './Dialog.js';
