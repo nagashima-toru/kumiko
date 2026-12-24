@@ -2,37 +2,56 @@
   "name": "@kumiko-ds/react",
   "version": "0.0.0",
   "private": true,
-  "description": "kumiko デザインシステムの React 部品（フェーズ0では空の骨組み）",
+  "description": "kumiko デザインシステムの React の部品",
   "license": "MIT",
   "type": "module",
-  "sideEffects": false,
+  "sideEffects": [
+    "**/*.css"
+  ],
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
-    }
+    },
+    "./styles.css": "./dist/styles.css"
   },
   "files": [
     "dist"
   ],
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/nagashima-toru/kumiko.git",
     "directory": "packages/react"
   },
+  "homepage": "https://github.com/nagashima-toru/kumiko/blob/main/packages/react/README.md",
+  "bugs": {
+    "url": "https://github.com/nagashima-toru/kumiko/issues"
+  },
   "scripts": {
-    "build": "tsc -p tsconfig.build.json",
+    "build": "node build.mjs && tsc -p tsconfig.build.json",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run --passWithNoTests"
+    "test": "vitest run"
   },
   "peerDependencies": {
-    "@kumiko-ds/tokens": "workspace:^",
-    "react": "^18.0.0 || ^19.0.0"
+    "@kumiko-ds/tokens": "workspace:~",
+    "react": "^18.0.0 || ^19.0.0",
+    "react-dom": "^18.0.0 || ^19.0.0"
   },
   "devDependencies": {
-    "@kumiko-ds/tokens": "workspace:^",
+    "@kumiko-ds/tokens": "workspace:~",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.15",
+    "@types/node": "^24.0.0",
     "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "jsdom": "^31.3.0",
     "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "vitest": "^5.1.2"
   }
 }

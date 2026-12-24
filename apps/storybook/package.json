@@ -6,12 +6,13 @@
   "license": "MIT",
   "type": "module",
   "scripts": {
-    "dev": "pnpm --filter @kumiko-ds/tokens --filter @kumiko-ds/docs build && storybook dev -p 6006",
-    "build": "pnpm --filter @kumiko-ds/tokens --filter @kumiko-ds/docs build && storybook build",
+    "dev": "pnpm --filter @kumiko-ds/tokens --filter @kumiko-ds/react --filter @kumiko-ds/docs build && storybook dev -p 6006",
+    "build": "pnpm --filter @kumiko-ds/tokens --filter @kumiko-ds/react --filter @kumiko-ds/docs build && storybook build",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@kumiko-ds/docs": "workspace:^",
+    "@kumiko-ds/react": "workspace:^",
     "@kumiko-ds/tokens": "workspace:^",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"

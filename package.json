@@ -11,7 +11,7 @@
   "scripts": {
     "lint": "eslint . && stylelint \"**/*.css\" --allow-empty-input && prettier --check .",
     "format": "prettier --write .",
-    "typecheck": "pnpm --filter @kumiko-ds/tokens build && pnpm -r typecheck",
+    "typecheck": "pnpm --filter @kumiko-ds/tokens --filter @kumiko-ds/react build && pnpm -r typecheck",
     "test": "pnpm -r test",
     "build": "pnpm -r build",
     "check": "pnpm lint && pnpm typecheck && pnpm test && pnpm build",
