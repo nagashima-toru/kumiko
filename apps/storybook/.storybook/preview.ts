@@ -1,6 +1,7 @@
 import type { Preview } from '@storybook/react-vite';
 import '@kumiko-ds/tokens/tokens.css';
 import '@kumiko-ds/tokens/base.css';
+import '@kumiko-ds/react/styles.css';
 import '../src/docs.css';
 
 const preview: Preview = {
