@@ -29,6 +29,17 @@ const syncGuides: Plugin = {
 
 const config: StorybookConfig = {
   stories: ['../src/**/*.stories.tsx'],
+  storySorts: [
+    {
+      order: [
+        'ガイド',
+        ['アプリへの取り込み方', '画面の配置の型'],
+        'アクセシビリティの基準',
+        'トークン',
+        ['色', '文字', '余白', '角丸', '影', '画面幅'],
+      ],
+    },
+  ],
   // llms.txt と、ガイドの Markdown（@kumiko-ds/docs の build が docs/ から作る）もサイトに置く
   staticDirs: ['../public', { from: '../../../packages/docs/dist', to: '/guides' }],
   framework: '@storybook/react-vite',
