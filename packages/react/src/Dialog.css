@@ -1,0 +1,93 @@
+@layer components {
+  .ds-dialog-overlay {
+    position: fixed;
+    inset: 0;
+    background-color: var(--ds-color-overlay-scrim);
+  }
+
+  .ds-dialog {
+    position: fixed;
+    inset: 0;
+    box-sizing: border-box;
+    width: calc(100% - var(--ds-space-4) * 2);
+    height: fit-content;
+    margin: auto;
+    padding: var(--ds-space-inset-lg);
+    border: 1px solid var(--ds-color-border-control);
+    border-radius: var(--ds-radius-xl);
+    color: var(--ds-color-text-primary);
+    background-color: var(--ds-color-surface-default);
+    box-shadow: var(--ds-shadow-xl);
+  }
+
+  .ds-dialog-sm {
+    max-width: var(--ds-size-dialog-sm);
+  }
+
+  .ds-dialog-md {
+    max-width: var(--ds-size-dialog-md);
+  }
+
+  .ds-dialog-lg {
+    max-width: var(--ds-size-dialog-lg);
+  }
+
+  /* 閉じるボタンは 44px と大きいので、上と右の余白に少しはみ出させて、見出しの位置を面の余白にそろえる */
+  .ds-dialog-header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: var(--ds-space-2);
+    margin-top: calc(var(--ds-space-2) * -1);
+    margin-right: calc(var(--ds-space-2) * -1);
+    margin-bottom: var(--ds-space-4);
+  }
+
+  /* 見出しが折り返しても、1 行目が閉じるボタンの中央にそろう */
+  .ds-dialog-title {
+    margin: 0;
+    padding-block: calc((var(--ds-size-target-default) - var(--ds-line-height-lg)) / 2);
+    font-size: var(--ds-font-size-lg);
+    font-weight: var(--ds-font-weight-semibold);
+    line-height: var(--ds-line-height-lg);
+    overflow-wrap: anywhere;
+  }
+
+  .ds-dialog-description {
+    grid-column: 1 / -1;
+    margin: 0;
+    padding-right: var(--ds-space-2);
+    font-size: var(--ds-font-size-sm);
+    line-height: var(--ds-line-height-body);
+    color: var(--ds-color-text-secondary);
+    overflow-wrap: anywhere;
+  }
+
+  .ds-dialog-close {
+    display: grid;
+    place-items: center;
+    box-sizing: border-box;
+    width: var(--ds-size-target-default);
+    height: var(--ds-size-target-default);
+    padding: 0;
+    border: 0;
+    border-radius: var(--ds-radius-sm);
+    color: var(--ds-color-text-secondary);
+    background-color: transparent;
+    cursor: pointer;
+  }
+
+  .ds-dialog-close:hover {
+    color: var(--ds-color-text-primary);
+    background-color: var(--ds-color-surface-subtle);
+  }
+
+  .ds-dialog-close:focus-visible {
+    outline: var(--ds-size-focus-ring-width) solid var(--ds-color-action-focus-ring);
+    outline-offset: var(--ds-size-focus-ring-offset);
+  }
+
+  .ds-dialog-close svg {
+    width: var(--ds-space-5);
+    height: var(--ds-space-5);
+  }
+}

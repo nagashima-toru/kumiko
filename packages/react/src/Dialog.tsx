@@ -1,0 +1,98 @@
+'use client';
+
+import * as Radix from '@radix-ui/react-dialog';
+import { forwardRef, useInsertionEffect, useRef } from 'react';
+import type { FC, MutableRefObject, ReactNode } from 'react';
+
+/** 開いている間は後ろを必ず使えなくするので、Radix の `modal` は受け取らない */
+export type DialogProps = Omit<Radix.DialogProps, 'modal'>;
+export type DialogTriggerProps = Radix.DialogTriggerProps;
+export type DialogCloseProps = Radix.DialogCloseProps;
+
+export interface DialogContentProps extends Omit<
+  Radix.DialogContentProps,
+  'title' | 'asChild' | 'forceMount'
+> {
+  /** 見出し。読み上げの名前になる */
+  title: string;
+  /** 見出しの下の補足。読み上げの説明になる */
+  description?: ReactNode;
+  /** 幅の上限 */
+  size?: 'sm' | 'md' | 'lg';
+  /** 右上の閉じるボタンの読み上げの名前 */
+  closeLabel?: string;
+}
+
+/** 開閉の状態を持つ。アプリが持つときは `open` と `onOpenChange` を渡す */
+export const Dialog: FC<DialogProps> = Radix.Dialog;
+/** 押すとダイアログを開くボタン */
+export const DialogTrigger = Radix.DialogTrigger;
+/** 押すとダイアログを閉じるボタン。`DialogContent` の中に置く */
+export const DialogClose = Radix.DialogClose;
+
+/**
+ * 開く直前にフォーカスのあった要素を控える。
+ * autoFocus の要素には layout effect と同じ段階でフォーカスが移るので、それより前に走る insertion effect で読む
+ */
+function OpenerKeeper({ openerRef }: { openerRef: MutableRefObject<Element | null> }) {
+  useInsertionEffect(() => {
+    openerRef.current = document.activeElement;
+  }, [openerRef]);
+  return null;
+}
+
+/** ダイアログの面。覆い・見出し・閉じるボタンも出す */
+export const DialogContent = forwardRef<HTMLDivElement, DialogContentProps>(function DialogContent(
+  {
+    title,
+    description,
+    size = 'md',
+    closeLabel = '閉じる',
+    className,
+    onCloseAutoFocus,
+    children,
+    ...props
+  },
+  ref,
+) {
+  const openerRef = useRef<Element | null>(null);
+
+  return (
+    <Radix.DialogPortal>
+      <Radix.DialogOverlay className="ds-dialog-overlay" />
+      <Radix.DialogContent
+        {...props}
+        ref={ref}
+        className={['ds-dialog', `ds-dialog-${size}`, className].filter(Boolean).join(' ')}
+        onCloseAutoFocus={(event) => {
+          onCloseAutoFocus?.(event);
+          const opener = openerRef.current;
+          if (event.defaultPrevented || opener === document.body) return;
+          if (!(opener instanceof HTMLElement || opener instanceof SVGElement)) return;
+          opener.focus();
+          // 次のときは止めず、DialogTrigger があればそこに戻す Radix の動きに続ける
+          // - 戻せなかった（要素が消えた・無効になった）
+          // - 控えたのがトリガーを囲む要素だった（Safari は押したボタンにフォーカスを移さない）
+          const wrapsTrigger = opener.querySelector('[aria-haspopup="dialog"]') !== null;
+          if (document.activeElement === opener && !wrapsTrigger) event.preventDefault();
+        }}
+      >
+        <OpenerKeeper openerRef={openerRef} />
+        <div className="ds-dialog-header">
+          <Radix.DialogTitle className="ds-dialog-title">{title}</Radix.DialogTitle>
+          <Radix.DialogClose className="ds-dialog-close" aria-label={closeLabel}>
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" aria-hidden="true">
+              <path d="M5 5l10 10M15 5L5 15" strokeWidth="1.5" strokeLinecap="round" />
+            </svg>
+          </Radix.DialogClose>
+          {description && (
+            <Radix.DialogDescription className="ds-dialog-description">
+              {description}
+            </Radix.DialogDescription>
+          )}
+        </div>
+        {children}
+      </Radix.DialogContent>
+    </Radix.DialogPortal>
+  );
+});
