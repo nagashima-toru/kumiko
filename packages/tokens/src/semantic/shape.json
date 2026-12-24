@@ -126,5 +126,17 @@
       "$type": "duration",
       "$description": "大きな動き（ダイアログ・パネル）の時間。Tailwind では duration-slow。prefers-reduced-motion: reduce のときは 0.01ms"
     }
+  },
+  "z-index": {
+    "sticky": {
+      "$value": "{z-index.10}",
+      "$type": "number",
+      "$description": "画面の中で貼り付ける要素（上端の帯・表の見出しなど）の重なりの順。Tailwind では z-sticky"
+    },
+    "overlay": {
+      "$value": "{z-index.50}",
+      "$type": "number",
+      "$description": "body の直下に出す手前の面（ダイアログ・メニュー・ポップオーバーなど）の重なりの順。種類で分けず、すべてこれを使う（値が同じなら、あとから開いたものが手前に出る）。Tailwind では z-overlay"
+    }
   }
 }

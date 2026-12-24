@@ -2,12 +2,14 @@
   .ds-dialog-overlay {
     position: fixed;
     inset: 0;
+    z-index: var(--ds-z-index-overlay);
     background-color: var(--ds-color-overlay-scrim);
   }
 
   .ds-dialog {
     position: fixed;
     inset: 0;
+    z-index: var(--ds-z-index-overlay);
     box-sizing: border-box;
     width: calc(100% - var(--ds-space-4) * 2);
     height: fit-content;

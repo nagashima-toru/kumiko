@@ -111,6 +111,20 @@ export default [
 - **JS で値が要るとき**（グラフ・画像の書き出し）は、`tokens.ts` の `tokenValue(name, 'dark')` か `darkTokens` を使います。`tokens` は light の値です
 - **アプリ独自の色（`--color-app-*`）も dark の値を決めます**。`[data-theme="dark"]` で `--app-*` を上書きし、dark の背景（`surface-default`・`surface-canvas`）でも `contrastRatio(tokenValue('color-surface-default', 'dark'), …)` などで基準を確かめます
 
+## 重なりの順（z-index）
+
+重なりの順は、部品の種類ではなく役割で 2 つに分けます。
+
+| トークン          | Tailwind のクラス | 使う所                                                                              |
+| ----------------- | ----------------- | ----------------------------------------------------------------------------------- |
+| `z-index-sticky`  | `z-sticky`        | 画面の中で貼り付ける要素（上端の帯・表の見出しなど）                                |
+| `z-index-overlay` | `z-overlay`       | `body` の直下に出す手前の面すべて（ダイアログ・メニュー・ポップオーバー、その覆い） |
+
+- **手前の面は、種類によらず `overlay` を使います**。値が同じなら、あとから開いたものが手前に出ます。「メニューはダイアログより下」のように分けると、ダイアログの中で開いたメニューがダイアログの下に隠れます
+- kumiko の部品には `overlay` が付いています。アプリが作る手前の面も `body` の直下に出し（React なら `createPortal`）、`overlay` を付けます
+- `z-10` などの Tailwind の数字のクラスもそのまま使えますが、`overlay`（50）より大きい値を付けると、ダイアログの上に出てしまいます
+- 大きい `z-index` がすぐに直せないときは、アプリの根の要素（`<div id="root">` など）に `isolation: isolate`（Tailwind では `isolate`）を付けます。中の `z-index` が外に影響しなくなるので、`body` の直下に出す面が必ず手前に出ます
+
 ## kumiko で対応するか、アプリで対応するか
 
 足りないもの（色・トークン・部品・決まり）に気づいたときの判断の基準です。この節が正本です。
