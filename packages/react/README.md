@@ -81,6 +81,7 @@ kumiko デザインシステムの React の部品です。色・余白・文字
 
 - `label` は必須です。`labelHidden` は表の行の選択に使います。行が分かる名前（「〇〇を選ぶ」）を付けます
 - `indeterminate` は「一部だけ選んでいる」の見た目と読み上げです。値は変わりません
+- `required` や `aria-invalid` を渡しても、見た目は変わりません。必須であることは `label` に書き、エラーの文はアプリが近くに出します
 - `className` は一番外の要素に、残りの props と `ref` は `input` に渡ります
 
 ## Dialog

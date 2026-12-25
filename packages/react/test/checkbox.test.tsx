@@ -12,14 +12,9 @@ it('ラベルが読み上げの名前になり、ラベルを押しても切り�
   expect(checkbox('お知らせを受け取る').checked).toBe(true);
 });
 
-it('labelHidden でも読み上げの名前が残る', () => {
-  render(<Checkbox label="会議の資料を選ぶ" labelHidden />);
-  expect(checkbox('会議の資料を選ぶ')).toBeTruthy();
-});
-
-it('indeterminate は「一部だけ」と伝わり、押したあとも props のとおりになる', async () => {
+it('labelHidden でも名前が残る。indeterminate は、押したあとも props のとおりになる', async () => {
   const onChange = vi.fn();
-  const props = { label: 'すべて選ぶ', checked: false, onChange };
+  const props = { label: 'すべて選ぶ', labelHidden: true, checked: false, onChange };
   const { rerender } = render(<Checkbox {...props} indeterminate />);
   const input = checkbox('すべて選ぶ');
   expect(input.matches(':indeterminate')).toBe(true);

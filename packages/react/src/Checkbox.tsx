@@ -15,7 +15,7 @@ export interface CheckboxProps extends Omit<ComponentPropsWithoutRef<'input'>, '
 
 /** チェックボックス。`className` は一番外の要素に、残りの props と `ref` は `input` に渡る */
 export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(function Checkbox(
-  { label, labelHidden = false, indeterminate = false, className, onChange, ...props },
+  { label, labelHidden = false, indeterminate = false, className, onClick, ...props },
   ref,
 ) {
   const inputRef = useRef<HTMLInputElement>(null);
@@ -36,10 +36,10 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(function Che
           ref={inputRef}
           type="checkbox"
           className="ds-checkbox-input"
-          onChange={(event) => {
+          onClick={(event) => {
             // 押すとブラウザが外す。アプリの状態が変わらず描き直されないときのために、ここでも戻す
             event.currentTarget.indeterminate = indeterminate;
-            onChange?.(event);
+            onClick?.(event);
           }}
         />
         <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" aria-hidden="true">
