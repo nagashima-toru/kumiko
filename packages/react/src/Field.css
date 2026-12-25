@@ -1,0 +1,92 @@
+@layer components {
+  .ds-field {
+    position: relative; /* 見た目だけ隠したラベルを、この中にとどめる */
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-space-stack-sm);
+  }
+
+  .ds-field-label {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: var(--ds-space-2);
+    font-size: var(--ds-font-size-sm);
+    font-weight: var(--ds-font-weight-medium);
+    line-height: var(--ds-line-height-sm);
+    color: var(--ds-color-text-strong);
+    overflow-wrap: anywhere;
+  }
+
+  .ds-field-label-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .ds-field-required {
+    font-size: var(--ds-font-size-xs);
+    color: var(--ds-color-status-danger-text);
+  }
+
+  .ds-field-hint,
+  .ds-field-error {
+    font-size: var(--ds-font-size-sm);
+    line-height: var(--ds-line-height-body);
+    color: var(--ds-color-text-secondary);
+    overflow-wrap: anywhere;
+  }
+
+  .ds-field-error {
+    display: flex;
+    gap: var(--ds-space-1);
+    color: var(--ds-color-status-danger-text);
+  }
+
+  /* 高さを文の 1 行と同じにして、1 行目にそろえる */
+  .ds-field-error svg {
+    flex: none;
+    width: var(--ds-space-4);
+    height: calc(var(--ds-font-size-sm) * var(--ds-line-height-body));
+  }
+
+  /* 文字が 16px（base）より小さいと、iOS の Safari が入力のときに画面を拡大する */
+  .ds-field-control {
+    appearance: none;
+    box-sizing: border-box;
+    width: 100%;
+    min-height: var(--ds-size-target-default);
+    margin: 0;
+    padding: 0 var(--ds-space-3);
+    border: 1px solid var(--ds-color-border-control);
+    border-radius: var(--ds-radius-sm);
+    font-family: inherit;
+    font-size: var(--ds-font-size-base);
+    color: var(--ds-color-text-primary);
+    background-color: var(--ds-color-surface-default);
+  }
+
+  .ds-field-control::placeholder {
+    color: var(--ds-color-text-muted);
+    opacity: 1;
+  }
+
+  .ds-field-control[aria-invalid='true'] {
+    border-color: var(--ds-color-status-danger-solid);
+  }
+
+  .ds-field-control:focus-visible {
+    outline: var(--ds-size-focus-ring-width) solid var(--ds-color-action-focus-ring);
+    outline-offset: var(--ds-size-focus-ring-offset);
+  }
+
+  .ds-field-control:disabled,
+  .ds-field-control:disabled::placeholder {
+    color: var(--ds-color-text-disabled);
+    background-color: var(--ds-color-surface-subtle);
+    opacity: 1;
+  }
+}

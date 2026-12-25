@@ -180,6 +180,12 @@ body {
   margin-bottom: var(--ds-space-3);
 }
 
+.kd-form {
+  display: grid;
+  gap: var(--ds-space-4);
+  max-width: var(--ds-size-dialog-sm);
+}
+
 .kd-demo-field {
   display: grid;
   gap: var(--ds-space-1);
