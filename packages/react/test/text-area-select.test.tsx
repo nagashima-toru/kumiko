@@ -9,7 +9,9 @@ const described = { name: '項目', description: '補足の文 エラーの文' 
 
 it('TextArea は、ラベルが名前に、補足とエラーが説明になり、props と ref が textarea に渡る', () => {
   const ref = createRef<HTMLTextAreaElement>();
-  const { container } = render(<TextArea ref={ref} label="項目" {...texts} maxLength={10} />);
+  const { container } = render(
+    <TextArea ref={ref} label="項目" {...texts} maxLength={10} rows={undefined} />,
+  );
   const textarea = screen.getByRole<HTMLTextAreaElement>('textbox', described);
   expect(ref.current).toBe(textarea);
   expect([textarea.rows, textarea.maxLength]).toEqual([3, 10]);
