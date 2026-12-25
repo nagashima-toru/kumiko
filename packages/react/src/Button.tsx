@@ -1,5 +1,5 @@
 import { Slot } from '@radix-ui/react-slot';
-import { forwardRef } from 'react';
+import { forwardRef, isValidElement } from 'react';
 import type { ComponentPropsWithoutRef } from 'react';
 import { classNames } from './classNames.js';
 
@@ -18,12 +18,13 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
   ref,
 ) {
   const Component = asChild ? Slot : 'button';
+  // リンクの type は別の意味（行き先の形式）になるので、button の要素にだけ既定を付ける
+  const isButton = !asChild || (isValidElement(props.children) && props.children.type === 'button');
   return (
     <Component
       {...props}
       ref={ref}
-      // リンクの type は別の意味（行き先の形式）になるので、子の要素には既定を付けない
-      type={type ?? (asChild ? undefined : 'button')}
+      type={type ?? (isButton ? 'button' : undefined)}
       className={classNames('ds-button', `ds-button-${variant}`, `ds-button-${size}`, className)}
     />
   );

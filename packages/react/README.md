@@ -38,7 +38,9 @@ kumiko デザインシステムの React の部品です。色・余白・文字
 
 - `size` は `md`（既定）です。`sm` は表の中など密な所だけに使います
 - `type` の既定は `button` です。form を送信するボタンには `type="submit"` を付けます
-- `asChild` を付けると、リンクなど子の要素にボタンの見た目が付きます。リンクに `disabled` は効きません。押せないときは、リンクでなく `disabled` の `Button` を出します
+- 文字は折り返しません。長い文言を折り返すときは、アプリのクラスで `white-space: normal` にします
+- `ghost` は `surface-subtle` の上に置きません。文字の濃さが足りず、ホバーの背景も見えなくなります
+- `asChild` を付けると、リンクなど子の要素にボタンの見た目が付きます。`ref` は子に付けます。リンクに `disabled` は効きません。押せないときは、リンクでなく `disabled` の `Button` を出します
 
 ## Dialog
 
@@ -48,8 +50,12 @@ kumiko デザインシステムの React の部品です。色・余白・文字
     <form onSubmit={save}>
       <DialogBody>…中身…</DialogBody>
       <DialogFooter>
-        <DialogClose type="button">キャンセル</DialogClose>
-        <button type="submit">追加</button>
+        <DialogClose asChild>
+          <Button variant="ghost">キャンセル</Button>
+        </DialogClose>
+        <Button type="submit" variant="primary">
+          追加
+        </Button>
       </DialogFooter>
     </form>
   </DialogContent>

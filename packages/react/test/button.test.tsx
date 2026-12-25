@@ -9,10 +9,14 @@ it('type を渡さないと button になり、form を送信しない。submit 
   render(
     <form onSubmit={onSubmit}>
       <Button>開く</Button>
+      <Button asChild>
+        <button>選ぶ</button>
+      </Button>
       <Button type="submit">保存</Button>
     </form>,
   );
   await userEvent.click(screen.getByRole('button', { name: '開く' }));
+  await userEvent.click(screen.getByRole('button', { name: '選ぶ' }));
   expect(onSubmit).not.toHaveBeenCalled();
   await userEvent.click(screen.getByRole('button', { name: '保存' }));
   expect(onSubmit).toHaveBeenCalledOnce();
