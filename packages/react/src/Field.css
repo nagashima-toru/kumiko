@@ -15,6 +15,7 @@
     font-weight: var(--ds-font-weight-medium);
     line-height: var(--ds-line-height-sm);
     color: var(--ds-color-text-strong);
+    overflow-wrap: anywhere;
   }
 
   .ds-field-label-hidden {

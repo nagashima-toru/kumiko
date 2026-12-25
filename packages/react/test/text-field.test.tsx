@@ -28,10 +28,12 @@ it('error があるときだけ aria-invalid が付く', () => {
   expect(input.hasAttribute('aria-invalid')).toBe(false);
 });
 
-it('labelHidden でも読み上げの名前が残り、必須の文字は名前に入らない', () => {
+it('labelHidden でも読み上げの名前が残り、必須の文字は見えるが名前に入らない', () => {
   render(<TextField label="一覧を検索" labelHidden required requiredLabel="Required" />);
   expect(screen.getByRole<HTMLInputElement>('textbox', { name: '一覧を検索' }).required).toBe(true);
-  expect(screen.getByText('Required').getAttribute('aria-hidden')).toBe('true');
+  const mark = screen.getByText('Required');
+  expect(mark.getAttribute('aria-hidden')).toBe('true');
+  expect(mark.closest('.ds-field-label-hidden')).toBeNull();
 });
 
 it('ref と残りの props は input に、className は一番外に渡る', async () => {

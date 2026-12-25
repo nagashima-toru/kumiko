@@ -1,6 +1,9 @@
 import { useId } from 'react';
-import type { AriaAttributes, ReactNode } from 'react';
+import type { AriaAttributes, ReactElement, ReactNode } from 'react';
 import { classNames } from './classNames.js';
+
+/** 補足とエラーの文。数や配列は、文の無い枠や裸の「0」が出るので受け取らない */
+type FieldText = string | ReactElement | false | null;
 
 export interface FieldProps {
   /** ラベル。読み上げの名前になる */
@@ -8,9 +11,9 @@ export interface FieldProps {
   /** ラベルを見た目だけ隠す（読み上げには残す）。検索など、見れば分かる所だけに使う */
   labelHidden?: boolean;
   /** ラベルの下の補足。読み上げの説明になる */
-  hint?: ReactNode;
+  hint?: FieldText;
   /** 入力欄の下のエラーの文。渡している間、欄をエラーの見た目にする */
-  error?: ReactNode;
+  error?: FieldText;
   /** `required` のとき、ラベルの横に出す文字 */
   requiredLabel?: string;
   /** 一番外の要素に付けるクラス名 */
@@ -43,10 +46,14 @@ export function useField<
 type FieldLayoutProps = ReturnType<typeof useField>['field'] & { children: ReactNode };
 
 export function Field({ children, ...field }: FieldLayoutProps) {
+  // ラベルを隠しても「必須」は見せる
+  const hidden = field.labelHidden ? 'ds-field-label-hidden' : undefined;
   return (
     <div className={classNames('ds-field', field.className)}>
-      <div className={field.labelHidden ? 'ds-field-label-hidden' : 'ds-field-label'}>
-        <label htmlFor={field.id}>{field.label}</label>
+      <div className={hidden && !field.requiredLabel ? hidden : 'ds-field-label'}>
+        <label htmlFor={field.id} className={hidden}>
+          {field.label}
+        </label>
         {/* 読み上げには required で伝わるので、二重に読ませない */}
         {field.requiredLabel && (
           <span className="ds-field-required" aria-hidden="true">

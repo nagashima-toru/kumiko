@@ -4,7 +4,10 @@ import { Field, useField } from './Field.js';
 import type { FieldProps } from './Field.js';
 
 export interface TextFieldProps
-  extends FieldProps, Omit<ComponentPropsWithoutRef<'input'>, keyof FieldProps> {}
+  extends FieldProps, Omit<ComponentPropsWithoutRef<'input'>, keyof FieldProps | 'type'> {
+  /** 文字を入れる種類だけ */
+  type?: 'text' | 'email' | 'tel' | 'url' | 'password' | 'search' | 'number';
+}
 
 /** 1 行の入力欄。`className` は一番外の要素に、残りの props と `ref` は `input` に渡る */
 export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(
