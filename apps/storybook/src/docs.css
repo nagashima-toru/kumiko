@@ -180,6 +180,20 @@ body {
   margin-bottom: var(--ds-space-3);
 }
 
+.kd-table {
+  border-collapse: collapse;
+}
+
+.kd-table :is(th, td) {
+  padding: var(--ds-space-2) var(--ds-space-3);
+  border-bottom: 1px solid var(--ds-color-border-default);
+  text-align: left;
+}
+
+.kd-selected {
+  background: var(--ds-color-action-selected-bg);
+}
+
 .kd-form {
   display: grid;
   gap: var(--ds-space-4);

@@ -89,6 +89,13 @@ const failuresOf = (fgs: Meta[], fallback: number, ratioOf: RatioOf = hexRatio) 
   return failures;
 };
 
+/** 選んだ行（action-selected-bg）の上の、チェックボックスの塗り。文字の色でもあるので on には書けず、ここで 3:1 を見る */
+const selectedMark = (): Meta => ({
+  ...tokens.get('color-action-primary-default')!,
+  on: ['color-action-selected-bg'],
+  minContrast: NON_TEXT_MIN,
+});
+
 // 色のテストは light と dark の両方で回す（dark は themes/dark.json で上書きした値）
 describe.each(THEMES)('%s テーマ', (theme) => {
   beforeAll(() => {
@@ -176,7 +183,10 @@ describe.each(THEMES)('%s テーマ', (theme) => {
       // 色域で丸めない（oklch の値そのものの輝度）。P3 より広い画面（Rec.2020 など）の目安
       'oklch のまま': (v) => toXyz(v)!.y,
     };
-    const withBackground = () => [...tokens.values()].filter((t) => t.on.length > 0);
+    const withBackground = () => [
+      ...[...tokens.values()].filter((t) => t.on.length > 0),
+      selectedMark(),
+    ];
 
     for (const [label, luminance] of Object.entries(luminanceBy)) {
       it(label, () => {
@@ -242,7 +252,8 @@ describe.each(THEMES)('%s テーマ', (theme) => {
     });
 
     it('各組み合わせ', () => {
-      expect(failuresOf([...tokens.values()].filter(isNonTextToken), NON_TEXT_MIN)).toEqual([]);
+      const targets = [...tokens.values()].filter(isNonTextToken);
+      expect(failuresOf([...targets, selectedMark()], NON_TEXT_MIN)).toEqual([]);
     });
   });
 
