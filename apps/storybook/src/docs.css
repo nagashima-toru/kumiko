@@ -173,6 +173,13 @@ body {
   color: var(--ds-color-text-inverse);
 }
 
+.kd-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ds-space-2);
+  margin-bottom: var(--ds-space-3);
+}
+
 .kd-demo-field {
   display: grid;
   gap: var(--ds-space-1);
