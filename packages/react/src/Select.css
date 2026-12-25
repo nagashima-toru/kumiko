@@ -1,0 +1,26 @@
+@layer components {
+  .ds-select {
+    position: relative;
+  }
+
+  /* 右端の印と文字が重ならないよう、印とその左右の分を空ける */
+  .ds-select-control {
+    padding-right: calc(var(--ds-space-3) * 2 + var(--ds-space-5));
+    text-overflow: ellipsis;
+  }
+
+  .ds-select svg {
+    position: absolute;
+    inset-block: 0;
+    right: var(--ds-space-3);
+    width: var(--ds-space-5);
+    height: var(--ds-space-5);
+    margin-block: auto;
+    color: var(--ds-color-text-secondary);
+    pointer-events: none; /* 印を押しても欄が開く */
+  }
+
+  .ds-select-control:disabled + svg {
+    color: var(--ds-color-text-disabled);
+  }
+}

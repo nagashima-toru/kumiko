@@ -1,0 +1,7 @@
+@layer components {
+  .ds-text-area {
+    padding-block: var(--ds-space-2);
+    line-height: var(--ds-line-height-body);
+    resize: vertical;
+  }
+}
