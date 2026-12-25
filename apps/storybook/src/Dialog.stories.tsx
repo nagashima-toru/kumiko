@@ -5,13 +5,17 @@ import {
   DialogContent,
   DialogFooter,
   DialogTrigger,
+  TextField,
 } from '@kumiko-ds/react';
 import type { DialogContentProps } from '@kumiko-ds/react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { expect, screen, waitFor } from 'storybook/test';
 import { Page, Section } from './Page';
 
 const meta = {
   title: '部品/Dialog',
+  component: Dialog,
+  subcomponents: { DialogContent, DialogBody, DialogFooter, DialogTrigger, DialogClose },
   parameters: { docs: { disable: true } },
 } satisfies Meta;
 export default meta;
@@ -78,4 +82,22 @@ export const DialogPage: StoryObj = {
       </Section>
     </Page>
   ),
+};
+
+export const OpenDialog: StoryObj = {
+  name: '開いた状態',
+  render: () => (
+    <Page title="Dialog" lead="開いた直後の状態です。autoFocus を付けた欄にフォーカスが移ります。">
+      <Demo trigger="項目を追加" title="項目を追加" size="sm" action="追加">
+        <TextField label="名前" placeholder="例: 会議の資料" autoFocus />
+      </Demo>
+    </Page>
+  ),
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole('button', { name: '項目を追加' }));
+    // 面は body の直下に出るので、canvas ではなく画面全体から探す
+    const dialog = await screen.findByRole('dialog', { name: '項目を追加' });
+    await waitFor(() => expect(dialog).toBeVisible());
+    await expect(screen.getByRole('textbox', { name: '名前' })).toHaveFocus();
+  },
 };
