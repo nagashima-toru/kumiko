@@ -56,6 +56,22 @@ kumiko デザインシステムの React の部品です。色・余白・文字
 - `required` を付けると、ラベルの横に「必須」と出ます。文字は `requiredLabel` で変えられます
 - `className` は一番外の要素に、残りの props と `ref` は `input` に渡ります
 
+## TextArea・Select
+
+```tsx
+<TextArea label="メモ" rows={5} />
+<Select label="担当" required value={team} onChange={(e) => setTeam(e.target.value)}>
+  <option value="">選んでください</option>
+  <option value="sales">営業</option>
+  <option value="dev">開発</option>
+</Select>
+```
+
+- ラベル・補足・エラー・必須の props は `TextField` と同じです。残りの props と `ref` は `textarea`・`select` に渡ります
+- `TextArea` の高さは `rows`（既定は 3）で決めます。使う人は縦に伸ばせます
+- `Select` の候補は `option` を子に渡します。「選んでください」は、値が空の `option` で作ります。`required` なら、選ばないまま送信できません
+- `Select` は 1 つを選ぶ欄です。`multiple` と `size` は渡せません
+
 ## Dialog
 
 ```tsx
