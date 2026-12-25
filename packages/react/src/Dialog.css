@@ -13,6 +13,7 @@
     box-sizing: border-box;
     width: calc(100% - var(--ds-space-4) * 2);
     height: fit-content;
+    max-height: calc(100% - var(--ds-space-4) * 2);
     margin: auto;
     padding: var(--ds-space-inset-lg);
     border: 1px solid var(--ds-color-border-control);
@@ -20,6 +21,15 @@
     color: var(--ds-color-text-primary);
     background-color: var(--ds-color-surface-default);
     box-shadow: var(--ds-shadow-xl);
+    overflow-y: auto; /* DialogBody を使わないときと、画面がとても低いときは、面ごと送る */
+  }
+
+  /* DialogBody だけを縮めて送る。form などで囲んでも効くよう、面と DialogBody の間の要素も縮むようにする */
+  .ds-dialog:has(.ds-dialog-body),
+  .ds-dialog :has(.ds-dialog-body) {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
   }
 
   .ds-dialog-sm {
@@ -37,6 +47,7 @@
   /* 閉じるボタンは 44px と大きいので、上と右の余白に少しはみ出させて、見出しの位置を面の余白にそろえる */
   .ds-dialog-header {
     display: grid;
+    flex-shrink: 0;
     grid-template-columns: minmax(0, 1fr) auto;
     column-gap: var(--ds-space-2);
     margin-top: calc(var(--ds-space-2) * -1);
@@ -91,5 +102,36 @@
   .ds-dialog-close svg {
     width: var(--ds-space-5);
     height: var(--ds-space-5);
+  }
+
+  /* 送る枠は端で切れるので、面の余白まで広げて、中の部品のフォーカスの枠が切れないようにする */
+  .ds-dialog-body {
+    position: relative; /* 中の absolute の要素も一緒に送る */
+    min-height: 0;
+    margin: calc(var(--ds-space-1) * -1) calc(var(--ds-space-inset-lg) * -1);
+    padding: var(--ds-space-1) var(--ds-space-inset-lg);
+    overflow-y: auto;
+  }
+
+  .ds-dialog-body:focus-visible {
+    outline: var(--ds-size-focus-ring-width) solid var(--ds-color-action-focus-ring);
+    outline-offset: calc(var(--ds-size-focus-ring-width) * -1);
+  }
+
+  .ds-dialog-footer {
+    display: flex;
+    flex-wrap: wrap;
+    flex-shrink: 0;
+    justify-content: flex-end;
+    gap: var(--ds-space-2);
+    margin-top: var(--ds-space-4);
+  }
+
+  /* 画面がとても低い（大きく拡大したときなど）と、見出しとボタンだけで埋まって中身が見えなくなるので、面ごと送る */
+  @media (max-height: 20rem) {
+    .ds-dialog :has(.ds-dialog-body),
+    .ds-dialog-body {
+      flex-shrink: 0;
+    }
   }
 }

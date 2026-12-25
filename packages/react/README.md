@@ -2,7 +2,7 @@
 
 kumiko デザインシステムの React の部品です。色・余白・文字は `@kumiko-ds/tokens` の semantic のトークンだけで作ります。
 
-> 準備中です。部品はまだなく、npm にも公開していません。
+> 準備中です。npm にはまだ公開していません。
 
 ## 使い方
 
@@ -20,5 +20,38 @@ kumiko デザインシステムの React の部品です。色・余白・文字
 
 - 部品の見た目は `@layer components` に入っています。Tailwind のクラスや、レイヤーに入れないアプリの CSS が勝ちます
 - 部品のクラス名は `ds-` で始まります。アプリのクラス名には使わないでください
+
+## Dialog
+
+```tsx
+<Dialog open={open} onOpenChange={setOpen}>
+  <DialogContent title="項目を追加" description="補足の 1 行" size="sm">
+    <form onSubmit={save}>
+      <DialogBody>…中身…</DialogBody>
+      <DialogFooter>
+        <DialogClose type="button">キャンセル</DialogClose>
+        <button type="submit">追加</button>
+      </DialogFooter>
+    </form>
+  </DialogContent>
+</Dialog>
+```
+
+- 開閉は `open` と `onOpenChange` でアプリが持ちます。`DialogTrigger` を `Dialog` の中に置けば、状態を持たずに開けます
+- `title` は必須です。`size` は幅の上限で、`sm`・`md`（既定）・`lg` です。`closeLabel` は右上の閉じるボタンの読み上げの名前です（既定は「閉じる」）
+- 長くなりうる中身は `DialogBody` に、ボタンは `DialogFooter` に入れます。画面に収まらないとき、見出しとボタンを残して中身だけを送れます。`DialogBody` を使わないと、面ごと送ります
+- `DialogFooter` のボタンは右寄せです。主操作は最後に書いて、一番右に置きます
+- 開くと右上の閉じるボタンにフォーカスが移ります。入力欄から始めたいときは、その欄に `autoFocus` を付けます
+- 中に重ねて出す一覧（入力の候補など）は、`DialogBody` に入れると端で切れることがあります
+- 中の部品が Esc を使うとき（候補の一覧を閉じるなど）、`stopPropagation` ではダイアログが閉じるのを止められません。`DialogContent` の `onEscapeKeyDown` で `preventDefault` します
+
+```tsx
+<DialogContent
+  title="項目を追加"
+  onEscapeKeyDown={(event) => {
+    if (listOpen) event.preventDefault();
+  }}
+>
+```
 
 ライセンスは MIT です。
