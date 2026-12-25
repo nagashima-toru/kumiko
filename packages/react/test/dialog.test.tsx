@@ -1,8 +1,15 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { StrictMode, useState } from 'react';
+import { createRef, StrictMode, useState } from 'react';
 import { expect, it, vi } from 'vitest';
-import { Dialog, DialogClose, DialogContent, DialogTrigger } from '../src/index.js';
+import {
+  Dialog,
+  DialogBody,
+  DialogClose,
+  DialogContent,
+  DialogFooter,
+  DialogTrigger,
+} from '../src/index.js';
 import type { DialogContentProps } from '../src/index.js';
 
 const onOpenChange = vi.fn();
@@ -154,4 +161,52 @@ it('size・className・closeLabel と、残りの props を渡せる。size の�
 it('title を渡さないと型のエラーになる', () => {
   // @ts-expect-error title は必須（pnpm typecheck が確かめる）
   expect(<DialogContent />).toBeTruthy();
+});
+
+it.each([
+  ['DialogBody', DialogBody, 'ds-dialog-body'],
+  ['DialogFooter', DialogFooter, 'ds-dialog-footer'],
+])('%s は渡した props・className・ref を保つ', (_name, Part, base) => {
+  const ref = createRef<HTMLDivElement>();
+  render(
+    <Part ref={ref} id="part" className="app" aria-label="名前" tabIndex={-1}>
+      中身
+    </Part>,
+  );
+  const part = screen.getByText('中身');
+  expect(part.className).toBe(`${base} app`);
+  expect(part.id).toBe('part');
+  expect(part.getAttribute('aria-label')).toBe('名前');
+  expect(part.tabIndex).toBe(-1);
+  expect(ref.current).toBe(part);
+});
+
+it('DialogBody は、中身がはみ出している間だけフォーカスを受ける', async () => {
+  let resize = () => {};
+  vi.stubGlobal(
+    'ResizeObserver',
+    class {
+      constructor(callback: () => void) {
+        resize = callback;
+      }
+      observe() {}
+      disconnect() {}
+    },
+  );
+  try {
+    render(<DialogBody>中身</DialogBody>);
+    const body = screen.getByText('中身');
+    const width = vi.spyOn(body, 'scrollWidth', 'get').mockReturnValue(100);
+    act(() => resize());
+    expect(body.getAttribute('tabindex')).toBe('0');
+    width.mockReturnValue(0);
+    act(() => resize());
+    expect(body.hasAttribute('tabindex')).toBe(false);
+    // 枠の大きさが変わらず、中身だけが増えたとき
+    vi.spyOn(body, 'scrollHeight', 'get').mockReturnValue(100);
+    body.append('続き');
+    await waitFor(() => expect(body.getAttribute('tabindex')).toBe('0'));
+  } finally {
+    vi.unstubAllGlobals();
+  }
 });

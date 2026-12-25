@@ -1,13 +1,22 @@
 'use client';
 
 import * as Radix from '@radix-ui/react-dialog';
-import { forwardRef, useInsertionEffect, useRef } from 'react';
-import type { FC, MutableRefObject, ReactNode } from 'react';
+import {
+  forwardRef,
+  useEffect,
+  useImperativeHandle,
+  useInsertionEffect,
+  useRef,
+  useState,
+} from 'react';
+import type { ComponentPropsWithoutRef, FC, MutableRefObject, ReactNode } from 'react';
 
 /** 開いている間は後ろを必ず使えなくするので、Radix の `modal` は受け取らない */
 export type DialogProps = Omit<Radix.DialogProps, 'modal'>;
 export type DialogTriggerProps = Radix.DialogTriggerProps;
 export type DialogCloseProps = Radix.DialogCloseProps;
+export type DialogBodyProps = ComponentPropsWithoutRef<'div'>;
+export type DialogFooterProps = ComponentPropsWithoutRef<'div'>;
 
 export interface DialogContentProps extends Omit<
   Radix.DialogContentProps,
@@ -41,6 +50,8 @@ function OpenerKeeper({ openerRef }: { openerRef: MutableRefObject<Element | nul
   return null;
 }
 
+const classNames = (...names: (string | undefined)[]) => names.filter(Boolean).join(' ');
+
 /** ダイアログの面。覆い・見出し・閉じるボタンも出す */
 export const DialogContent = forwardRef<HTMLDivElement, DialogContentProps>(function DialogContent(
   {
@@ -63,7 +74,7 @@ export const DialogContent = forwardRef<HTMLDivElement, DialogContentProps>(func
       <Radix.DialogContent
         {...props}
         ref={ref}
-        className={['ds-dialog', `ds-dialog-${size}`, className].filter(Boolean).join(' ')}
+        className={classNames('ds-dialog', `ds-dialog-${size}`, className)}
         onCloseAutoFocus={(event) => {
           onCloseAutoFocus?.(event);
           const opener = openerRef.current;
@@ -95,4 +106,48 @@ export const DialogContent = forwardRef<HTMLDivElement, DialogContentProps>(func
       </Radix.DialogContent>
     </Radix.DialogPortal>
   );
+});
+
+/** 長くなりうる中身。画面に収まらないとき、見出しと `DialogFooter` を残してここだけを送る */
+export const DialogBody = forwardRef<HTMLDivElement, DialogBodyProps>(function DialogBody(
+  { className, ...props },
+  ref,
+) {
+  const bodyRef = useRef<HTMLDivElement>(null);
+  const [scrollable, setScrollable] = useState(false);
+  useImperativeHandle(ref, () => bodyRef.current!, []);
+
+  // 中に押せる要素が無くてもキーボードで送れるよう、送れる間だけフォーカスを受ける（WCAG 2.1.1）
+  useEffect(() => {
+    const body = bodyRef.current;
+    if (!body || typeof ResizeObserver === 'undefined') return;
+    const measure = () =>
+      setScrollable(body.scrollHeight > body.clientHeight || body.scrollWidth > body.clientWidth);
+    const resize = new ResizeObserver(measure);
+    resize.observe(body);
+    // 枠の大きさが変わらないまま、中身だけが増減することもある
+    const mutation = new MutationObserver(measure);
+    mutation.observe(body, { childList: true, characterData: true, subtree: true });
+    return () => {
+      resize.disconnect();
+      mutation.disconnect();
+    };
+  }, []);
+
+  return (
+    <div
+      tabIndex={scrollable ? 0 : undefined}
+      {...props}
+      ref={bodyRef}
+      className={classNames('ds-dialog-body', className)}
+    />
+  );
+});
+
+/** 操作のボタンの並び。右寄せなので、主操作を最後に書く */
+export const DialogFooter = forwardRef<HTMLDivElement, DialogFooterProps>(function DialogFooter(
+  { className, ...props },
+  ref,
+) {
+  return <div {...props} ref={ref} className={classNames('ds-dialog-footer', className)} />;
 });

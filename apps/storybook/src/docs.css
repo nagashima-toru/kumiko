@@ -167,6 +167,36 @@ body {
   font: inherit;
 }
 
+.kd-demo-button-primary {
+  border-color: transparent;
+  background: var(--ds-color-action-primary-default);
+  color: var(--ds-color-text-inverse);
+}
+
+.kd-demo-field {
+  display: grid;
+  gap: var(--ds-space-1);
+}
+
+.kd-demo-input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: var(--ds-size-target-default);
+  padding: 0 var(--ds-space-3);
+  border: 1px solid var(--ds-color-border-control);
+  border-radius: var(--ds-radius-md);
+  background: var(--ds-color-surface-default);
+  color: var(--ds-color-text-primary);
+  font: inherit;
+  font-size: var(--ds-font-size-base);
+}
+
+.kd-demo-button:focus-visible,
+.kd-demo-input:focus-visible {
+  outline: var(--ds-size-focus-ring-width) solid var(--ds-color-action-focus-ring);
+  outline-offset: var(--ds-size-focus-ring-offset);
+}
+
 .kd-target {
   display: flex;
   align-items: center;
