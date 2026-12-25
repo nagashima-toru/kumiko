@@ -1,4 +1,5 @@
 import {
+  Button,
   Dialog,
   DialogBody,
   DialogClose,
@@ -16,7 +17,8 @@ const meta = {
   title: '部品/Dialog',
   component: Dialog,
   subcomponents: { DialogContent, DialogBody, DialogFooter, DialogTrigger, DialogClose },
-  parameters: { docs: { disable: true } },
+  // 見本は決まった組み合わせで見せるので、効かない操作欄は出さない
+  parameters: { docs: { disable: true }, controls: { disable: true } },
 } satisfies Meta;
 export default meta;
 
@@ -88,9 +90,24 @@ export const OpenDialog: StoryObj = {
   name: '開いた状態',
   render: () => (
     <Page title="Dialog" lead="開いた直後の状態です。autoFocus を付けた欄にフォーカスが移ります。">
-      <Demo trigger="項目を追加" title="項目を追加" size="sm" action="追加">
-        <TextField label="名前" placeholder="例: 会議の資料" autoFocus />
-      </Demo>
+      <Dialog>
+        <DialogTrigger asChild>
+          <Button>項目を追加</Button>
+        </DialogTrigger>
+        <DialogContent title="項目を追加" size="sm">
+          <DialogBody>
+            <TextField label="名前" placeholder="例: 会議の資料" autoFocus />
+          </DialogBody>
+          <DialogFooter>
+            <DialogClose asChild>
+              <Button>キャンセル</Button>
+            </DialogClose>
+            <DialogClose asChild>
+              <Button variant="primary">追加</Button>
+            </DialogClose>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </Page>
   ),
   play: async ({ canvas, userEvent }) => {

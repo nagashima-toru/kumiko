@@ -83,7 +83,8 @@ Storybook の公式の skills（`.claude/skills/`・`.agents/skills/`）を試�
 3. 見た目が変わったら、`/ui-review` で変えた部品を Storybook で見られることを報告に書く
 
 - skills の中のコマンド（`npx storybook …`）は `apps/storybook` で実行する
-- `/component-docs` の前に `pnpm --filter @kumiko-ds/tokens --filter @kumiko-ds/react build` を実行する。props は `packages/react/dist` から読まれるので、build していないとエラーも出ずに props が抜け、部品を変えたあとは古い props が出る
+- `/component-docs` の前と、部品を変えたあと（`/ui-review` の前）に `pnpm --filter @kumiko-ds/tokens --filter @kumiko-ds/react build` を実行する。Storybook は部品を `packages/react/dist` から読むので、build していないとエラーも出ずに props が抜け、変えたあとは古い props と見た目が出る
+- `/ui-review` で部品から story を探すときは、`packages/react/dist/` の `.js` のパスを渡す（`src` のパスでは story が見つからない）
 - skills の手順がこの文書とぶつかるときは、この文書を優先する。story の説明とコメントは日本語で書き、色や余白の生の値を書かずにトークンを使い、「アクセシビリティ」の基準を守る
 - `/test-stories` は使わない（要る Vitest の addon を入れていない）
 - skills の手順書と `skills-lock.json` は生成物。手で直さない
