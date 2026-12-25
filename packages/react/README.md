@@ -72,6 +72,17 @@ kumiko デザインシステムの React の部品です。色・余白・文字
 - `Select` の候補は `option` を子に渡します。「選んでください」は、値が空の `option` で作ります。`required` なら、選ばないまま送信できません
 - `Select` は 1 つを選ぶ欄です。`multiple` と `size` は渡せません
 
+## Checkbox
+
+```tsx
+<Checkbox label="お知らせを受け取る" checked={on} onChange={(e) => setOn(e.target.checked)} />
+<Checkbox label="すべて選ぶ" labelHidden checked={all} indeterminate={some} onChange={toggleAll} />
+```
+
+- `label` は必須です。`labelHidden` は表の行の選択に使います。行が分かる名前（「〇〇を選ぶ」）を付けます
+- `indeterminate` は「一部だけ選んでいる」の見た目と読み上げです。値は変わりません
+- `className` は一番外の要素に、残りの props と `ref` は `input` に渡ります
+
 ## Dialog
 
 ```tsx
