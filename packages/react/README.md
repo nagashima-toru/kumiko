@@ -42,6 +42,20 @@ kumiko デザインシステムの React の部品です。色・余白・文字
 - `ghost` は `surface-subtle` の上に置きません。文字の濃さが足りず、ホバーの背景も見えなくなります
 - `asChild` を付けると、リンクなど子の要素にボタンの見た目が付きます。`ref` は子に付けます。リンクに `disabled` は効きません。押せないときは、リンクでなく `disabled` の `Button` を出します
 
+## TextField
+
+```tsx
+<TextField label="名前" required value={name} onChange={(e) => setName(e.target.value)} />
+<TextField label="メール" type="email" hint="お知らせを送ります" error={errors.email} />
+```
+
+- `label` は必須です。`labelHidden` は見た目だけを隠し、読み上げには残します。検索など、見れば分かる所だけに使います。`placeholder` は入力すると消えるので、ラベルの代わりにしません
+- `hint` は補足です。`surface-subtle` の上では、文字の濃さが足りないので使いません
+- `error` はエラーの文です。`error` を渡している間、欄がエラーの見た目になります
+- 送信して間違いがあったときは、アプリが最初の間違いの欄にフォーカスを移します。エラーの文は、出ただけでは読み上げません
+- `required` を付けると、ラベルの横に「必須」と出ます。文字は `requiredLabel` で変えられます
+- `className` は一番外の要素に、残りの props と `ref` は `input` に渡ります
+
 ## Dialog
 
 ```tsx

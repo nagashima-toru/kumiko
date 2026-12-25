@@ -330,10 +330,15 @@
         "text": {
           "$value": "{color.red.700}",
           "$type": "color",
-          "$description": "エラー・削除の文字",
+          "$description": "エラー・削除の文字。status-danger-bg のほか、surface-default・canvas・subtle の上にも載せてよい（4.5:1 以上、WCAG 1.4.3）",
           "$extensions": {
             "kumiko": {
-              "on": ["color-status-danger-bg", "color-surface-default"]
+              "on": [
+                "color-status-danger-bg",
+                "color-surface-default",
+                "color-surface-canvas",
+                "color-surface-subtle"
+              ]
             }
           }
         },
