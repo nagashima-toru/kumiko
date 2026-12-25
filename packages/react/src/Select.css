@@ -17,6 +17,7 @@
     height: var(--ds-space-5);
     margin-block: auto;
     color: var(--ds-color-text-secondary);
+    forced-color-adjust: auto; /* ハイコントラストで、印の色も文字の色に替わるようにする */
     pointer-events: none; /* 印を押しても欄が開く */
   }
 
