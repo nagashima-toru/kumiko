@@ -39,19 +39,10 @@ kumiko デザインシステムの React の部品です。色・余白・文字
 
 - 開閉は `open` と `onOpenChange` でアプリが持ちます。`DialogTrigger` を `Dialog` の中に置けば、状態を持たずに開けます
 - `title` は必須です。`size` は幅の上限で、`sm`・`md`（既定）・`lg` です。`closeLabel` は右上の閉じるボタンの読み上げの名前です（既定は「閉じる」）
-- 長くなりうる中身は `DialogBody` に、ボタンは `DialogFooter` に入れます。画面に収まらないとき、見出しとボタンを残して中身だけを送れます。`DialogBody` を使わないと、面ごと送ります
+- 長くなりうる中身は `DialogBody` に、ボタンは `DialogFooter` に入れます。画面に収まらないとき、見出しとボタンを残して中身だけを送れます。`DialogBody` を使わないときと、画面の高さが 30rem 以下のときは、面ごと送ります
 - `DialogFooter` のボタンは右寄せです。主操作は最後に書いて、一番右に置きます
 - 開くと右上の閉じるボタンにフォーカスが移ります。入力欄から始めたいときは、その欄に `autoFocus` を付けます
-- 中に重ねて出す一覧（入力の候補など）は、`DialogBody` に入れると端で切れることがあります
-- 中の部品が Esc を使うとき（候補の一覧を閉じるなど）、`stopPropagation` ではダイアログが閉じるのを止められません。`DialogContent` の `onEscapeKeyDown` で `preventDefault` します
-
-```tsx
-<DialogContent
-  title="項目を追加"
-  onEscapeKeyDown={(event) => {
-    if (listOpen) event.preventDefault();
-  }}
->
-```
+- 中に重ねて出す一覧（入力の候補など）は、`DialogBody` に入れると端で切れることがあります。`DialogBody` の外でも、面からはみ出す分は切れます。切れるときは、一覧を `body` の直下に出します（portal）
+- 中の部品が Esc を使うとき（候補の一覧を閉じるなど）、`stopPropagation` ではダイアログが閉じるのを止められません。`DialogContent` に `onEscapeKeyDown={(event) => listOpen && event.preventDefault()}` のように渡して止めます
 
 ライセンスは MIT です。

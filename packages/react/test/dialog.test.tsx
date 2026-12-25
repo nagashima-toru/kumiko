@@ -181,7 +181,7 @@ it.each([
   expect(ref.current).toBe(part);
 });
 
-it('DialogBody は、中身がはみ出している間だけフォーカスを受ける', () => {
+it('DialogBody は、中身がはみ出している間だけフォーカスを受ける', async () => {
   let resize = () => {};
   vi.stubGlobal(
     'ResizeObserver',
@@ -196,12 +196,16 @@ it('DialogBody は、中身がはみ出している間だけフォーカスを�
   try {
     render(<DialogBody>中身</DialogBody>);
     const body = screen.getByText('中身');
-    const height = vi.spyOn(body, 'scrollHeight', 'get').mockReturnValue(100);
+    const width = vi.spyOn(body, 'scrollWidth', 'get').mockReturnValue(100);
     act(() => resize());
     expect(body.getAttribute('tabindex')).toBe('0');
-    height.mockReturnValue(0);
+    width.mockReturnValue(0);
     act(() => resize());
     expect(body.hasAttribute('tabindex')).toBe(false);
+    // 枠の大きさが変わらず、中身だけが増えたとき
+    vi.spyOn(body, 'scrollHeight', 'get').mockReturnValue(100);
+    body.append('続き');
+    await waitFor(() => expect(body.getAttribute('tabindex')).toBe('0'));
   } finally {
     vi.unstubAllGlobals();
   }

@@ -115,15 +115,23 @@ export const DialogBody = forwardRef<HTMLDivElement, DialogBodyProps>(function D
 ) {
   const bodyRef = useRef<HTMLDivElement>(null);
   const [scrollable, setScrollable] = useState(false);
-  useImperativeHandle(ref, () => bodyRef.current!);
+  useImperativeHandle(ref, () => bodyRef.current!, []);
 
   // 中に押せる要素が無くてもキーボードで送れるよう、送れる間だけフォーカスを受ける（WCAG 2.1.1）
   useEffect(() => {
     const body = bodyRef.current;
     if (!body || typeof ResizeObserver === 'undefined') return;
-    const observer = new ResizeObserver(() => setScrollable(body.scrollHeight > body.clientHeight));
-    observer.observe(body);
-    return () => observer.disconnect();
+    const measure = () =>
+      setScrollable(body.scrollHeight > body.clientHeight || body.scrollWidth > body.clientWidth);
+    const resize = new ResizeObserver(measure);
+    resize.observe(body);
+    // 枠の大きさが変わらないまま、中身だけが増減することもある
+    const mutation = new MutationObserver(measure);
+    mutation.observe(body, { childList: true, characterData: true, subtree: true });
+    return () => {
+      resize.disconnect();
+      mutation.disconnect();
+    };
   }, []);
 
   return (

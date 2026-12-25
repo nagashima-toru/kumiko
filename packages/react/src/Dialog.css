@@ -21,7 +21,7 @@
     color: var(--ds-color-text-primary);
     background-color: var(--ds-color-surface-default);
     box-shadow: var(--ds-shadow-xl);
-    overflow-y: auto; /* DialogBody を使わないときと、画面がとても低いときは、面ごと送る */
+    overflow-y: auto; /* DialogBody を使わないときと、画面が低いときは、面ごと送る */
   }
 
   /* DialogBody だけを縮めて送る。form などで囲んでも効くよう、面と DialogBody の間の要素も縮むようにする */
@@ -127,8 +127,13 @@
     margin-top: var(--ds-space-4);
   }
 
-  /* 画面がとても低い（大きく拡大したときなど）と、見出しとボタンだけで埋まって中身が見えなくなるので、面ごと送る */
-  @media (max-height: 20rem) {
+  /* 上の display が、hidden で隠した要素を出してしまわないようにする */
+  .ds-dialog [hidden] {
+    display: none;
+  }
+
+  /* 画面が低い（横向きの電話、大きく拡大したとき）と、見出しとボタンで埋まって中身が見えなくなるので、面ごと送る */
+  @media (max-height: 30rem) {
     .ds-dialog :has(.ds-dialog-body),
     .ds-dialog-body {
       flex-shrink: 0;
