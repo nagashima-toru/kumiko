@@ -10,6 +10,7 @@ import {
   useState,
 } from 'react';
 import type { ComponentPropsWithoutRef, FC, MutableRefObject, ReactNode } from 'react';
+import { classNames } from './classNames.js';
 
 /** 開いている間は後ろを必ず使えなくするので、Radix の `modal` は受け取らない */
 export type DialogProps = Omit<Radix.DialogProps, 'modal'>;
@@ -49,8 +50,6 @@ function OpenerKeeper({ openerRef }: { openerRef: MutableRefObject<Element | nul
   }, [openerRef]);
   return null;
 }
-
-const classNames = (...names: (string | undefined)[]) => names.filter(Boolean).join(' ');
 
 /** ダイアログの面。覆い・見出し・閉じるボタンも出す */
 export const DialogContent = forwardRef<HTMLDivElement, DialogContentProps>(function DialogContent(

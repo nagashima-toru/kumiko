@@ -1,0 +1,100 @@
+@layer components {
+  .ds-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--ds-space-2);
+    box-sizing: border-box;
+    margin: 0;
+    border: 1px solid transparent;
+    border-radius: var(--ds-radius-sm);
+    font-family: inherit;
+    font-size: var(--ds-font-size-sm);
+    font-weight: var(--ds-font-weight-medium);
+    line-height: var(--ds-line-height-sm);
+    text-align: center;
+    text-decoration: none;
+    white-space: nowrap; /* 狭い表の中などで、1 文字ずつ折り返さないようにする */
+    cursor: pointer;
+    transition-property: color, background-color;
+    transition-duration: var(--ds-motion-duration-fast);
+  }
+
+  .ds-button[hidden] {
+    display: none;
+  }
+
+  .ds-button:focus-visible {
+    outline: var(--ds-size-focus-ring-width) solid var(--ds-color-action-focus-ring);
+    outline-offset: var(--ds-size-focus-ring-offset);
+  }
+
+  .ds-button-md {
+    min-width: var(--ds-size-target-default);
+    min-height: var(--ds-size-target-default);
+    padding: var(--ds-space-2) var(--ds-space-4);
+  }
+
+  .ds-button-sm {
+    min-width: var(--ds-size-target-min);
+    min-height: var(--ds-size-target-min);
+    padding: var(--ds-space-1) var(--ds-space-3);
+  }
+
+  .ds-button-primary {
+    color: var(--ds-color-text-inverse);
+    background-color: var(--ds-color-action-primary-default);
+  }
+
+  .ds-button-primary:hover {
+    background-color: var(--ds-color-action-primary-hover);
+  }
+
+  .ds-button-primary:active {
+    background-color: var(--ds-color-action-primary-active);
+  }
+
+  .ds-button-secondary {
+    border-color: var(--ds-color-border-control);
+    color: var(--ds-color-text-strong);
+    background-color: var(--ds-color-surface-default);
+  }
+
+  .ds-button-secondary:is(:hover, :active) {
+    background-color: var(--ds-color-surface-canvas);
+  }
+
+  .ds-button-ghost {
+    color: var(--ds-color-text-secondary);
+    background-color: transparent;
+  }
+
+  .ds-button-ghost:is(:hover, :active) {
+    color: var(--ds-color-text-primary);
+    background-color: var(--ds-color-surface-subtle);
+  }
+
+  .ds-button-danger {
+    color: var(--ds-color-text-inverse);
+    background-color: var(--ds-color-action-danger-default);
+  }
+
+  .ds-button-danger:hover {
+    background-color: var(--ds-color-action-danger-hover);
+  }
+
+  .ds-button-danger:active {
+    background-color: var(--ds-color-action-danger-active);
+  }
+
+  /* 無効の見た目は、ホバーなどに勝つよう最後に置く */
+  .ds-button:disabled {
+    color: var(--ds-color-text-disabled);
+    background-color: var(--ds-color-surface-subtle);
+    cursor: default;
+  }
+
+  .ds-button-ghost:disabled {
+    background-color: transparent;
+  }
+}

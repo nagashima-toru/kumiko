@@ -21,6 +21,27 @@ kumiko デザインシステムの React の部品です。色・余白・文字
 - 部品の見た目は `@layer components` に入っています。Tailwind のクラスや、レイヤーに入れないアプリの CSS が勝ちます
 - 部品のクラス名は `ds-` で始まります。アプリのクラス名には使わないでください
 
+## Button
+
+```tsx
+<Button variant="primary" onClick={save}>保存</Button>
+<Button variant="danger" size="sm">削除</Button>
+<Button asChild><a href="/list">一覧を開く</a></Button>
+```
+
+| `variant`           | 使いどころ                       |
+| ------------------- | -------------------------------- |
+| `primary`           | 主操作。1 つの場所に 1 つまで    |
+| `secondary`（既定） | ほかの操作                       |
+| `ghost`             | キャンセルなど、目立たせない操作 |
+| `danger`            | 削除など、危険な操作             |
+
+- `size` は `md`（既定）です。`sm` は表の中など密な所だけに使います
+- `type` の既定は `button` です。form を送信するボタンには `type="submit"` を付けます
+- 文字は折り返しません。長い文言を折り返すときは、アプリのクラスで `white-space: normal` にします
+- `ghost` は `surface-subtle` の上に置きません。文字の濃さが足りず、ホバーの背景も見えなくなります
+- `asChild` を付けると、リンクなど子の要素にボタンの見た目が付きます。`ref` は子に付けます。リンクに `disabled` は効きません。押せないときは、リンクでなく `disabled` の `Button` を出します
+
 ## Dialog
 
 ```tsx
@@ -29,8 +50,12 @@ kumiko デザインシステムの React の部品です。色・余白・文字
     <form onSubmit={save}>
       <DialogBody>…中身…</DialogBody>
       <DialogFooter>
-        <DialogClose type="button">キャンセル</DialogClose>
-        <button type="submit">追加</button>
+        <DialogClose asChild>
+          <Button variant="ghost">キャンセル</Button>
+        </DialogClose>
+        <Button type="submit" variant="primary">
+          追加
+        </Button>
       </DialogFooter>
     </form>
   </DialogContent>
