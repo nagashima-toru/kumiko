@@ -25,3 +25,6 @@ updates:
       # typescript-eslint が対応するまで、メジャー更新は止める。マイナー更新は止めず、CI で確かめる
       - dependency-name: typescript
         update-types: ['version-update:semver-major']
+      # 型は、使っている Node（.nvmrc）のメジャーに合わせる。Node を上げるときに手で上げる
+      - dependency-name: '@types/node'
+        update-types: ['version-update:semver-major']
