@@ -1,5 +1,11 @@
 # @kumiko-ds/docs
 
+## 0.0.4
+
+### Patch Changes
+
+- d059ee0: 取り込み方のガイドに、React の部品（`@kumiko-ds/react`）の入れ方と `styles.css` を読み込む位置を足しました。
+
 ## 0.0.3
 
 ### Patch Changes

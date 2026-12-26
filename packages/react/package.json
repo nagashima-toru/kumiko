@@ -1,6 +1,6 @@
 {
   "name": "@kumiko-ds/react",
-  "version": "0.0.0",
+  "version": "0.0.1",
   "description": "kumiko デザインシステムの React の部品",
   "license": "MIT",
   "type": "module",
