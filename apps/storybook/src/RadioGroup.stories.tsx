@@ -2,6 +2,7 @@ import { Radio, RadioGroup } from '@kumiko-ds/react';
 import type { RadioGroupProps } from '@kumiko-ds/react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect } from 'storybook/test';
+import { useState } from 'react';
 import { Page } from './Page';
 
 const meta = {
@@ -20,6 +21,19 @@ const Frequency = (props: Omit<RadioGroupProps, 'children'>) => (
   </RadioGroup>
 );
 
+// 何が間違いかはアプリが決める。正しく入れたら、アプリが error を渡すのをやめる
+function RequiredFrequency() {
+  const [frequency, setFrequency] = useState<string>();
+  return (
+    <Frequency
+      label="確認の頻度"
+      required
+      onChange={(e) => setFrequency(e.target.value)}
+      error={!frequency && 'どちらかを選んでください。'}
+    />
+  );
+}
+
 export const RadioGroupPage: StoryObj = {
   name: 'RadioGroup',
   render: () => (
@@ -30,7 +44,7 @@ export const RadioGroupPage: StoryObj = {
       <div className="kd-form">
         <Frequency label="通知の頻度" defaultValue="now" />
         <Frequency label="まとめの頻度" hint="あとで変えられます。" defaultValue="daily" />
-        <Frequency label="確認の頻度" required error="どちらかを選んでください。" />
+        <RequiredFrequency />
         <Frequency label="変えられない設定" disabled defaultValue="now" />
         <RadioGroup label="一部だけ選べない設定" defaultValue="mail">
           <Radio value="mail" label="メール" />

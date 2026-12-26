@@ -42,6 +42,17 @@ it('誤った日付は、文字を残してエラーを出し、値を null に�
   expect(input().hasAttribute('aria-invalid')).toBe(false);
 });
 
+it('誤った日付が残っている間と、それを直している間は、アプリの error を出さない', async () => {
+  render(<DateField label="開始日" error="日付を入れてください" />);
+  await userEvent.type(input(), '2026/2/30{Enter}');
+  expect(screen.queryByText('日付を入れてください')).toBeNull();
+  screen.getByText('日付を 2026/12/26 の形で入れてください');
+  await userEvent.type(input(), '{Backspace}');
+  expect(input().hasAttribute('aria-invalid')).toBe(false);
+  await userEvent.clear(input());
+  screen.getByText('日付を入れてください');
+});
+
 it('カレンダーは今の日付から始まり、選ぶと閉じてボタンに戻る', async () => {
   render(<DateField label="開始日" defaultValue="2026-12-26" />);
   await userEvent.click(opener());
