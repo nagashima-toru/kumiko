@@ -84,6 +84,18 @@ kumiko デザインシステムの React の部品です。色・余白・文字
 - `required` や `aria-invalid` を渡しても、見た目は変わりません。必須であることは `label` に書き、エラーの文はアプリが近くに出します
 - `className` は一番外の要素に、残りの props と `ref` は `input` に渡ります
 
+## Switch
+
+```tsx
+<Switch label="通知を受け取る" checked={on} onChange={(e) => setOn(e.target.checked)} />
+```
+
+- 押すとすぐに効く設定のオン・オフに使います。保存ボタンで決まる選択や同意には `Checkbox` を使います
+- `label` は必須です。何の設定かを書き、オン・オフで文字を変えません。今の状態は読み上げが伝えます
+- `labelHidden` は見た目だけを隠し、読み上げには残します。何の設定かが、見れば分かる所だけに使います
+- 保存に失敗したときは、アプリが `checked` を元に戻し、失敗したことを伝えます
+- `className` は一番外の要素に、残りの props と `ref` は `input` に渡ります。`type` と `role` は渡せません
+
 ## Dialog
 
 ```tsx

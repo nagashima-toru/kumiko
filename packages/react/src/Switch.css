@@ -1,0 +1,30 @@
+@layer components {
+  .ds-switch-input {
+    width: calc(var(--ds-space-5) * 2);
+    height: var(--ds-space-5);
+    border-radius: var(--ds-radius-full);
+    transition-property: background-color, border-color;
+    transition-duration: var(--ds-motion-duration-fast);
+  }
+
+  /* つまみ。溝の端との間は space-1 */
+  .ds-switch-input + svg {
+    justify-self: start;
+    width: var(--ds-space-3);
+    height: var(--ds-space-3);
+    margin-inline-start: var(--ds-space-1);
+    color: var(--ds-color-border-control);
+    transition-property: transform, color;
+    transition-duration: var(--ds-motion-duration-fast);
+  }
+
+  /* 溝の幅（space-5 の 2 倍）から、つまみ（space-3）と両端の間（space-1 が 2 つ）を引いた分だけ動く */
+  .ds-switch-input:checked + svg {
+    color: var(--ds-color-text-inverse);
+    transform: translateX(var(--ds-space-5));
+  }
+
+  .ds-switch-input:disabled + svg {
+    color: var(--ds-color-text-disabled);
+  }
+}
