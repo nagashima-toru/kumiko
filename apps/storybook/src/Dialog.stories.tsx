@@ -1,18 +1,24 @@
 import {
+  Button,
   Dialog,
   DialogBody,
   DialogClose,
   DialogContent,
   DialogFooter,
   DialogTrigger,
+  TextField,
 } from '@kumiko-ds/react';
 import type { DialogContentProps } from '@kumiko-ds/react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { expect, screen, waitFor } from 'storybook/test';
 import { Page, Section } from './Page';
 
 const meta = {
   title: '部品/Dialog',
-  parameters: { docs: { disable: true } },
+  component: Dialog,
+  subcomponents: { DialogContent, DialogBody, DialogFooter, DialogTrigger, DialogClose },
+  // 見本は決まった組み合わせで見せるので、効かない操作欄は出さない
+  parameters: { docs: { disable: true }, controls: { disable: true } },
 } satisfies Meta;
 export default meta;
 
@@ -78,4 +84,37 @@ export const DialogPage: StoryObj = {
       </Section>
     </Page>
   ),
+};
+
+export const OpenDialog: StoryObj = {
+  name: '開いた状態',
+  render: () => (
+    <Page title="Dialog" lead="開いた直後の状態です。autoFocus を付けた欄にフォーカスが移ります。">
+      <Dialog>
+        <DialogTrigger asChild>
+          <Button>項目を追加</Button>
+        </DialogTrigger>
+        <DialogContent title="項目を追加" size="sm">
+          <DialogBody>
+            <TextField label="名前" placeholder="例: 会議の資料" autoFocus />
+          </DialogBody>
+          <DialogFooter>
+            <DialogClose asChild>
+              <Button>キャンセル</Button>
+            </DialogClose>
+            <DialogClose asChild>
+              <Button variant="primary">追加</Button>
+            </DialogClose>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </Page>
+  ),
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole('button', { name: '項目を追加' }));
+    // 面は body の直下に出るので、canvas ではなく画面全体から探す
+    const dialog = await screen.findByRole('dialog', { name: '項目を追加' });
+    await waitFor(() => expect(dialog).toBeVisible());
+    await expect(screen.getByRole('textbox', { name: '名前' })).toHaveFocus();
+  },
 };

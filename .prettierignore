@@ -3,3 +3,6 @@ node_modules
 pnpm-lock.yaml
 .changeset/*.md
 storybook-static
+.claude/skills/
+.agents/skills/
+skills-lock.json
