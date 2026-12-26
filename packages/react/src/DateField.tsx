@@ -69,7 +69,7 @@ export const DateField = forwardRef<HTMLInputElement, DateFieldProps>(
     const [open, setOpen] = useState(false);
     const inputRef = useRef<HTMLInputElement>(null);
     useImperativeHandle(ref, () => inputRef.current!, []);
-    const { field, control: input } = useField({ ...rest, error: rest.error || problem });
+    const { field, control: input } = useField({ ...rest, error: problem || rest.error });
 
     const commit = (next: string | null) => {
       if (next === current) return;

@@ -1,6 +1,7 @@
 import { FileField } from '@kumiko-ds/react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect } from 'storybook/test';
+import { useState } from 'react';
 import { Page } from './Page';
 
 const meta = {
@@ -8,6 +9,19 @@ const meta = {
   parameters: { docs: { disable: true } },
 } satisfies Meta;
 export default meta;
+
+// 何が間違いかはアプリが決める。正しく入れたら、アプリが error を渡すのをやめる
+function Application() {
+  const [chosen, setChosen] = useState(false);
+  return (
+    <FileField
+      label="申込書"
+      required
+      onChange={(e) => setChosen(Boolean(e.target.files?.length))}
+      error={!chosen && 'ファイルを選んでください。'}
+    />
+  );
+}
 
 export const FileFieldPage: StoryObj = {
   name: 'FileField',
@@ -19,7 +33,7 @@ export const FileFieldPage: StoryObj = {
       <div className="kd-form">
         <FileField label="添付" />
         <FileField label="写真" hint="画像を何枚でも選べます。" accept="image/*" multiple />
-        <FileField label="申込書" required error="ファイルを選んでください。" />
+        <Application />
         <FileField label="変えられない欄" disabled />
       </div>
     </Page>

@@ -8,6 +8,7 @@ import {
 } from '@kumiko-ds/react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, screen, waitFor } from 'storybook/test';
+import { useState } from 'react';
 import { Page } from './Page';
 
 const meta = {
@@ -31,6 +32,21 @@ const options = [
   { value: 'off', label: '小林 望（休職中）', disabled: true },
 ];
 
+// 何が間違いかはアプリが決める。正しく入れたら、アプリが error を渡すのをやめる
+function Approver() {
+  const [approver, setApprover] = useState<string | null>(null);
+  return (
+    <Combobox
+      label="承認する人"
+      required
+      options={options}
+      value={approver}
+      onValueChange={setApprover}
+      error={!approver && '選んでください。'}
+    />
+  );
+}
+
 export const ComboboxPage: StoryObj = {
   name: 'Combobox',
   render: () => (
@@ -38,7 +54,7 @@ export const ComboboxPage: StoryObj = {
       <div className="kd-form">
         <Combobox label="担当" options={options} placeholder="例: 山田" />
         <Combobox label="確認する人" hint="1 人だけ選べます。" options={options} defaultValue="1" />
-        <Combobox label="承認する人" required error="選んでください。" options={options} />
+        <Approver />
         <Combobox label="変えられない欄" disabled options={options} defaultValue="2" />
       </div>
     </Page>

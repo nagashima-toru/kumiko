@@ -8,6 +8,7 @@ import {
 } from '@kumiko-ds/react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, screen, waitFor } from 'storybook/test';
+import { useState } from 'react';
 import { Page } from './Page';
 
 const meta = {
@@ -15,6 +16,20 @@ const meta = {
   parameters: { docs: { disable: true } },
 } satisfies Meta;
 export default meta;
+
+// 何が間違いかはアプリが決める。正しく入れたら、アプリが error を渡すのをやめる
+function PublishedOn() {
+  const [date, setDate] = useState<string | null>(null);
+  return (
+    <DateField
+      label="公開日"
+      required
+      value={date}
+      onValueChange={setDate}
+      error={!date && '日付を入れてください。'}
+    />
+  );
+}
 
 export const DateFieldPage: StoryObj = {
   name: 'DateField',
@@ -29,7 +44,7 @@ export const DateFieldPage: StoryObj = {
           min="2026-04-01"
           max="2027-03-31"
         />
-        <DateField label="公開日" required error="日付を入れてください。" />
+        <PublishedOn />
         <DateField label="変えられない欄" disabled defaultValue="2026-12-26" />
       </div>
     </Page>
