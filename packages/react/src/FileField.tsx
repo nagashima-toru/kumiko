@@ -6,7 +6,10 @@ import type { FieldProps } from './Field.js';
 export interface FileFieldProps
   extends
     FieldProps,
-    Omit<ComponentPropsWithoutRef<'input'>, keyof FieldProps | 'type' | 'value' | 'defaultValue'> {}
+    Omit<
+      ComponentPropsWithoutRef<'input'>,
+      keyof FieldProps | 'type' | 'value' | 'defaultValue' | 'readOnly' | 'placeholder'
+    > {}
 
 /** ファイルを選ぶ欄。`className` は一番外の要素に、残りの props と `ref` は `input` に渡る */
 export const FileField = forwardRef<HTMLInputElement, FileFieldProps>(

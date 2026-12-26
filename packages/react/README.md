@@ -75,13 +75,19 @@ kumiko デザインシステムの React の部品です。色・余白・文字
 ## FileField
 
 ```tsx
-<FileField label="添付" hint="10MB まで" accept=".pdf" onChange={(e) => setFiles(e.target.files)} />
+<FileField
+  label="添付"
+  hint="10MB まで"
+  accept=".pdf"
+  onChange={(e) => setFiles(Array.from(e.target.files ?? []))}
+/>
 ```
 
 - ラベル・補足・エラー・必須の props は `TextField` と同じです。残りの props と `ref` は `input` に渡ります
 - ボタンの文字と「選んでいない」の表示は、使う人のブラウザの言語で出ます
 - `accept` は、選ぶときの目安です。違う種類も選べるので、種類と大きさはアプリが確かめます
-- 選んだファイルは `value` では渡せません。取り消すときは、`ref` の `value` を空の文字にします
+- アプリの状態に持つときは、例のように配列に写します。`e.target.files` は、欄を空にすると中身も空になります
+- 選んだファイルは `value` では渡せません。取り消すときは、`ref` の `value` を空の文字にします。`onChange` は呼ばれないので、アプリの状態も一緒に空にします
 
 ## Checkbox
 

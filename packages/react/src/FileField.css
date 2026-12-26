@@ -21,7 +21,7 @@
     cursor: inherit;
   }
 
-  .ds-file-control:hover::file-selector-button {
+  .ds-file-control:is(:hover, :active)::file-selector-button {
     background-color: var(--ds-color-surface-canvas);
   }
 

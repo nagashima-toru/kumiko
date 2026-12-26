@@ -48,4 +48,8 @@ it('type や value を渡すと型のエラーになる', () => {
   expect(<FileField label="添付" type="text" />).toBeTruthy();
   // @ts-expect-error アプリは値を入れられない（pnpm typecheck が確かめる）
   expect(<FileField label="添付" value="a.pdf" />).toBeTruthy();
+  // @ts-expect-error アプリは値を入れられない（pnpm typecheck が確かめる）
+  expect(<FileField label="添付" defaultValue="a.pdf" />).toBeTruthy();
+  // @ts-expect-error ファイルの欄には効かない（pnpm typecheck が確かめる）
+  expect(<FileField label="添付" readOnly />).toBeTruthy();
 });
