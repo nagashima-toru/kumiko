@@ -1,5 +1,5 @@
 import { useId } from 'react';
-import type { AriaAttributes, ReactElement, ReactNode } from 'react';
+import type { AriaAttributes, ComponentPropsWithRef, ReactElement, ReactNode } from 'react';
 import { classNames } from './classNames.js';
 
 /** 補足とエラーの文。数や配列は、文の無い枠や裸の「0」が出るので受け取らない */
@@ -43,17 +43,32 @@ export function useField<
   };
 }
 
-type FieldLayoutProps = ReturnType<typeof useField>['field'] & { children: ReactNode };
+type FieldLayoutProps = ReturnType<typeof useField>['field'] & {
+  children: ReactNode;
+  /** 欄が 1 つでなく、まとまりのとき。一番外の要素に渡し、ラベルをまとまりの名前にする */
+  group?: ComponentPropsWithRef<'div'>;
+};
 
-export function Field({ children, ...field }: FieldLayoutProps) {
+export function Field({ children, group, ...field }: FieldLayoutProps) {
   // ラベルを隠しても「必須」は見せる
   const hidden = field.labelHidden ? 'ds-field-label-hidden' : undefined;
+  const labelId = `${field.id}-label`;
   return (
-    <div className={classNames('ds-field', field.className)}>
+    <div
+      {...group}
+      aria-labelledby={group && labelId}
+      className={classNames('ds-field', field.className)}
+    >
       <div className={hidden && !field.requiredLabel ? hidden : 'ds-field-label'}>
-        <label htmlFor={field.id} className={hidden}>
-          {field.label}
-        </label>
+        {group ? (
+          <span id={labelId} className={hidden}>
+            {field.label}
+          </span>
+        ) : (
+          <label htmlFor={field.id} className={hidden}>
+            {field.label}
+          </label>
+        )}
         {/* 読み上げには required で伝わるので、二重に読ませない */}
         {field.requiredLabel && (
           <span className="ds-field-required" aria-hidden="true">

@@ -84,6 +84,21 @@ kumiko デザインシステムの React の部品です。色・余白・文字
 - `required` や `aria-invalid` を渡しても、見た目は変わりません。必須であることは `label` に書き、エラーの文はアプリが近くに出します
 - `className` は一番外の要素に、残りの props と `ref` は `input` に渡ります
 
+## RadioGroup
+
+```tsx
+<RadioGroup label="通知の頻度" value={freq} onChange={(e) => setFreq(e.target.value)}>
+  <Radio value="now" label="すぐに" />
+  <Radio value="daily" label="1 日 1 回" />
+</RadioGroup>
+```
+
+- 2〜5 個くらいの候補から 1 つを選ばせます。候補が多いときは `Select` を使います
+- ラベル・補足・エラー・必須の props は `TextField` と同じです。候補は縦に並びます
+- 最初から選んでおくときは `value` か `defaultValue` を渡します。`Radio` に `checked` や `name` は渡せません
+- `disabled` は `RadioGroup` に付けるとすべて、`Radio` に付けるとその候補だけを無効にします
+- `RadioGroup` の `className`・残りの props・`ref` は一番外の要素に渡ります。`Radio` は、`className` が一番外の要素に、残りの props と `ref` が `input` に渡ります
+
 ## Switch
 
 ```tsx
