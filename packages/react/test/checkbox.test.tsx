@@ -38,7 +38,7 @@ it('ref と残りの props は input に、className は一番外に渡る', () 
   );
   expect(ref.current).toBe(checkbox('同意する'));
   expect(ref.current!.name).toBe('agree');
-  expect(container.firstElementChild!.className).toBe('ds-checkbox app');
+  expect(container.firstElementChild!.className).toBe('ds-choice app');
 });
 
 it('type を渡すと型のエラーになる', () => {

@@ -3,5 +3,6 @@ export * from './Button.js';
 export * from './Checkbox.js';
 export * from './Dialog.js';
 export * from './Select.js';
+export * from './Switch.js';
 export * from './TextArea.js';
 export * from './TextField.js';
