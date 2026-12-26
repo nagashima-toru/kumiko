@@ -1,0 +1,56 @@
+@layer components {
+  .ds-date {
+    position: relative;
+  }
+
+  .ds-date .ds-date-control {
+    padding-right: var(--ds-size-target-default); /* 右端のボタンと文字が重ならないようにする */
+  }
+
+  .ds-date-trigger {
+    position: absolute;
+    inset-block: 0;
+    right: 0;
+    display: grid;
+    place-items: center;
+    width: var(--ds-size-target-default);
+    padding: 0;
+    border: 0;
+    border-radius: var(--ds-radius-sm);
+    color: var(--ds-color-text-secondary);
+    background-color: transparent;
+    cursor: pointer;
+  }
+
+  .ds-date-trigger:hover {
+    color: var(--ds-color-text-primary);
+  }
+
+  .ds-date-trigger:focus-visible {
+    outline: var(--ds-size-focus-ring-width) solid var(--ds-color-action-focus-ring);
+    outline-offset: calc(var(--ds-size-focus-ring-width) * -1);
+  }
+
+  .ds-date-trigger:disabled {
+    color: var(--ds-color-text-disabled);
+    cursor: default;
+  }
+
+  .ds-date-trigger svg {
+    width: var(--ds-space-5);
+    height: var(--ds-space-5);
+  }
+
+  .ds-date-popover {
+    z-index: var(--ds-z-index-overlay);
+    box-sizing: border-box;
+    max-width: var(--radix-popover-content-available-width);
+    max-height: var(--radix-popover-content-available-height);
+    padding: var(--ds-space-2);
+    border: 1px solid var(--ds-color-border-control);
+    border-radius: var(--ds-radius-md);
+    background-color: var(--ds-color-surface-default);
+    box-shadow: var(--ds-shadow-lg);
+    overflow: auto;
+  }
+}
