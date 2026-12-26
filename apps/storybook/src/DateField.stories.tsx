@@ -17,7 +17,7 @@ const meta = {
 } satisfies Meta;
 export default meta;
 
-// 何が間違いかはアプリが決める。正しく入れたら、アプリが error を渡すのをやめる
+// アプリが確かめるのは、空かどうかだけ。誤った日付の文は部品が出す
 function PublishedOn() {
   const [date, setDate] = useState<string | null>(null);
   return (
@@ -76,17 +76,20 @@ export const OpenCalendar: StoryObj = {
 export const InvalidDate: StoryObj = {
   name: '誤った日付',
   render: () => (
-    <Page title="DateField" lead="無い日付を打って、欄を離れた直後の状態です。">
+    <Page
+      title="DateField"
+      lead="無い日付を打って、欄を離れた直後の状態です。正しい日付に直すと消えます。"
+    >
       <div className="kd-form">
-        <DateField label="開始日" />
+        <PublishedOn />
       </div>
     </Page>
   ),
   play: async ({ canvas, userEvent }) => {
-    const input = canvas.getByRole('textbox', { name: '開始日' });
+    const input = canvas.getByRole('textbox', { name: '公開日' });
     await userEvent.type(input, '2026/2/30');
     await userEvent.tab();
-    await expect(input).toBeInvalid();
+    await expect(input).toHaveAccessibleDescription('日付を 2026/12/26 の形で入れてください');
     await expect(input).toHaveValue('2026/2/30');
   },
 };

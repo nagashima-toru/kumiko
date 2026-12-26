@@ -27,7 +27,7 @@ export interface DateFieldProps extends FieldProps, InputProps {
   max?: string;
   /** カレンダーの週の始まり。`0` は日曜、`1` は月曜 */
   weekStartsOn?: 0 | 1;
-  /** 無い日付や、選べる範囲の外の日付を打ったときの文。渡さなければ、部品が文を出す */
+  /** 無い日付や、選べる範囲の外の日付を打ったときの文。渡さなければ、部品が文を出す。`error` より先に出す */
   invalidText?: string;
 }
 
@@ -69,7 +69,9 @@ export const DateField = forwardRef<HTMLInputElement, DateFieldProps>(
     const [open, setOpen] = useState(false);
     const inputRef = useRef<HTMLInputElement>(null);
     useImperativeHandle(ref, () => inputRef.current!, []);
-    const { field, control: input } = useField({ ...rest, error: problem || rest.error });
+    // 文字を打ち始めたら、アプリの error（「入れてください」など）は当てはまらないので出さない
+    const error = text?.trim() ? problem : rest.error;
+    const { field, control: input } = useField({ ...rest, error });
 
     const commit = (next: string | null) => {
       if (next === current) return;

@@ -87,6 +87,7 @@ Storybook の公式の skills（`.claude/skills/`・`.agents/skills/`）を使�
 - `/ui-review` で部品から story を探すときは、`packages/react/dist/` の `.js` のパスを渡す（`src` のパスでは story が見つからない）
 - skills の手順がこの文書とぶつかるときは、この文書を優先する。story の説明とコメントは日本語で書き、色や余白の生の値を書かずにトークンを使い、「アクセシビリティ」の基準を守る
 - story の形は、skills の決まりでなく kumiko の今の story に合わせる。`title` は「部品/〇〇」と書き、状態は 1 つのページに並べる。操作のあとの状態は、`play` のある story を別に足す
+- 見本は、触ったときにアプリと同じように動く形にする。エラーの見本は `error` を固定で渡さず、正しく入れたら消え、消したらまた出るようにする（固定だと、触った人には部品の不具合に見える）。作ったら、ブラウザで実際に操作して確かめる
 - `/test-stories` と `/storybook-setup` は使わない（どちらも story のテストに Vitest の addon が要るが、入れていない）
 - `play` のある story を足すときと、その部品を変えるときは、Storybook で開いて `play` が成功することを確かめる（`pnpm check` と CI は `play` を実行しない）
 - skills の手順書と `skills-lock.json` は生成物。手で直さない（Prettier の対象からも外している）

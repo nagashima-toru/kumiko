@@ -18,7 +18,7 @@ function Amount() {
       required
       value={amount}
       onChange={(e) => setAmount(e.target.value)}
-      error={!/^\d+$/.test(amount) && '数字で入れてください。'}
+      error={!/^\d+$/.test(amount.normalize('NFKC')) && '数字で入れてください。'}
     />
   );
 }
