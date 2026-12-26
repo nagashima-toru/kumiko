@@ -2,11 +2,13 @@
 
 kumiko デザインシステムの React の部品です。色・余白・文字は `@kumiko-ds/tokens` の semantic のトークンだけで作ります。
 
-> 準備中です。npm にはまだ公開していません。
-
 ## 使い方
 
-`@kumiko-ds/tokens`・`react`・`react-dom`（18 か 19）は peer の依存です。アプリで入れてください。
+```sh
+npm install --save-prefix='~' @kumiko-ds/react @kumiko-ds/tokens
+```
+
+`package.json` に `~0.0.1` の形（0.0.x の更新を受け取る）で入ったことを確かめてください。`--save-prefix` を付けないと `^` になり、その版に固定されます。`@kumiko-ds/tokens`・`react`・`react-dom`（18 か 19）は peer の依存です。
 
 見た目は素の CSS で配ります。アプリの CSS で、トークンの後に `styles.css` を読み込みます。
 

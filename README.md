@@ -2,9 +2,9 @@
 
 複数の Web アプリで共通に使うデザインシステム。デザイントークンと React の部品を、npm の公開パッケージとして配ります。各アプリは依存として取り込み、コピーはしません。
 
-> フェーズ1（トークン）の段階です。`@kumiko-ds/tokens` 、アプリ向けの lint の共有設定 `@kumiko-ds/lint-config`、デザインガイド `@kumiko-ds/docs` は npm に公開しています（0.x）。部品（`@kumiko-ds/react`）はまだなく、公開もしていません。
+> トークン `@kumiko-ds/tokens`、React の部品 `@kumiko-ds/react`、アプリ向けの lint の共有設定 `@kumiko-ds/lint-config`、デザインガイド `@kumiko-ds/docs` を npm に公開しています（0.x）。
 
-**Storybook（ガイドとトークンの見本）: https://nagashima-toru.github.io/kumiko/**
+**Storybook（ガイド・トークン・部品の見本）: https://nagashima-toru.github.io/kumiko/**
 
 ## ガイドの読み方
 
@@ -27,7 +27,7 @@ kumiko は、日本の木工の技法「組子（くみこ）」から取った�
 | パッケージ               | 場所                   | 内容                                                         |
 | ------------------------ | ---------------------- | ------------------------------------------------------------ |
 | `@kumiko-ds/tokens`      | `packages/tokens`      | デザイントークン（CSS 変数・Tailwind CSS v4 のテーマ・定数） |
-| `@kumiko-ds/react`       | `packages/react`       | React の部品（今は空の骨組み）                               |
+| `@kumiko-ds/react`       | `packages/react`       | React の部品（ボタン・ダイアログ・入力の部品）               |
 | `@kumiko-ds/lint-config` | `packages/lint-config` | アプリ向けの lint の共有設定（stylelint・ESLint）            |
 | `@kumiko-ds/docs`        | `packages/docs`        | デザインガイド（`docs/` の Markdown）                        |
 
@@ -47,6 +47,8 @@ pnpm add @kumiko-ds/tokens
 @import '@kumiko-ds/tokens/theme.css'; /* 置き換えが済んだら theme-strict.css に替える */
 @import '@kumiko-ds/tokens/base.css';
 ```
+
+React の部品も使うときは、`@kumiko-ds/react` を足して `styles.css` を最後に読み込みます（[docs/adopting.md](./docs/adopting.md#部品を使う)）。
 
 - `tokens.css`: CSS 変数（`--ds-color-action-primary-hover` など）。`html` に `data-theme="dark"` を付けると dark の値に替わる（[docs/adopting.md](./docs/adopting.md#dark-テーマ)）
 - `theme.css`: CSS 変数を Tailwind の色・余白などとして登録（`bg-action-primary-default`、`p-inset-md` など）。Tailwind の既定の色は残すので、置き換えの途中でも画面は崩れません

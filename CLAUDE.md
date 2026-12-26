@@ -7,7 +7,7 @@
 
 - pnpm workspaces のモノレポ（Node は LTS）
 - `@kumiko-ds/tokens`（`packages/tokens`）: デザイントークン。依存なし
-- `@kumiko-ds/react`（`packages/react`）: React の部品。tokens・react・react-dom を peer に持つ（アプリが版を固定できるようにするため。開発用には devDependencies にも置く）
+- `@kumiko-ds/react`（`packages/react`）: React の部品。tokens・react・react-dom を peer に持つ（アプリが版を固定できるようにするため。開発用には devDependencies にも置く）。npm に公開済み
 - `@kumiko-ds/lint-config`（`packages/lint-config`）: アプリ向けの lint の共有設定。stylelint の規則 `kumiko/no-primitive-var`（CSS の primitive の CSS 変数の直接参照を検出）と、ESLint の規則 `kumiko/no-raw-color-class`（JSX のクラス名の Tailwind の既定の色・任意値の色・任意値の primitive を検出。Tailwind の色の名前を禁止の一覧にし、semantic とアプリの色は自然に通す）。tokens を peer に、eslint と stylelint を任意の peer に持つ。primitive の名前の一覧は tokens の配布物（`primitiveNames`）から読む。ソースは JS（JSDoc で型を書き、tsc で `dist` に出す）。npm に公開済み
 - `@kumiko-ds/docs`（`packages/docs`）: デザインガイドを使う側のリポジトリから読めるように配る。正本は `docs/` の Markdown で、build で `dist` に写す（`packages/docs` に本文を書かない）。`docs/` の直下の `.md` はすべて配られる。ガイドの外を指す相対リンクは build が GitHub の URL に替え、リンク切れ（ファイル・見出し）と、扱えない書き方（相対パスの画像・参照形式のリンク・HTML のリンクと画像）は build とテストで止まる。npm に公開済み。`docs/` か `packages/docs/README.md` を変える PR には `@kumiko-ds/docs` の changeset を足す（`docs/` はパッケージの外にあり、changesets は変更に気づかない。忘れると PR の `docs-changeset` の検査が落ちる。`pnpm check` には含まない。npm に出さなくてよい誤字の直しなどは、PR にラベル `no-docs-release` を付けて通す。空の changeset は使わない。main に空のものだけが残ると、`release.yml` が公開を飛ばすため）。Storybook のサイト（`apps/storybook`）にも、ページ（「ガイド」）と Markdown（`/guides/*.md`）で載せる。ガイドを足したら `apps/storybook/public/llms.txt` とガイドのページにも足す（漏れはテストで検出）
 - スコープ `@kumiko-ds` で npm に公開済み（`@kumiko-ds/tokens`）。スコープはこれで確定（変えるとアプリの依存と import の書き換えが要るため、変えない）。名前は文書やコードに散らさない
@@ -69,10 +69,9 @@ pnpm format     # prettier --write
 - 依存の更新は Dependabot の PR（`.github/dependabot.yml`）で受ける。Dependabot の PR には changeset が付かない。開発用の依存（devDependencies）だけの更新なら changeset は要らない。それ以外の更新（パッケージの dependencies・peer の範囲を変えるとき）は、マージ直前の最後の手順として Dependabot のブランチへ `pnpm changeset` を足す（Dependabot が rebase・recreate するとブランチが作り直され、足した changeset が消えるので、その後は足し直す）。major の更新はグループに入れず 1 件ずつの PR で受け、変更点（入力名など）を確かめてからマージする。アクションは SHA で固定し、行末に版のコメントを付ける
 - 各パッケージの `package.json` の `files` は `dist` のみ（tokens は中間ファイルの `dist/tokens.ts` を除く）
 - `typecheck` は先に tokens と react を build する（react と Storybook が `dist` の型を参照しても、clone 直後に落ちないため）
-- 公開は GitHub Actions の `release.yml` から。main への push で changeset があれば「バージョン更新 PR」を作り、それをマージすると `@kumiko-ds/tokens`・`@kumiko-ds/lint-config`・`@kumiko-ds/docs` のうち、版が上がったものを公開する（版はパッケージごとに独立）。`@kumiko-ds/react` は `private`（フェーズ3まで公開しない）。react だけの changeset は作らず、公開するパッケージと同じ changeset にも入れない（changesets が混在を拒むため）
-- 公開の認証は npm の Trusted Publishing（OIDC）。トークンは使わない（`NPM_TOKEN` は置かない）。npm の各パッケージ（`@kumiko-ds/tokens`・`@kumiko-ds/lint-config`・`@kumiko-ds/docs`）の設定に、このリポジトリと `release.yml` を Trusted Publisher として登録してある。パッケージを新しく公開するときは、npm に一度手元から公開してパッケージを作り（Trusted Publisher はパッケージが無いと登録できない。手元では provenance を作れないので、`publishConfig.provenance` を一時的に外す）、Trusted Publisher を登録してから `release.yml` で公開する。ワークフローのファイル名を変えると公開できなくなるので、変えるときは npm の登録も直す。npm CLI 11.5.1 以上が要る（release.yml が確かめる）。provenance は常に付ける
+- 公開は GitHub Actions の `release.yml` から。main への push で changeset があれば「バージョン更新 PR」を作り、それをマージすると `@kumiko-ds/tokens`・`@kumiko-ds/react`・`@kumiko-ds/lint-config`・`@kumiko-ds/docs` のうち、版が上がったものを公開する（版はパッケージごとに独立）
+- 公開の認証は npm の Trusted Publishing（OIDC）。トークンは使わない（`NPM_TOKEN` は置かない）。npm の各パッケージ（`@kumiko-ds/tokens`・`@kumiko-ds/react`・`@kumiko-ds/lint-config`・`@kumiko-ds/docs`）の設定に、このリポジトリと `release.yml` を Trusted Publisher として登録してある。パッケージを新しく公開するときは、npm に一度手元から公開してパッケージを作り（Trusted Publisher はパッケージが無いと登録できない。手元では provenance を作れないので、`publishConfig.provenance` を一時的に外す）、Trusted Publisher を登録してから `release.yml` で公開する。ワークフローのファイル名を変えると公開できなくなるので、変えるときは npm の登録も直す。npm CLI 11.5.1 以上が要る（release.yml が確かめる）。provenance は常に付ける
 - `release.yml` が作るバージョン更新 PR は `GITHUB_TOKEN` 由来のため CI が走らない。main のブランチ保護で `ci` を必須にするときは GitHub App のトークンに切り替える。また「Actions による PR 作成を許可」の設定がリポジトリに要る
-- Storybook（GitHub Pages）・部品（Button など）・Radix UI はフェーズ3で作る
 
 ## Storybook の skills
 
