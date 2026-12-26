@@ -31,7 +31,7 @@ kumiko は、日本の木工の技法「組子（くみこ）」から取った�
 | `@kumiko-ds/lint-config` | `packages/lint-config` | アプリ向けの lint の共有設定（stylelint・ESLint）            |
 | `@kumiko-ds/docs`        | `packages/docs`        | デザインガイド（`docs/` の Markdown）                        |
 
-1.0.0 までは、機能追加も修正も patch（0.0.x）で出し、互換を壊す変更だけ minor（0.x.0）を上げます。アプリは `~0.0.4`（0.0.x の更新を受け取り、0.1.0 は受け取らない）で取り込んでください。`pnpm add` の既定の `^0.0.4` では 0.0.4 に固定されます。minor を上げるときは [CHANGELOG](packages/tokens/CHANGELOG.md) の「壊れる点と移り方」を確かめてください。
+1.0.0 までは、機能追加も修正も patch（0.0.x）で出し、互換を壊す変更だけ minor（0.x.0）を上げます。アプリは `~0.0.4`（0.0.x の更新を受け取り、0.1.0 は受け取らない）で取り込んでください。`pnpm add` の既定の `^0.0.4` では 0.0.4 に固定されます。minor を上げるときは、使っているパッケージの CHANGELOG（[tokens](packages/tokens/CHANGELOG.md) など。各パッケージのフォルダにあります）の「壊れる点と移り方」を確かめてください。
 
 ## 使い方（Tailwind CSS v4 前提）
 
