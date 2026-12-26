@@ -1,0 +1,65 @@
+@layer components {
+  /* 欄と同じ幅で、画面に収まる高さまで。続きがあると分かるよう、最後の候補を半分だけ見せる */
+  .ds-combobox-list {
+    z-index: var(--ds-z-index-overlay);
+    box-sizing: border-box;
+    width: var(--radix-popover-trigger-width);
+    max-height: min(
+      calc(var(--radix-popover-content-available-height, 100vh) - var(--ds-space-1) * 2),
+      calc(var(--ds-size-target-default) * 6.5)
+    );
+    margin: var(--ds-space-1) 0;
+    padding: 0;
+    border: 1px solid var(--ds-color-border-control);
+    border-radius: var(--ds-radius-md);
+    font-size: var(--ds-font-size-base);
+    line-height: var(--ds-line-height-body);
+    list-style: none;
+    color: var(--ds-color-text-primary);
+    background-color: var(--ds-color-surface-default);
+    box-shadow: var(--ds-shadow-lg);
+    overflow-y: auto;
+  }
+
+  .ds-combobox-option,
+  .ds-combobox-empty {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--ds-space-2);
+    box-sizing: border-box;
+    min-height: var(--ds-size-target-default);
+    padding: var(--ds-space-2) var(--ds-space-3);
+    overflow-wrap: anywhere;
+    cursor: pointer;
+  }
+
+  .ds-combobox-empty {
+    color: var(--ds-color-text-secondary);
+    cursor: default;
+  }
+
+  /* 背景の差は小さいので、今いる候補は枠でも示す。ハイコントラストでは枠だけが残る */
+  .ds-combobox-option[data-highlighted] {
+    outline: var(--ds-size-focus-ring-width) solid var(--ds-color-action-focus-ring);
+    outline-offset: calc(var(--ds-size-focus-ring-width) * -1);
+    background-color: var(--ds-color-surface-subtle);
+  }
+
+  .ds-combobox-option[aria-disabled='true'] {
+    color: var(--ds-color-text-disabled);
+    cursor: default;
+  }
+
+  .ds-combobox-option svg {
+    flex: none;
+    width: var(--ds-space-5);
+    height: var(--ds-space-5);
+    color: var(--ds-color-action-selected-text);
+    forced-color-adjust: auto; /* ハイコントラストで、印の色も文字の色に替わるようにする */
+  }
+
+  .ds-combobox-option[aria-selected='false'] svg {
+    visibility: hidden;
+  }
+}
