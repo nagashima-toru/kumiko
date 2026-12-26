@@ -42,9 +42,12 @@
   .ds-choice-box > * {
     grid-area: 1 / 1;
     box-sizing: border-box;
+    width: var(--ds-space-5);
+    height: var(--ds-space-5);
   }
 
   .ds-choice-box svg {
+    color: var(--ds-color-text-inverse);
     forced-color-adjust: auto; /* ハイコントラストで、印の色も文字の色に替わるようにする */
     pointer-events: none;
   }
@@ -57,7 +60,8 @@
     cursor: inherit;
   }
 
-  .ds-choice-input:is(:checked, :indeterminate) {
+  /* どれも選んでいないラジオも :indeterminate になるので、チェックボックスだけを塗る */
+  .ds-choice-input:is(:checked, :where([type='checkbox']):indeterminate) {
     border-color: var(--ds-color-action-primary-default);
     background-color: var(--ds-color-action-primary-default);
   }
@@ -75,5 +79,9 @@
   .ds-choice-input:disabled {
     border-color: var(--ds-color-border-control);
     background-color: var(--ds-color-surface-subtle);
+  }
+
+  .ds-choice-input:disabled + svg {
+    color: var(--ds-color-text-disabled);
   }
 }

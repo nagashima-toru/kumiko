@@ -1,20 +1,6 @@
 @layer components {
-  .ds-checkbox-input,
-  .ds-checkbox-input + svg {
-    width: var(--ds-space-5);
-    height: var(--ds-space-5);
-  }
-
   .ds-checkbox-input {
     border-radius: var(--ds-radius-sm);
-  }
-
-  .ds-checkbox-input + svg {
-    color: var(--ds-color-text-inverse);
-  }
-
-  .ds-checkbox-input:disabled + svg {
-    color: var(--ds-color-text-disabled);
   }
 
   /* 1 つめの線がチェック、2 つめが横線（一部だけ） */
