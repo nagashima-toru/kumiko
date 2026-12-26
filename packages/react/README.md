@@ -72,6 +72,28 @@ kumiko デザインシステムの React の部品です。色・余白・文字
 - `Select` の候補は `option` を子に渡します。「選んでください」は、値が空の `option` で作ります。`required` なら、選ばないまま送信できません
 - `Select` は 1 つを選ぶ欄です。`multiple` と `size` は渡せません
 
+## Combobox
+
+```tsx
+<Combobox
+  label="担当"
+  options={[
+    { value: 'a1', label: '山田' },
+    { value: 'b2', label: '佐藤' },
+  ]}
+  value={member}
+  onValueChange={setMember}
+/>
+```
+
+- 候補が多く、`Select` では探しにくいときに使います。5 個くらいまでなら `RadioGroup`、それより多くて一目で探せるなら `Select` を使います
+- 候補は `options` に全部渡します。絞り込みは `label` に入れた文字を含むかで行い、大文字と小文字、全角と半角は区別しません
+- `value` は選んでいる候補の値です。選んでいないときは `null` です。候補に無い文字は決められず、欄を離れると元の選択に戻ります
+- 当てはまる候補が無いときの文は `emptyText` で変えられます
+- ラベル・補足・エラー・必須の props は `TextField` と同じです。残りの props と `ref` は `input` に渡ります
+- `name` を渡すと、フォームで候補の `value` を送ります。フォームのリセットでは選択は戻りません。戻すときは `value` で変えます
+- `Dialog` の中でもそのまま使えます。一覧は面の端で切れず、Esc は一覧だけを閉じます
+
 ## FileField
 
 ```tsx
@@ -156,6 +178,6 @@ kumiko デザインシステムの React の部品です。色・余白・文字
 - `DialogFooter` のボタンは右寄せです。主操作は最後に書いて、一番右に置きます
 - 開くと右上の閉じるボタンにフォーカスが移ります。入力欄から始めたいときは、その欄に `autoFocus` を付けます
 - 中に重ねて出す一覧（入力の候補など）は、`DialogBody` に入れると端で切れることがあります。`DialogBody` の外でも、面からはみ出す分は切れます。切れるときは、一覧を `body` の直下に出します（portal）
-- 中の部品が Esc を使うとき（候補の一覧を閉じるなど）、`stopPropagation` ではダイアログが閉じるのを止められません。`DialogContent` に `onEscapeKeyDown={(event) => listOpen && event.preventDefault()}` のように渡して止めます
+- 自前の部品が Esc を使うとき（候補の一覧を閉じるなど。`Combobox` では要りません）、`stopPropagation` ではダイアログが閉じるのを止められません。`DialogContent` に `onEscapeKeyDown={(event) => listOpen && event.preventDefault()}` のように渡して止めます
 
 ライセンスは MIT です。
