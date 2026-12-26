@@ -2,6 +2,7 @@
 export * from './Button.js';
 export * from './Checkbox.js';
 export * from './Combobox.js';
+export * from './DateField.js';
 export * from './Dialog.js';
 export * from './FileField.js';
 export * from './RadioGroup.js';
