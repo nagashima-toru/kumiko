@@ -76,7 +76,7 @@ pnpm format     # prettier --write
 
 ## Storybook の skills（試用中）
 
-Storybook の公式の skills（`.claude/skills/`・`.agents/skills/`）を試している（続けて使うかは #97 で決める）。部品と story を変えるときは使う。トークンや文書だけの変更では使わなくてよい。
+Storybook の公式の skills（`.claude/skills/`・`.agents/skills/`）を試している（続けて使うかは、#97 の「マージ後に確かめること」の基準でオーナーが決める）。部品と story を変えるときは使う。トークンや文書だけの変更では使わなくてよい。
 
 1. `/component-docs`: ファイルを直す前に、今ある部品と props・使い方を引く
 2. `/write-stories`: 作った部品・変えた部品の story を書く
@@ -86,5 +86,7 @@ Storybook の公式の skills（`.claude/skills/`・`.agents/skills/`）を試�
 - `/component-docs` の前と、部品を変えたあと（`/ui-review` の前）に `pnpm --filter @kumiko-ds/tokens --filter @kumiko-ds/react build` を実行する。Storybook は部品を `packages/react/dist` から読むので、build していないとエラーも出ずに props が抜け、変えたあとは古い props と見た目が出る
 - `/ui-review` で部品から story を探すときは、`packages/react/dist/` の `.js` のパスを渡す（`src` のパスでは story が見つからない）
 - skills の手順がこの文書とぶつかるときは、この文書を優先する。story の説明とコメントは日本語で書き、色や余白の生の値を書かずにトークンを使い、「アクセシビリティ」の基準を守る
-- `/test-stories` は使わない（要る Vitest の addon を入れていない）
-- skills の手順書と `skills-lock.json` は生成物。手で直さない
+- `/test-stories` と `/storybook-setup` は使わない（どちらも story のテストに Vitest の addon が要るが、入れていない）
+- `play` のある story を足すときと、その部品を変えるときは、Storybook で開いて `play` が成功することを確かめる（`pnpm check` と CI は `play` を実行しない）
+- skills の手順書と `skills-lock.json` は生成物。手で直さない（Prettier の対象からも外している）
+- skills を入れ直すときと Storybook を更新するときは、`AGENTS.md` に公式の英語の節が足されていないかを差分で見て、足されていたら消す（`AGENTS.md` はこの文書への案内だけにする）
