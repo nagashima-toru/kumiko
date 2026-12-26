@@ -2,18 +2,20 @@
 
 kumiko デザインシステムの React の部品です。色・余白・文字は `@kumiko-ds/tokens` の semantic のトークンだけで作ります。
 
-> 準備中です。npm にはまだ公開していません。
-
 ## 使い方
 
-`@kumiko-ds/tokens`・`react`・`react-dom`（18 か 19）は peer の依存です。アプリで入れてください。
+```sh
+npm install --save-prefix='~' @kumiko-ds/react @kumiko-ds/tokens
+```
+
+`package.json` に `~0.0.1` の形（0.0.x の更新を受け取る）で入ったことを確かめてください。`--save-prefix` を付けないと `^` になり、その版に固定されます。`@kumiko-ds/tokens`・`react`・`react-dom`（18 か 19）は peer の依存です。版を上げるときも、上のコマンドで `@kumiko-ds/tokens` と一緒に上げてください。
 
 見た目は素の CSS で配ります。アプリの CSS で、トークンの後に `styles.css` を読み込みます。
 
 ```css
 @import 'tailwindcss'; /* Tailwind CSS v4 を使うアプリだけ */
 @import '@kumiko-ds/tokens/tokens.css';
-@import '@kumiko-ds/tokens/theme.css'; /* Tailwind CSS v4 を使うアプリだけ */
+@import '@kumiko-ds/tokens/theme.css'; /* Tailwind CSS v4 を使うアプリだけ。theme-strict.css に替えたアプリはそちら */
 @import '@kumiko-ds/tokens/base.css';
 @import '@kumiko-ds/react/styles.css';
 ```
