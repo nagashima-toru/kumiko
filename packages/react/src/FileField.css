@@ -1,0 +1,36 @@
+@layer components {
+  /* 左右の余白をそろえ、ボタンを欄の高さの中央に置く */
+  .ds-file-control {
+    padding: var(--ds-space-1-5);
+    font-size: var(--ds-font-size-sm);
+    line-height: var(--ds-line-height-sm);
+    cursor: pointer;
+  }
+
+  .ds-file-control::file-selector-button {
+    box-sizing: border-box;
+    margin: 0;
+    margin-inline-end: var(--ds-space-3);
+    padding: var(--ds-space-1) var(--ds-space-3);
+    border: 1px solid var(--ds-color-border-control);
+    border-radius: var(--ds-radius-sm);
+    font: inherit;
+    font-weight: var(--ds-font-weight-medium);
+    color: var(--ds-color-text-strong);
+    background-color: var(--ds-color-surface-default);
+    cursor: inherit;
+  }
+
+  .ds-file-control:hover::file-selector-button {
+    background-color: var(--ds-color-surface-canvas);
+  }
+
+  .ds-file-control:disabled {
+    cursor: default;
+  }
+
+  .ds-file-control:disabled::file-selector-button {
+    color: var(--ds-color-text-disabled);
+    background-color: var(--ds-color-surface-subtle);
+  }
+}

@@ -72,6 +72,17 @@ kumiko デザインシステムの React の部品です。色・余白・文字
 - `Select` の候補は `option` を子に渡します。「選んでください」は、値が空の `option` で作ります。`required` なら、選ばないまま送信できません
 - `Select` は 1 つを選ぶ欄です。`multiple` と `size` は渡せません
 
+## FileField
+
+```tsx
+<FileField label="添付" hint="10MB まで" accept=".pdf" onChange={(e) => setFiles(e.target.files)} />
+```
+
+- ラベル・補足・エラー・必須の props は `TextField` と同じです。残りの props と `ref` は `input` に渡ります
+- ボタンの文字と「選んでいない」の表示は、使う人のブラウザの言語で出ます
+- `accept` は、選ぶときの目安です。違う種類も選べるので、種類と大きさはアプリが確かめます
+- 選んだファイルは `value` では渡せません。取り消すときは、`ref` の `value` を空の文字にします
+
 ## Checkbox
 
 ```tsx
