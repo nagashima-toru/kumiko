@@ -1,0 +1,92 @@
+@layer components {
+  /* 日の 1 つを 44px 角にし、狭い画面では横だけ縮める */
+  .ds-calendar {
+    width: calc(var(--ds-size-target-default) * 7);
+    max-width: 100%;
+    font-size: var(--ds-font-size-sm);
+    color: var(--ds-color-text-primary);
+  }
+
+  .ds-calendar-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-weight: var(--ds-font-weight-semibold);
+  }
+
+  .ds-calendar table {
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
+  }
+
+  .ds-calendar :is(th, td) {
+    padding: 0;
+    text-align: center;
+  }
+
+  .ds-calendar th {
+    padding-block: var(--ds-space-1);
+    font-weight: var(--ds-font-weight-medium);
+    color: var(--ds-color-text-secondary);
+  }
+
+  .ds-calendar button {
+    box-sizing: border-box;
+    width: 100%;
+    height: var(--ds-size-target-default);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--ds-radius-sm);
+    font: inherit;
+    color: inherit;
+    background-color: transparent;
+    cursor: pointer;
+  }
+
+  .ds-calendar .ds-calendar-move {
+    display: grid;
+    place-items: center;
+    width: var(--ds-size-target-default);
+    color: var(--ds-color-text-secondary);
+  }
+
+  .ds-calendar-move svg {
+    width: var(--ds-space-5);
+    height: var(--ds-space-5);
+  }
+
+  .ds-calendar button:hover {
+    background-color: var(--ds-color-surface-subtle);
+  }
+
+  .ds-calendar button:focus-visible {
+    outline: var(--ds-size-focus-ring-width) solid var(--ds-color-action-focus-ring);
+    outline-offset: var(--ds-size-focus-ring-offset); /* 選んだ日の塗りと重ねない */
+  }
+
+  /* 今日は、色でなく下線と太さで示す */
+  .ds-calendar-day[aria-current='date'] {
+    font-weight: var(--ds-font-weight-semibold);
+    text-decoration: underline;
+  }
+
+  .ds-calendar [aria-selected='true'] .ds-calendar-day {
+    border: var(--ds-size-focus-ring-width) solid var(--ds-color-border-control);
+    font-weight: var(--ds-font-weight-semibold);
+  }
+
+  /* 線は塗りに隠れるが、塗りの消えるハイコントラストでは枠として見える */
+  .ds-calendar [aria-selected='true'] .ds-calendar-day:enabled {
+    border-color: transparent;
+    color: var(--ds-color-text-inverse);
+    background-color: var(--ds-color-action-primary-default);
+  }
+
+  .ds-calendar button:is(:disabled, [aria-disabled='true']) {
+    color: var(--ds-color-text-disabled);
+    background-color: transparent;
+    cursor: default;
+  }
+}
