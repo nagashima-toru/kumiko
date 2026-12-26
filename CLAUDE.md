@@ -74,11 +74,11 @@ pnpm format     # prettier --write
 - `release.yml` が作るバージョン更新 PR は `GITHUB_TOKEN` 由来のため CI が走らない。main のブランチ保護で `ci` を必須にするときは GitHub App のトークンに切り替える。また「Actions による PR 作成を許可」の設定がリポジトリに要る
 - Storybook（GitHub Pages）・部品（Button など）・Radix UI はフェーズ3で作る
 
-## Storybook の skills（試用中）
+## Storybook の skills
 
-Storybook の公式の skills（`.claude/skills/`・`.agents/skills/`）を試している（続けて使うかは #99 で決める。部品の PR には #99 の確認ポイントを書く）。部品と story を変えるときは使う。トークンや文書だけの変更では使わなくてよい。
+Storybook の公式の skills（`.claude/skills/`・`.agents/skills/`）を使う（#99 で、部品 3 件に使った結果を見て決めた）。使うのは、部品と story を変えるとき。トークンや文書だけの変更では使わなくてよい。
 
-1. `/component-docs`: ファイルを直す前に、今ある部品と props・使い方を引く
+1. `/component-docs`: ほかの部品を中で使うときだけ、ファイルを直す前に、その部品の props・使い方を引く（部品そのものを直すときは、ソースを読む）
 2. `/write-stories`: 作った部品・変えた部品の story を書く
 3. 見た目が変わったら、`/ui-review` で変えた部品を Storybook で見られることを報告に書く
 
@@ -86,6 +86,7 @@ Storybook の公式の skills（`.claude/skills/`・`.agents/skills/`）を試�
 - `/component-docs` の前と、部品を変えたあと（`/ui-review` の前）に `pnpm --filter @kumiko-ds/tokens --filter @kumiko-ds/react build` を実行する。Storybook は部品を `packages/react/dist` から読むので、build していないとエラーも出ずに props が抜け、変えたあとは古い props と見た目が出る
 - `/ui-review` で部品から story を探すときは、`packages/react/dist/` の `.js` のパスを渡す（`src` のパスでは story が見つからない）
 - skills の手順がこの文書とぶつかるときは、この文書を優先する。story の説明とコメントは日本語で書き、色や余白の生の値を書かずにトークンを使い、「アクセシビリティ」の基準を守る
+- story の形は、skills の決まりでなく kumiko の今の story に合わせる。`title` は「部品/〇〇」と書き、状態は 1 つのページに並べる。操作のあとの状態は、`play` のある story を別に足す
 - `/test-stories` と `/storybook-setup` は使わない（どちらも story のテストに Vitest の addon が要るが、入れていない）
 - `play` のある story を足すときと、その部品を変えるときは、Storybook で開いて `play` が成功することを確かめる（`pnpm check` と CI は `play` を実行しない）
 - skills の手順書と `skills-lock.json` は生成物。手で直さない（Prettier の対象からも外している）
