@@ -55,8 +55,8 @@ export function Field({ children, group, ...field }: FieldLayoutProps) {
   const labelId = `${field.id}-label`;
   return (
     <div
-      {...group}
       aria-labelledby={group && labelId}
+      {...group}
       className={classNames('ds-field', field.className)}
     >
       <div className={hidden && !field.requiredLabel ? hidden : 'ds-field-label'}>

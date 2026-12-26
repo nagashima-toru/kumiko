@@ -96,6 +96,8 @@ kumiko デザインシステムの React の部品です。色・余白・文字
 - 2〜5 個くらいの候補から 1 つを選ばせます。候補が多いときは `Select` を使います
 - ラベル・補足・エラー・必須の props は `TextField` と同じです。候補は縦に並びます
 - 最初から選んでおくときは `value` か `defaultValue` を渡します。`Radio` に `checked` や `name` は渡せません
+- フォームで送るときは `name` を渡します。渡さないと、自動で作った名前で送られます
+- エラーのときにフォーカスを移す先は、`RadioGroup` でなく最初の `Radio` の `ref` です
 - `disabled` は `RadioGroup` に付けるとすべて、`Radio` に付けるとその候補だけを無効にします
 - `RadioGroup` の `className`・残りの props・`ref` は一番外の要素に渡ります。`Radio` は、`className` が一番外の要素に、残りの props と `ref` が `input` に渡ります
 

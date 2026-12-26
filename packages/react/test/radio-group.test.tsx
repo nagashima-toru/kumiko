@@ -52,12 +52,13 @@ it('RadioGroup の disabled は、すべての候補に効く', () => {
 it('ref・残りの props・className が、それぞれの要素に渡る', () => {
   const [group, radio] = [createRef<HTMLDivElement>(), createRef<HTMLInputElement>()];
   const { container } = render(
-    <RadioGroup ref={group} label="頻度" name="freq" data-app="a" className="app">
+    <RadioGroup ref={group} label="頻度" name="freq" data-app="a" className="app" aria-required>
       <Radio ref={radio} value="now" label="すぐに" data-app="b" className="item" />
     </RadioGroup>,
   );
   expect(group.current).toBe(container.firstElementChild);
   expect([group.current!.className, group.current!.dataset.app]).toEqual(['ds-field app', 'a']);
+  expect(group.current!.getAttribute('aria-required')).toBe('true');
   expect([radio.current!.name, radio.current!.dataset.app]).toEqual(['freq', 'b']);
   expect(radio.current!.closest('label')!.className).toBe('ds-choice item');
 });

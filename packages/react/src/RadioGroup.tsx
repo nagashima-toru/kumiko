@@ -40,11 +40,11 @@ export const RadioGroup = forwardRef<HTMLDivElement, RadioGroupProps>(
       <Field
         {...field}
         group={{
+          'aria-required': required,
+          'aria-disabled': disabled,
           ...rest,
           ref,
           role: 'radiogroup',
-          'aria-required': required,
-          'aria-disabled': disabled,
         }}
       >
         <GroupContext.Provider value={group}>{children}</GroupContext.Provider>
