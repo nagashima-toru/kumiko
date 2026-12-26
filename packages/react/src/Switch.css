@@ -9,10 +9,10 @@
 
   /* つまみ。溝の端との間は space-1 */
   .ds-switch-input + svg {
-    justify-self: start;
+    justify-self: left; /* 動く向き（右）が固定なので、置く側も左に固定する */
     width: var(--ds-space-3);
     height: var(--ds-space-3);
-    margin-inline-start: var(--ds-space-1);
+    margin-left: var(--ds-space-1);
     color: var(--ds-color-border-control);
     transition-property: transform, color;
     transition-duration: var(--ds-motion-duration-fast);
