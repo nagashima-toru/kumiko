@@ -76,7 +76,7 @@ pnpm format     # prettier --write
 
 ## Storybook の skills（試用中）
 
-Storybook の公式の skills（`.claude/skills/`・`.agents/skills/`）を試している（続けて使うかは、#97 の「マージ後に確かめること」の基準でオーナーが決める）。部品と story を変えるときは使う。トークンや文書だけの変更では使わなくてよい。
+Storybook の公式の skills（`.claude/skills/`・`.agents/skills/`）を試している（続けて使うかは #99 で決める。部品の PR には #99 の確認ポイントを書く）。部品と story を変えるときは使う。トークンや文書だけの変更では使わなくてよい。
 
 1. `/component-docs`: ファイルを直す前に、今ある部品と props・使い方を引く
 2. `/write-stories`: 作った部品・変えた部品の story を書く
