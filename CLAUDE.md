@@ -67,6 +67,7 @@ pnpm format     # prettier --write
   - 1.0.0 までは、機能追加も修正も patch にする（0.0.x のまま上げる）。互換を壊す変更（トークンの削除・改名、値の意味の変更）だけ minor にし、changeset に壊れる点と移り方を書く
   - 1.0.0 を出した後は Semantic Versioning に従う（互換を壊す変更は major、機能追加は minor、修正は patch）。1.0.0 を出す時期はオーナーが決める
 - 依存の更新は Dependabot の PR（`.github/dependabot.yml`）で受ける。Dependabot の PR には changeset が付かない。開発用の依存（devDependencies）だけの更新なら changeset は要らない。それ以外の更新（パッケージの dependencies・peer の範囲を変えるとき）は、マージ直前の最後の手順として Dependabot のブランチへ `pnpm changeset` を足す（Dependabot が rebase・recreate するとブランチが作り直され、足した changeset が消えるので、その後は足し直す）。major の更新はグループに入れず 1 件ずつの PR で受け、変更点（入力名など）を確かめてからマージする。アクションは SHA で固定し、行末に版のコメントを付ける
+- 依存を足す・上げるときは、公開から数日（目安は 3 日）たった版を選ぶ（公開日は `npm view <名前> time` で見る）。乗っ取られた版を避けるためと、公開直後の版が入っていると、Dependabot の npm の更新がすべて止まるため。急ぐ理由があって新しい版を入れるときは、PR に公開日と理由を書く
 - 各パッケージの `package.json` の `files` は `dist` のみ（tokens は中間ファイルの `dist/tokens.ts` を除く）
 - `typecheck` は先に tokens と react を build する（react と Storybook が `dist` の型を参照しても、clone 直後に落ちないため）
 - 公開は GitHub Actions の `release.yml` から。main への push で changeset があれば「バージョン更新 PR」を作り、それをマージすると `@kumiko-ds/tokens`・`@kumiko-ds/react`・`@kumiko-ds/lint-config`・`@kumiko-ds/docs` のうち、版が上がったものを公開する（版はパッケージごとに独立）
