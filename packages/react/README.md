@@ -23,6 +23,22 @@ npm install --save-prefix='~' @kumiko-ds/react @kumiko-ds/tokens
 - 部品の見た目は `@layer components` に入っています。Tailwind のクラスや、レイヤーに入れないアプリの CSS が勝ちます
 - 部品のクラス名は `ds-` で始まります。アプリのクラス名には使わないでください
 
+## 部品と props を引く
+
+`@kumiko-ds/react/components.json` に、入れた版の部品と props の一覧があります。エージェントやスクリプトは、名前や props を推測せずにここから引いてください。
+
+```sh
+# 部品の名前と説明
+node -p "require('@kumiko-ds/react/components.json').components.map((c) => c.name + ': ' + c.description).join('\n')"
+# 1 つの部品の props
+node -p "JSON.stringify(require('@kumiko-ds/react/components.json').components.find((c) => c.name === 'Button'), null, 2)"
+```
+
+- `props` は部品が足した props です。型・必須・既定値・説明が入っています
+- `element` があれば、その HTML の要素の props も渡せます。`notAccepted` は、そのうち渡せないものです
+- `types` は、props に渡す値の形です（`ComboboxOption` など）
+- 使い分けと例は、下の部品ごとの節にあります
+
 ## Button
 
 ```tsx

@@ -5,20 +5,20 @@ kumiko を使うアプリで、画面を作る・直すエージェントが最�
 ## 進め方
 
 1. **型を選ぶ**: 下の「配置の要点」から合う型を探し、[画面の配置の型](./layout.md)のその節を読む
-2. **部品を選ぶ**: 下の「部品の使い分け」で選び、使い方と props を、入れた版の README で確かめる
+2. **部品を選ぶ**: 下の「部品の使い分け」で選び、使い方を入れた版の README で、props を `components.json` で確かめる
 3. **作る**: 「してはいけないこと」を守る
 
 ### 推測しない
 
 部品の名前・props・トークンの名前は、覚えている知識や、ほかのデザインシステムから推測しません。アプリに入っている版のファイルで確かめます。GitHub や Storybook にあるのは最新の版で、アプリに無いものが載っていることがあります。
 
-| 知りたいこと               | 見る所（アプリの `node_modules` の中）                    |
-| -------------------------- | --------------------------------------------------------- |
-| 部品の使い方と props       | `@kumiko-ds/react/README.md`                              |
-| props の型                 | `@kumiko-ds/react/dist/` の、部品の名前の `.d.ts`         |
-| トークンの名前（CSS 変数） | `@kumiko-ds/tokens/dist/tokens.css`                       |
-| トークンの Tailwind の名前 | `@kumiko-ds/tokens/dist/theme.css`                        |
-| どのトークンを使うか       | [移行表](./adopting.md#移行表tailwind-の既定の色--kumiko) |
+| 知りたいこと                                   | 見る所（アプリの `node_modules` の中）                    |
+| ---------------------------------------------- | --------------------------------------------------------- |
+| 部品の使い方と例                               | `@kumiko-ds/react/README.md`                              |
+| 部品の一覧、props の型・既定値、渡せない props | `@kumiko-ds/react/dist/components.json`                   |
+| トークンの名前（CSS 変数）                     | `@kumiko-ds/tokens/dist/tokens.css`                       |
+| トークンの Tailwind の名前                     | `@kumiko-ds/tokens/dist/theme.css`                        |
+| どのトークンを使うか                           | [移行表](./adopting.md#移行表tailwind-の既定の色--kumiko) |
 
 探しても無いものは、無いものとして扱います。似た名前を作らず、[kumiko で対応するか、アプリで対応するか](./adopting.md#kumiko-で対応するかアプリで対応するか)に従ってアプリの中に作り、そのことを報告に書きます。
 

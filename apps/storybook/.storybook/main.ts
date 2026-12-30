@@ -41,8 +41,12 @@ const config: StorybookConfig = {
       ],
     },
   ],
-  // llms.txt と、ガイドの Markdown（@kumiko-ds/docs の build が docs/ から作る）もサイトに置く
-  staticDirs: ['../public', { from: '../../../packages/docs/dist', to: '/guides' }],
+  // llms.txt・ガイドの Markdown（@kumiko-ds/docs の build が docs/ から作る）・部品の一覧もサイトに置く
+  staticDirs: [
+    '../public',
+    { from: '../../../packages/docs/dist', to: '/guides' },
+    { from: '../../../packages/react/dist/components.json', to: '/components.json' },
+  ],
   framework: '@storybook/react-vite',
   core: { disableTelemetry: true },
   // GitHub Pages の公開では STORYBOOK_BASE=/kumiko/ を渡す（ローカルは /）

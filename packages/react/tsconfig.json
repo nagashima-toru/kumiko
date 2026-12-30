@@ -7,5 +7,5 @@
     "jsx": "react-jsx",
     "types": ["node"]
   },
-  "include": ["src", "test", "build.mjs", "vitest.config.ts"]
+  "include": ["src", "test", "build.mjs", "build-components.mjs", "vitest.config.ts"]
 }

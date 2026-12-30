@@ -14,6 +14,7 @@
 
 - [@kumiko-ds/tokens](https://raw.githubusercontent.com/nagashima-toru/kumiko/main/packages/tokens/README.md): デザイントークン
 - [@kumiko-ds/react](https://raw.githubusercontent.com/nagashima-toru/kumiko/main/packages/react/README.md): React の部品の使い方と props
+- [部品の一覧（JSON）](https://nagashima-toru.github.io/kumiko/components.json): 部品の名前・説明・props（型・必須・既定値）。アプリの中では `node_modules/@kumiko-ds/react/dist/components.json` を読む
 - [@kumiko-ds/lint-config](https://raw.githubusercontent.com/nagashima-toru/kumiko/main/packages/lint-config/README.md): 生の色や primitive の使用を検出する stylelint と ESLint の共有設定
 - [@kumiko-ds/docs](https://raw.githubusercontent.com/nagashima-toru/kumiko/main/packages/docs/README.md): デザインガイドの Markdown と、エージェントへの読ませ方
 

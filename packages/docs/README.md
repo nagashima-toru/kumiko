@@ -23,7 +23,7 @@ npm install -D --save-prefix='~' @kumiko-ds/docs
 アプリの `CLAUDE.md`（または `AGENTS.md`）に、次の 1 行を足します。
 
 ```md
-- 画面を作る・直すときは、先に `node_modules/@kumiko-ds/docs/dist/agents.md` を読み、それに従う。部品の使い方と props は推測せず、`node_modules/@kumiko-ds/react/README.md` で確かめる
+- 画面を作る・直すときは、先に `node_modules/@kumiko-ds/docs/dist/agents.md` を読み、それに従う。部品の使い方と props は推測せず、`node_modules/@kumiko-ds/react/README.md` と `node_modules/@kumiko-ds/react/dist/components.json` で確かめる
 ```
 
 - `agents.md` から、取り込み方（`adopting.md`）と画面の配置の型（`layout.md`）に辿れます。前の版の案内で `adopting.md` と `layout.md` を直に指している行は、上の行に替えてください
