@@ -15,7 +15,9 @@ it('公開している部品がすべて、説明付きで一覧にある', () =
 
 it('公開している部品がすべて README にある', () => {
   const readme = readFileSync(new URL('../README.md', import.meta.url), 'utf8');
-  expect(Object.keys(react).filter((name) => !new RegExp(`\\b${name}\\b`).test(readme))).toEqual([]);
+  expect(Object.keys(react).filter((name) => !new RegExp(`\\b${name}\\b`).test(readme))).toEqual(
+    [],
+  );
 });
 
 it('一覧の版は、パッケージの版と同じ', () => {
