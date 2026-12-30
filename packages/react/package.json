@@ -12,7 +12,8 @@
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
-    "./styles.css": "./dist/styles.css"
+    "./styles.css": "./dist/styles.css",
+    "./components.json": "./dist/components.json"
   },
   "files": [
     "dist"
@@ -31,7 +32,7 @@
     "url": "https://github.com/nagashima-toru/kumiko/issues"
   },
   "scripts": {
-    "build": "node build.mjs && tsc -p tsconfig.build.json",
+    "build": "node build.mjs && tsc -p tsconfig.build.json && node build-components.mjs",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
   },
