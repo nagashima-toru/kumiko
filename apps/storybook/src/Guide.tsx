@@ -11,6 +11,7 @@ const storyIds: Record<string, string> = {
   agents: 'guide-agents--page',
   adopting: 'guide-adopting--page',
   layout: 'guide-layout--page',
+  checking: 'guide-checking--page',
 };
 
 /**
