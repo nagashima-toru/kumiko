@@ -8,5 +8,6 @@ export * from './FileField.js';
 export * from './RadioGroup.js';
 export * from './Select.js';
 export * from './Switch.js';
+export * from './Table.js';
 export * from './TextArea.js';
 export * from './TextField.js';

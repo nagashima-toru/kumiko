@@ -170,6 +170,39 @@ npm install --save-prefix='~' @kumiko-ds/react @kumiko-ds/tokens
 - 保存に失敗したときは、アプリが `checked` を元に戻し、失敗したことを伝えます
 - `className` は一番外の要素に、残りの props と `ref` は `input` に渡ります。`type` と `role` は渡せません
 
+## Table
+
+```tsx
+<Table label="書類">
+  <TableHead>
+    <TableRow>
+      <TableHeaderCell sort={order} onSort={toggleOrder}>
+        名前
+      </TableHeaderCell>
+      <TableHeaderCell numeric>枚数</TableHeaderCell>
+    </TableRow>
+  </TableHead>
+  <TableBody>
+    {files.map((file) => (
+      <TableRow key={file.id} selected={selected.includes(file.id)}>
+        <TableHeaderCell scope="row">{file.name}</TableHeaderCell>
+        <TableCell numeric>{file.pages}</TableCell>
+      </TableRow>
+    ))}
+  </TableBody>
+</Table>
+```
+
+- 同じ項目を持つものを、行と列で見比べるときに使います。画面の配置のためには使いません
+- `label` は表の名前で、必須です。読み上げに使い、画面には出しません
+- 行を表す列（名前など）は、`scope="row"` を付けた `TableHeaderCell` にします
+- 数の列は、見出しとセルの両方に `numeric` を付けます
+- `onSort` を渡すと、見出しがボタンになります。行の並び替えはアプリが行い、今の並び順を `sort`（`ascending` か `descending`）で渡します。並び替えに使っていない列には `sort` を渡しません
+- `selected` は背景の色だけを変えます。選択は、行の中の `Checkbox`（`labelHidden`）で伝えます。選んだ行の中では、`text-muted` などの薄い文字と `ghost` のボタンを使いません（文字の濃さが足りません）
+- 幅が足りないときは、表だけを横に送れます。列の見出しと数は折り返しません。ほかに折り返したくないセルは、アプリのクラスで `white-space: nowrap` にします
+- 空のときの文は、`TableBody` に `colSpan` を付けた `TableCell` を 1 つ置いて出します
+- `Table` の `className` は一番外の要素に、残りの props と `ref` は `table` に渡ります。ほかの部品は、同じ役割の要素（`tr`・`th`・`td` など）にすべて渡ります
+
 ## Dialog
 
 ```tsx

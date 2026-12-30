@@ -1,0 +1,100 @@
+@layer components {
+  /* 横にはみ出したら、ページでなく表だけを送る */
+  .ds-table-scroll {
+    position: relative;
+    max-width: 100%;
+    overflow-x: auto;
+  }
+
+  .ds-table-scroll:focus-visible {
+    outline: var(--ds-size-focus-ring-width) solid var(--ds-color-action-focus-ring);
+    outline-offset: var(--ds-size-focus-ring-offset);
+  }
+
+  .ds-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--ds-font-size-sm);
+    line-height: var(--ds-line-height-body);
+    color: var(--ds-color-text-primary);
+  }
+
+  .ds-table-row {
+    border-bottom: 1px solid var(--ds-color-border-default);
+  }
+
+  .ds-table-row-selected {
+    background-color: var(--ds-color-action-selected-bg);
+  }
+
+  /* 選んだ行の上では focus-ring が 3:1 に届かないので、その上で使える色にする */
+  .ds-table-row-selected :focus-visible {
+    outline-color: var(--ds-color-action-selected-text);
+  }
+
+  .ds-table-header,
+  .ds-table-cell {
+    padding: var(--ds-space-2) var(--ds-space-3);
+    text-align: start;
+    vertical-align: middle;
+  }
+
+  .ds-table-header {
+    font-weight: var(--ds-font-weight-medium);
+  }
+
+  /* 列の見出しは折り返さず、列が 1 文字の幅までつぶれるのを防ぐ */
+  .ds-table-header[scope='col'] {
+    color: var(--ds-color-text-strong);
+    white-space: nowrap;
+  }
+
+  .ds-table-numeric {
+    text-align: end;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  /* 見出しのセル全体を押せるようにする */
+  .ds-table-sortable {
+    padding: 0;
+  }
+
+  .ds-table-sort {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-space-1);
+    box-sizing: border-box;
+    width: 100%;
+    min-height: var(--ds-size-target-default);
+    margin: 0;
+    padding: var(--ds-space-2) var(--ds-space-3);
+    border: 0;
+    border-radius: var(--ds-radius-sm);
+    font: inherit;
+    color: inherit;
+    background-color: transparent;
+    white-space: inherit;
+    cursor: pointer;
+  }
+
+  .ds-table-numeric .ds-table-sort {
+    justify-content: flex-end;
+  }
+
+  .ds-table-sort:is(:hover, :active) {
+    background-color: var(--ds-color-surface-subtle);
+  }
+
+  /* 枠は内側に描く。外側だと、横に送る領域の端で切れる */
+  .ds-table-sort:focus-visible {
+    outline: var(--ds-size-focus-ring-width) solid var(--ds-color-action-focus-ring);
+    outline-offset: calc(-1 * var(--ds-size-focus-ring-width));
+  }
+
+  .ds-table-sort svg {
+    flex: none;
+    width: var(--ds-space-5);
+    height: var(--ds-space-5);
+  }
+}
