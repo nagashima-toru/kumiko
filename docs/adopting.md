@@ -36,7 +36,7 @@ Tailwind の既定の色（`text-gray-500` など）をたくさん使うアプ�
 
 ## 部品を使う
 
-React のアプリは、`@kumiko-ds/react` の部品（ボタン・ダイアログ・入力の部品）を使えます。React は 18 か 19 が要ります。
+React のアプリは、`@kumiko-ds/react` の部品（ボタン・ダイアログ・表・入力の部品）を使えます。React は 18 か 19 が要ります。
 
 ```sh
 npm install --save-prefix='~' @kumiko-ds/react @kumiko-ds/tokens
