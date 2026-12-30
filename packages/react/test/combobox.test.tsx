@@ -156,3 +156,22 @@ it('ダイアログの中では、Esc で一覧だけが閉じる', async () => 
   expect(list()).toEqual([]);
   expect(screen.getByRole('dialog', { name: '編集' })).toBeTruthy();
 });
+
+it('ダイアログの中では、覆いを押すと一覧だけが閉じて欄に戻る。次に押すとダイアログも閉じる', async () => {
+  render(
+    <Dialog defaultOpen>
+      <DialogContent title="編集" aria-describedby={undefined}>
+        <Member />
+      </DialogContent>
+    </Dialog>,
+  );
+  const overlay = document.querySelector('.ds-dialog-overlay')!;
+  await userEvent.click(input());
+  expect(list()).toHaveLength(4);
+  await userEvent.click(overlay);
+  expect(list()).toEqual([]);
+  expect(screen.getByRole('dialog', { name: '編集' })).toBeTruthy();
+  expect(document.activeElement).toBe(input());
+  await userEvent.click(overlay);
+  expect(screen.queryByRole('dialog')).toBeNull();
+});

@@ -11,7 +11,7 @@ import {
 } from 'react';
 import type { ComponentPropsWithoutRef, FC, MutableRefObject, ReactNode } from 'react';
 import { classNames } from './classNames.js';
-import { menuTriggers } from './menuTriggers.js';
+import { findPopupOpener } from './popups.js';
 
 /** 開いている間は後ろを必ず使えなくするので、Radix の `modal` は受け取らない */
 export type DialogProps = Omit<Radix.DialogProps, 'modal'>;
@@ -49,25 +49,27 @@ function OpenerKeeper({ openerRef }: { openerRef: MutableRefObject<Element | nul
   useInsertionEffect(() => {
     const active = document.activeElement;
     // メニューの項目から開いたときは、項目は閉じると消えるので、メニューを開いたボタンを控える
-    const menu = active?.closest('.ds-menu');
-    openerRef.current = (menu && menuTriggers.get(menu)) ?? active;
+    openerRef.current = (active && findPopupOpener(active)) ?? active;
   }, [openerRef]);
   return null;
 }
 
 /**
- * 押し始めに開いていたメニューのボタンを控える。
- * ダイアログが外側を押されたと知るのはクリックのときで、メニューはその前に閉じているため
+ * 押し始めに開いていた、中のメニューや候補の一覧などを開いた要素を控える。
+ * ダイアログが外側を押されたと知るのはクリックのときで、一覧などはその前に閉じているため
  */
-function MenuWatcher({ openMenuRef }: { openMenuRef: MutableRefObject<HTMLElement | null> }) {
+function PopupWatcher({
+  popupOpenerRef,
+}: {
+  popupOpenerRef: MutableRefObject<HTMLElement | null>;
+}) {
   useEffect(() => {
     const watch = () => {
-      const menu = document.querySelector('.ds-menu');
-      openMenuRef.current = (menu && menuTriggers.get(menu)) ?? null;
+      popupOpenerRef.current = findPopupOpener();
     };
     window.addEventListener('pointerdown', watch, true);
     return () => window.removeEventListener('pointerdown', watch, true);
-  }, [openMenuRef]);
+  }, [popupOpenerRef]);
   return null;
 }
 
@@ -87,7 +89,7 @@ export const DialogContent = forwardRef<HTMLDivElement, DialogContentProps>(func
   ref,
 ) {
   const openerRef = useRef<Element | null>(null);
-  const openMenuRef = useRef<HTMLElement | null>(null);
+  const popupOpenerRef = useRef<HTMLElement | null>(null);
 
   return (
     <Radix.DialogPortal>
@@ -98,10 +100,10 @@ export const DialogContent = forwardRef<HTMLDivElement, DialogContentProps>(func
         className={classNames('ds-dialog', `ds-dialog-${size}`, className)}
         onPointerDownOutside={(event) => {
           onPointerDownOutside?.(event);
-          // 中のメニューが開いている間は、覆いを押してもメニューだけを閉じ、フォーカスをそのボタンに戻す
-          if (!openMenuRef.current) return;
+          // 中のメニューや候補の一覧などが開いている間は、覆いを押してもそれだけを閉じ、開いた要素に戻す
+          if (!popupOpenerRef.current) return;
           event.preventDefault();
-          openMenuRef.current.focus();
+          popupOpenerRef.current.focus();
         }}
         onCloseAutoFocus={(event) => {
           onCloseAutoFocus?.(event);
@@ -117,7 +119,7 @@ export const DialogContent = forwardRef<HTMLDivElement, DialogContentProps>(func
         }}
       >
         <OpenerKeeper openerRef={openerRef} />
-        <MenuWatcher openMenuRef={openMenuRef} />
+        <PopupWatcher popupOpenerRef={popupOpenerRef} />
         <div className="ds-dialog-header">
           <Radix.DialogTitle className="ds-dialog-title">{title}</Radix.DialogTitle>
           <Radix.DialogClose className="ds-dialog-close" aria-label={closeLabel}>
