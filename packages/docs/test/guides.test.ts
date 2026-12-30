@@ -15,6 +15,25 @@ describe('readGuides', () => {
     expect([...guides.keys()]).toEqual(expect.arrayContaining([...names]));
     expect(guides.get('adopting.md')).toContain(`(${repositoryUrl}packages/lint-config/README.md)`);
   });
+
+  it('どのガイドも、先頭に今の版を書く', () => {
+    const packages = new URL('../../', import.meta.url);
+    for (const name of ['docs', 'tokens', 'react']) {
+      const file = readFileSync(new URL(`${name}/package.json`, packages), 'utf8');
+      const { version } = JSON.parse(file) as { version: string };
+      for (const text of readGuides().values()) {
+        expect(text.split('\n')[0]).toContain(`@kumiko-ds/${name} ${version}`);
+      }
+    }
+  });
+
+  it('公開している部品が、すべて agents.md の使い分けにある', () => {
+    const index = readFileSync(new URL('../../react/src/index.ts', import.meta.url), 'utf8');
+    const components = [...index.matchAll(/from '\.\/(\w+)\.js'/g)].map(([, name]) => name);
+    expect(components.length).toBeGreaterThan(0);
+    const section = readGuides().get('agents.md')!.split('## 部品の使い分け')[1]!.split('\n## ')[0];
+    expect(components.filter((name) => !section!.includes(`\`${name}\``))).toEqual([]);
+  });
 });
 
 describe('Storybook のサイト', () => {

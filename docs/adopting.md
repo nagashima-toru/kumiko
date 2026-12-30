@@ -55,7 +55,7 @@ npm install --save-prefix='~' @kumiko-ds/react @kumiko-ds/tokens
 - 部品の見た目は `@layer components` に入っています。Tailwind のクラスや、レイヤーに入れないアプリの CSS が勝ちます
 - 部品のクラス名は `ds-` で始まります。アプリのクラス名には使わず、`ds-` のクラスに見た目を上書きする CSS も書きません（予告なく変わります）
 - 部品とトークンは、版を上げるときも上のコマンドで一緒に上げます。部品は、公開したときのトークンの版より前では動かないことがあります
-- 部品ごとの使い方と props は [部品の README](../packages/react/README.md) に、見本は [Storybook](https://nagashima-toru.github.io/kumiko/) の「部品」にあります
+- 部品ごとの使い方と props は [部品の README](../packages/react/README.md) に（アプリの中では、入れた版と合う `node_modules/@kumiko-ds/react/README.md` を読みます）、見本は [Storybook](https://nagashima-toru.github.io/kumiko/) の「部品」にあります
 
 ## lint で決まりを確かめる
 
