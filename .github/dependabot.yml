@@ -21,6 +21,10 @@ updates:
         update-types: ['minor', 'patch']
         # typescript は semver に従わず、typescript-eslint は minor の単位で対応する版を決めるので、別の PR にする
         exclude-patterns: ['typescript']
+      # Radix は互いの版がそろっていないと、ダイアログの中のメニューの Esc などが壊れるので、まとめて上げる
+      radix:
+        patterns: ['@radix-ui/*']
+        update-types: ['minor', 'patch']
     ignore:
       # typescript-eslint が対応するまで、メジャー更新は止める。マイナー更新は止めず、CI で確かめる
       - dependency-name: typescript

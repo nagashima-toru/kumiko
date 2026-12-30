@@ -27,7 +27,7 @@ kumiko は、日本の木工の技法「組子（くみこ）」から取った�
 | パッケージ               | 場所                   | 内容                                                         |
 | ------------------------ | ---------------------- | ------------------------------------------------------------ |
 | `@kumiko-ds/tokens`      | `packages/tokens`      | デザイントークン（CSS 変数・Tailwind CSS v4 のテーマ・定数） |
-| `@kumiko-ds/react`       | `packages/react`       | React の部品（ボタン・ダイアログ・表・入力の部品）           |
+| `@kumiko-ds/react`       | `packages/react`       | React の部品（ボタン・メニュー・ダイアログ・表・入力の部品） |
 | `@kumiko-ds/lint-config` | `packages/lint-config` | アプリ向けの lint の共有設定（stylelint・ESLint）            |
 | `@kumiko-ds/docs`        | `packages/docs`        | デザインガイド（`docs/` の Markdown）                        |
 

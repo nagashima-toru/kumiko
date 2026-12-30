@@ -56,3 +56,10 @@ it('テンプレートを、先頭に版を付けて dist/templates に写す', 
     '// @kumiko-ds/react 1.2.3 のテンプレート\nexport {};\n',
   );
 });
+
+it('重なりを扱う Radix の部品が、1 つの版にそろっている', () => {
+  // 2 つの版に分かれると、Dialog の中のメニューで Esc を押したときに両方閉じる
+  const lock = readFileSync(new URL('../../../pnpm-lock.yaml', import.meta.url), 'utf8');
+  const versions = lock.match(/@radix-ui\/react-dismissable-layer@[\d.]+/g);
+  expect(new Set(versions).size).toBe(1);
+});
