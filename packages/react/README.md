@@ -127,7 +127,7 @@ cp node_modules/@kumiko-ds/react/dist/templates/ListPage.tsx src/
 - 当てはまる候補が無いときの文は `emptyText` で変えられます
 - ラベル・補足・エラー・必須の props は `TextField` と同じです。残りの props と `ref` は `input` に渡ります
 - `name` を渡すと、フォームで候補の `value` を送ります。フォームのリセットでは選択は戻りません。戻すときは `value` で変えます
-- `Dialog` の中でもそのまま使えます。一覧は面の端で切れず、Esc は一覧だけを閉じます
+- `Dialog` の中でもそのまま使えます。一覧は面の端で切れません。Esc と、覆いを押したときは、一覧だけを閉じます
 
 ## DateField
 
@@ -143,7 +143,7 @@ cp node_modules/@kumiko-ds/react/dist/templates/ListPage.tsx src/
 - `min`・`max` で確かめるのは、使う人が打った日付と選ぶ日付です。アプリが渡した日付や、あとから範囲の外になった日付は、アプリが確かめます
 - `weekStartsOn={1}` で、カレンダーが月曜から始まります
 - ラベル・補足・エラー・必須の props は `TextField` と同じです。残りの props と `ref` は `input` に渡ります。`name` を渡すと、フォームで `2026-01-02` の形で送ります
-- `Dialog` の中でもそのまま使えます。Esc はカレンダーだけを閉じます
+- `Dialog` の中でもそのまま使えます。Esc と、覆いを押したときは、カレンダーだけを閉じます
 
 ## FileField
 

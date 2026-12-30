@@ -6,6 +6,7 @@ import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 're
 import type { ComponentPropsWithoutRef } from 'react';
 import { Field, useField } from './Field.js';
 import type { FieldProps } from './Field.js';
+import { setPopupOpener } from './popups.js';
 
 export interface ComboboxOption {
   /** 選んだときの値。候補の中で重ねない */
@@ -157,6 +158,7 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
             onOpenAutoFocus={(event) => {
               event.preventDefault();
               const list = event.currentTarget as HTMLElement;
+              setPopupOpener(list, inputRef.current!);
               const item = list.querySelector<HTMLElement>('[data-highlighted]');
               if (item) list.scrollTop = item.offsetTop - list.clientHeight / 2;
             }}
