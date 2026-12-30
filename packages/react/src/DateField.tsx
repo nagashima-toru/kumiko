@@ -7,6 +7,7 @@ import { Calendar } from './Calendar.js';
 import { formatDate, inRange, parseDate } from './dates.js';
 import { Field, useField } from './Field.js';
 import type { FieldProps } from './Field.js';
+import { setPopupOpener } from './popups.js';
 
 type InputProps = Omit<
   ComponentPropsWithoutRef<'input'>,
@@ -68,6 +69,7 @@ export const DateField = forwardRef<HTMLInputElement, DateFieldProps>(
     const problem = left && !valid ? (invalidText ?? explain(typed, min, max)) : '';
     const [open, setOpen] = useState(false);
     const inputRef = useRef<HTMLInputElement>(null);
+    const triggerRef = useRef<HTMLButtonElement>(null);
     useImperativeHandle(ref, () => inputRef.current!, []);
     // 文字を打ち始めたら、アプリの error（「入れてください」など）は当てはまらないので出さない
     const error = text?.trim() ? problem : rest.error;
@@ -132,6 +134,7 @@ export const DateField = forwardRef<HTMLInputElement, DateFieldProps>(
                 }}
               />
               <Popover.Trigger
+                ref={triggerRef}
                 className="ds-date-trigger"
                 disabled={input.disabled}
                 aria-label={`${field.label}のカレンダーを開く`}
@@ -155,6 +158,7 @@ export const DateField = forwardRef<HTMLInputElement, DateFieldProps>(
               onOpenAutoFocus={(event) => {
                 event.preventDefault();
                 const popover = event.currentTarget as HTMLElement;
+                setPopupOpener(popover, triggerRef.current!);
                 const day = popover.querySelector<HTMLElement>('td [tabindex="0"]');
                 day?.focus();
                 // 低い画面では、位置が決まったあとに高さが縮む

@@ -11,7 +11,7 @@ import {
 } from 'react';
 import type { FC, MouseEventHandler, RefObject } from 'react';
 import { classNames } from './classNames.js';
-import { menuTriggers } from './menuTriggers.js';
+import { setPopupOpener } from './popups.js';
 
 /** メニューを開くボタンの要素。MenuTrigger が入れ、MenuContent が読む */
 const TriggerContext = createContext<RefObject<HTMLButtonElement | null> | null>(null);
@@ -60,7 +60,7 @@ const MenuPanel = forwardRef<HTMLDivElement, MenuContentProps>(function MenuPane
   const panelRef = useRef<HTMLDivElement>(null);
   useImperativeHandle(ref, () => panelRef.current!, []);
   useEffect(() => {
-    if (trigger) menuTriggers.set(panelRef.current!, trigger);
+    if (trigger) setPopupOpener(panelRef.current!, trigger);
   }, [trigger]);
   return (
     <Radix.Content
