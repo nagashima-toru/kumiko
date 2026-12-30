@@ -127,3 +127,22 @@ it('ダイアログの中では、Esc でカレンダーだけが閉じる', asy
   expect(popup()).toBeNull();
   expect(screen.getByRole('dialog', { name: '編集' })).toBeTruthy();
 });
+
+it('ダイアログの中では、覆いを押すとカレンダーだけが閉じてボタンに戻る。次に押すとダイアログも閉じる', async () => {
+  render(
+    <Dialog defaultOpen>
+      <DialogContent title="編集" aria-describedby={undefined}>
+        <DateField label="開始日" />
+      </DialogContent>
+    </Dialog>,
+  );
+  const overlay = document.querySelector('.ds-dialog-overlay')!;
+  await userEvent.click(opener());
+  expect(popup()).toBeTruthy();
+  await userEvent.click(overlay);
+  expect(popup()).toBeNull();
+  expect(screen.getByRole('dialog', { name: '編集' })).toBeTruthy();
+  expect(document.activeElement).toBe(opener());
+  await userEvent.click(overlay);
+  expect(screen.queryByRole('dialog', { name: '編集' })).toBeNull();
+});
