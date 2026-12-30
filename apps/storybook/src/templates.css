@@ -1,0 +1,5 @@
+/* テンプレートのページだけで使う Tailwind CSS。アプリの取り込み方（docs/adopting.md）と同じにする。
+   tokens.css・base.css・styles.css は .storybook/preview.ts が読む */
+@import 'tailwindcss' source(none);
+@import '@kumiko-ds/tokens/theme-strict.css';
+@source '../../../packages/react/templates';

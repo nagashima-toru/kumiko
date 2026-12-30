@@ -13,7 +13,8 @@
       "default": "./dist/index.js"
     },
     "./styles.css": "./dist/styles.css",
-    "./components.json": "./dist/components.json"
+    "./components.json": "./dist/components.json",
+    "./templates/*": "./dist/templates/*"
   },
   "files": [
     "dist"

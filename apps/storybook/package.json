@@ -19,11 +19,13 @@
   },
   "devDependencies": {
     "@storybook/react-vite": "^11.1.0",
+    "@tailwindcss/vite": "^4.3.5",
     "@types/node": "^24.19.4",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "marked": "^18.4.2",
     "storybook": "^11.1.0",
+    "tailwindcss": "^4.3.5",
     "vite": "^8.4.0"
   }
 }

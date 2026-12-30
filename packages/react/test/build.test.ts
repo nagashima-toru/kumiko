@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, expect, it } from 'vitest';
-import { buildStyles } from '../build.mjs';
+import { buildStyles, copyTemplates } from '../build.mjs';
 
 let root: string;
 const src = () => path.join(root, 'src');
@@ -45,4 +45,14 @@ it.each([
 it('先頭にコメントがあってもよい', () => {
   writeFileSync(path.join(src(), 'a.css'), '/* 説明 */\n@layer components {\n}\n');
   expect(styles()).toContain('/* 説明 */\n@layer components {');
+});
+
+it('テンプレートを、先頭に版を付けて dist/templates に写す', () => {
+  const templates = path.join(root, 'templates');
+  mkdirSync(templates);
+  writeFileSync(path.join(templates, 'Page.tsx'), 'export {};\n');
+  copyTemplates(templates, path.join(root, 'dist'), '1.2.3');
+  expect(readFileSync(path.join(root, 'dist/templates/Page.tsx'), 'utf8')).toBe(
+    '// @kumiko-ds/react 1.2.3 のテンプレート\nexport {};\n',
+  );
 });
