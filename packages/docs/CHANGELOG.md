@@ -1,5 +1,16 @@
 # @kumiko-ds/docs
 
+## 0.0.5
+
+### Patch Changes
+
+- 9367aca: エージェントが最初に読む要点 `agents.md`（部品の使い分け・禁止事項・配置の要点・調べる場所）を足しました。各ガイドの先頭に、ガイドの版と、前提にしたトークンと部品の版を書くようにしました。アプリの `CLAUDE.md` に書く行を、`agents.md` と部品の README を指す形に変えました。README を見て差し替えてください。
+- 3af1e67: 画面の確かめ方 `checking.md`（スクリーンショット・axe・主要な操作の確認と、うまくいかなかったときの原因の分け方）を足しました。`agents.md` からも案内しています。
+- 1ae546d: `agents.md` と、アプリの `CLAUDE.md` に書く行に、部品の一覧 `components.json` の引き方を足しました。
+- 0a6119d: `agents.md` の部品の使い分けと `layout.md` の「その他」のメニューに、`Menu` を足しました。
+- 91a86de: `agents.md` の部品の使い分けに `Table` を足しました。
+- 96b5c26: `agents.md` に、画面のテンプレートの使い方を足しました。
+
 ## 0.0.4
 
 ### Patch Changes
