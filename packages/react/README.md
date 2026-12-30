@@ -35,7 +35,7 @@ node -p "JSON.stringify(require('@kumiko-ds/react/components.json').components.f
 ```
 
 - `props` は部品が足した props です。型・必須・既定値・説明が入っています
-- `element` があれば、その HTML の要素の props も渡せます。`notAccepted` は、そのうち渡せないものです
+- `element` があれば、その HTML の要素の props も渡せます。`notAccepted` は、そのうち渡せないものです。HTML に元からある props は、部品が既定値か説明を付けたものだけが `props` に出ます（`TextArea` の `rows` など）
 - `types` は、props に渡す値の形です（`ComboboxOption` など）
 - 使い分けと例は、下の部品ごとの節にあります
 
@@ -231,8 +231,9 @@ cp node_modules/@kumiko-ds/react/dist/templates/ListPage.tsx src/
 - 行を表す列（名前など）は、`scope="row"` を付けた `TableHeaderCell` にします
 - 数の列は、見出しとセルの両方に `numeric` を付けます
 - `onSort` を渡すと、見出しがボタンになります。行の並び替えはアプリが行い、今の並び順を `sort`（`ascending` か `descending`）で渡します。並び替えに使っていない列には `sort` を渡しません
-- `selected` は背景の色だけを変えます。選択は、行の中の `Checkbox`（`labelHidden`）で伝えます。選んだ行の中では、`text-muted` などの薄い文字と `ghost` のボタンを使いません（文字の濃さが足りません）
+- `selected` は背景の色だけを変えます。選択は、行の中の `Checkbox`（`labelHidden`）で伝えます。選んだ行の文字の色は、`text-primary` か `action-selected-text` だけにします（ほかの色は、この背景の上で基準に届かないことがあります）。`ghost` のボタンも置きません
 - 幅が足りないときは、表だけを横に送れます。列の見出しと数は折り返しません。ほかに折り返したくないセルは、アプリのクラスで `white-space: nowrap` にします
+- 操作の列を右端に固定する props はありません。固定するときは、アプリのクラスで行います（`position: sticky; right: 0` と、下が透けないように行と同じ背景）。例はテンプレートの `ListPage.tsx` にあります
 - 空のときの文は、`TableBody` に `colSpan` を付けた `TableCell` を 1 つ置いて出します
 - `Table` の `className` は一番外の要素に、残りの props と `ref` は `table` に渡ります。ほかの部品は、同じ役割の要素（`tr`・`th`・`td` など）にすべて渡ります
 

@@ -91,6 +91,33 @@ it('一覧: やり直すと、押したボタンが消えてもフォーカス�
   expect(document.activeElement).toBe(screen.getByRole('heading', { name: '書類' }));
 });
 
+it('一覧: 選んだままエラーになると一括操作の帯を消し、読み直せたら選択を戻す', async () => {
+  const { rerender } = render(<List />);
+  await userEvent.click(checkbox('見積もりを選ぶ'));
+  rerender(<List status="error" />);
+  expect(screen.queryByRole('button', { name: '削除' })).toBeNull();
+  expect(screen.queryByText(/選択中/)).toBeNull();
+  expect(button('絞り込み')).toBeTruthy();
+  rerender(<List />);
+  expect(checkbox('見積もりを選ぶ').checked).toBe(true);
+  expect(button('削除')).toBeTruthy();
+});
+
+it('一覧: 絞り込んだ担当の書類がすべて無くなっても、担当の表示と条件がそろう', async () => {
+  render(<List />);
+  await userEvent.click(button('絞り込み'));
+  await userEvent.selectOptions(screen.getByRole('combobox', { name: '担当' }), '佐藤');
+  await userEvent.click(checkbox('見積もりを選ぶ'));
+  await userEvent.click(button('削除'));
+  await userEvent.click(button('削除する'));
+  await userEvent.click(await screen.findByRole('button', { name: '絞り込み（1）' }));
+  const owner = screen.getByRole<HTMLSelectElement>('combobox', { name: '担当' });
+  expect(owner.value).toBe('佐藤');
+  expect(screen.getByText('0 / 1 件')).toBeTruthy();
+  await userEvent.selectOptions(owner, 'すべて');
+  expect(screen.getByRole('rowheader', { name: '会議の資料' })).toBeTruthy();
+});
+
 it('フォーム: 間違いがあると、最初の間違いの欄に移り、直すと文が消える', async () => {
   const onSave = vi.fn();
   render(<FormPage owners={['山田']} onSave={onSave} onCancel={() => {}} />);
@@ -104,12 +131,45 @@ it('フォーム: 間違いがあると、最初の間違いの欄に移り、�
   expect(onSave).not.toHaveBeenCalled();
 });
 
-it('フォーム: 入れた値を渡して保存し、失敗したら伝えて、入れた内容を残す', async () => {
-  const onSave = vi.fn().mockRejectedValue(new Error());
-  render(<FormPage owners={['山田']} onSave={onSave} onCancel={() => {}} />);
+async function fill() {
   await userEvent.type(screen.getByRole('textbox', { name: '名前' }), '議事録');
   await userEvent.selectOptions(screen.getByRole('combobox', { name: '担当' }), '山田');
   await userEvent.type(screen.getByRole('textbox', { name: '期限' }), '2026-12-31{Tab}');
+}
+
+it('フォーム: 送り直すと、間違いがあって保存しないときも、前の失敗の文が消える', async () => {
+  const onSave = vi.fn().mockRejectedValue(new Error());
+  render(<FormPage owners={['山田']} onSave={onSave} onCancel={() => {}} />);
+  await fill();
+  await userEvent.click(button('追加する'));
+  await screen.findByRole('alert');
+  await userEvent.clear(screen.getByRole('textbox', { name: '名前' }));
+  await userEvent.click(button('追加する'));
+  expect(screen.queryByRole('alert')).toBeNull();
+  expect(onSave).toHaveBeenCalledOnce();
+});
+
+it('フォーム: 保存中は欄を変えられず、フォーカスが残り、失敗したらまた変えられる', async () => {
+  let fail = () => {};
+  const onSave = vi.fn(() => new Promise<void>((_, reject) => (fail = () => reject(new Error()))));
+  render(<FormPage owners={['山田']} onSave={onSave} onCancel={() => {}} />);
+  await fill();
+  const name = screen.getByRole<HTMLInputElement>('textbox', { name: '名前' });
+  // 欄の中で Enter を押して送る
+  await userEvent.type(name, '{Enter}');
+  expect(document.activeElement).toBe(button('保存しています…'));
+  await userEvent.type(name, '（改）');
+  expect(name.value).toBe('議事録');
+  fail();
+  await screen.findByRole('alert');
+  await userEvent.type(name, '（改）');
+  expect(name.value).toBe('議事録（改）');
+});
+
+it('フォーム: 入れた値を渡して保存し、失敗したら伝えて、入れた内容を残す', async () => {
+  const onSave = vi.fn().mockRejectedValue(new Error());
+  render(<FormPage owners={['山田']} onSave={onSave} onCancel={() => {}} />);
+  await fill();
   await userEvent.click(button('追加する'));
   expect((await screen.findByRole('alert')).textContent).toContain('保存できませんでした');
   expect(onSave).toHaveBeenCalledExactlyOnceWith(

@@ -76,7 +76,8 @@ export function ListPage(props: ListPageProps) {
       return sort.order === 'ascending' ? order : -order;
     });
   const selected = shown.filter((doc) => checked.includes(doc.id)).map((doc) => doc.id);
-  const selecting = selected.length > 0;
+  // エラーの間は表が出ないので、選んだままでも一括操作の帯は出さない
+  const selecting = status !== 'error' && selected.length > 0;
   const all = selecting && selected.length === shown.length;
 
   const select = (ids: string[]) => {
@@ -186,9 +187,12 @@ export function ListPage(props: ListPageProps) {
             />
             <Select label="担当" value={owner} onChange={(event) => setOwner(event.target.value)}>
               <option value="">すべて</option>
-              {[...new Set(docs.map((doc) => doc.owner))].map((name) => (
-                <option key={name}>{name}</option>
-              ))}
+              {/* 選んでいる担当は、書類が無くなっても残す（消すと、表示と条件がずれる） */}
+              {[...new Set([...docs.map((doc) => doc.owner), owner])]
+                .filter(Boolean)
+                .map((name) => (
+                  <option key={name}>{name}</option>
+                ))}
             </Select>
             <Button onClick={clearFilters}>条件を消す</Button>
           </div>

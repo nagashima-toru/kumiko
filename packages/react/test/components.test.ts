@@ -41,6 +41,26 @@ it('型・必須・既定値・説明が、ソースのとおりに出る', () =
   expect(prop('Dialog', 'onOpenChange')?.type).toBe('(open: boolean) => void');
 });
 
+it.each([
+  ['DialogTrigger', 'button'],
+  ['DialogClose', 'button'],
+  ['DialogContent', 'div'],
+  ['DialogBody', 'div'],
+  ['TableHeaderCell', 'th'],
+])('%s は、%s の props を渡せると分かる', (name, element) => {
+  expect(component(name).element).toBe(element);
+});
+
+it('要素を出さない Dialog には、element が無い', () => {
+  expect(component('Dialog').element).toBeUndefined();
+});
+
+it('HTML に元からある props も、部品が付けた既定値が分かる', () => {
+  expect(prop('TableHeaderCell', 'scope')).toMatchObject({ type: 'string', default: "'col'" });
+  expect(prop('TableHeaderCell', 'scope')?.description).toBeTruthy();
+  expect(prop('TextArea', 'rows')).toMatchObject({ type: 'number', default: '3' });
+});
+
 it('元の要素と、受け取らない props が出る。HTML に元からある props は並べない', () => {
   expect(component('Select')).toMatchObject({ element: 'select' });
   expect(component('Select').notAccepted!.sort()).toEqual(['multiple', 'size']);
