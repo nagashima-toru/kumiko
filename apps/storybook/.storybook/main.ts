@@ -1,6 +1,7 @@
 import { writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
+import tailwindcss from '@tailwindcss/vite';
 import type { StorybookConfig } from '@storybook/react-vite';
 import type { Plugin } from 'vite';
 
@@ -38,6 +39,7 @@ const config: StorybookConfig = {
         'トークン',
         ['色', '文字', '余白', '角丸', '影', '画面幅'],
         '部品',
+        'テンプレート',
       ],
     },
   ],
@@ -53,7 +55,7 @@ const config: StorybookConfig = {
   viteFinal: (viteConfig) => ({
     ...viteConfig,
     base: process.env.STORYBOOK_BASE ?? '/',
-    plugins: [...(viteConfig.plugins ?? []), syncGuides],
+    plugins: [...(viteConfig.plugins ?? []), syncGuides, tailwindcss()],
   }),
 };
 

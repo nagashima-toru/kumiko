@@ -39,6 +39,23 @@ node -p "JSON.stringify(require('@kumiko-ds/react/components.json').components.f
 - `types` は、props に渡す値の形です（`ComboboxOption` など）
 - 使い分けと例は、下の部品ごとの節にあります
 
+## 画面のテンプレート
+
+よくある画面を、部品と[画面の配置の型](../../docs/layout.md)に沿って組んだ例です。Tailwind CSS v4 と `theme.css`（か `theme-strict.css`）を使うアプリ向けです。
+
+| ファイル                      | 画面                                                                     |
+| ----------------------------- | ------------------------------------------------------------------------ |
+| `dist/templates/ListPage.tsx` | 一覧。絞り込み・並び替え・一括操作・行ごとの操作・読み込み中と空とエラー |
+| `dist/templates/FormPage.tsx` | 入力フォーム。入力の確かめ・最初の間違いへの移動・保存中・保存の失敗     |
+
+```sh
+cp node_modules/@kumiko-ds/react/dist/templates/ListPage.tsx src/
+```
+
+- アプリに写し、項目・文言・渡す関数をアプリのものに替えて使います。import して使うものではありません（予告なく変わります）
+- 先頭の行に、どの版の例かが入っています。入れている版と違う版の例は使わず、`node_modules` から写し直してください
+- 見本は [Storybook](https://nagashima-toru.github.io/kumiko/) の「テンプレート」にあります
+
 ## Button
 
 ```tsx
