@@ -79,6 +79,19 @@ export function rewriteLinks(name, text, names) {
   );
 }
 
+/** @param {string} name packages/ の下のフォルダー名 */
+const version = (name) =>
+  JSON.parse(readFileSync(new URL(`packages/${name}/package.json`, root), 'utf8')).version;
+
+/**
+ * ガイドの先頭に付ける、版の注意書き。古い版のガイドや例を、別の版のアプリで使うのを防ぐ。
+ *
+ * @returns {string}
+ */
+export function versionNote() {
+  return `<!-- @kumiko-ds/docs ${version('docs')}。前提の版: @kumiko-ds/tokens ${version('tokens')}・@kumiko-ds/react ${version('react')}。GitHub Pages にあるものは main の最新で、この版より新しいことがある -->\n\n`;
+}
+
 /**
  * 配るガイド（docs/ の直下の Markdown すべて）を、ファイル名と中身の組で返す。
  *
@@ -89,7 +102,7 @@ export function readGuides() {
   return new Map(
     [...names].map((name) => [
       name,
-      rewriteLinks(name, readFileSync(new URL(name, docs), 'utf8'), names),
+      versionNote() + rewriteLinks(name, readFileSync(new URL(name, docs), 'utf8'), names),
     ]),
   );
 }
