@@ -1,9 +1,20 @@
 'use client';
 
 import * as Radix from '@radix-ui/react-dropdown-menu';
-import { forwardRef } from 'react';
-import type { FC } from 'react';
+import {
+  createContext,
+  forwardRef,
+  useContext,
+  useEffect,
+  useImperativeHandle,
+  useRef,
+} from 'react';
+import type { FC, MouseEventHandler, RefObject } from 'react';
 import { classNames } from './classNames.js';
+import { menuTriggers } from './menuTriggers.js';
+
+/** メニューを開くボタンの要素。MenuTrigger が入れ、MenuContent が読む */
+const TriggerContext = createContext<RefObject<HTMLButtonElement | null> | null>(null);
 
 /** 後ろを隠さず、外を押したら閉じるだけにするので、Radix の `modal` は受け取らない */
 export type MenuProps = Omit<Radix.DropdownMenuProps, 'modal' | 'dir'>;
@@ -26,9 +37,40 @@ export interface MenuItemProps extends Omit<Radix.DropdownMenuItemProps, 'textVa
 }
 
 /** 操作の一覧をまとめるメニュー。開閉の状態を持つ。アプリが持つときは `open` と `onOpenChange` を渡す */
-export const Menu: FC<MenuProps> = (props) => <Radix.Root {...props} modal={false} />;
+export const Menu: FC<MenuProps> = (props) => {
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  return (
+    <TriggerContext.Provider value={triggerRef}>
+      <Radix.Root {...props} modal={false} />
+    </TriggerContext.Provider>
+  );
+};
 /** 押すとメニューを開くボタン。`asChild` で `Button` を子に渡す */
-export const MenuTrigger = Radix.Trigger;
+export const MenuTrigger = forwardRef<HTMLButtonElement, MenuTriggerProps>(
+  function MenuTrigger(props, ref) {
+    const triggerRef = useContext(TriggerContext);
+    useImperativeHandle(ref, () => triggerRef!.current!, [triggerRef]);
+    return <Radix.Trigger {...props} ref={triggerRef} />;
+  },
+);
+
+/** 開いている間だけ描く、メニューの面 */
+const MenuPanel = forwardRef<HTMLDivElement, MenuContentProps>(function MenuPanel(props, ref) {
+  const trigger = useContext(TriggerContext)?.current;
+  const panelRef = useRef<HTMLDivElement>(null);
+  useImperativeHandle(ref, () => panelRef.current!, []);
+  useEffect(() => {
+    if (trigger) menuTriggers.set(panelRef.current!, trigger);
+  }, [trigger]);
+  return (
+    <Radix.Content
+      // Radix は自分で作った id を指すので、アプリがボタンに付けた id に合わせる
+      {...(trigger && { 'aria-labelledby': trigger.id })}
+      {...props}
+      ref={panelRef}
+    />
+  );
+});
 
 /** メニューの面。`MenuItem` を並べる */
 export const MenuContent = forwardRef<HTMLDivElement, MenuContentProps>(function MenuContent(
@@ -37,7 +79,7 @@ export const MenuContent = forwardRef<HTMLDivElement, MenuContentProps>(function
 ) {
   return (
     <Radix.Portal>
-      <Radix.Content
+      <MenuPanel
         {...props}
         ref={ref}
         align={align}
@@ -51,12 +93,22 @@ export const MenuContent = forwardRef<HTMLDivElement, MenuContentProps>(function
 
 /** メニューの 1 つの操作 */
 export const MenuItem = forwardRef<HTMLDivElement, MenuItemProps>(function MenuItem(
-  { danger = false, className, ...props },
+  { danger = false, className, onClickCapture, onAuxClickCapture, ...props },
   ref,
 ) {
+  // 無効でも、Radix はリンクの移動やアプリの onClick を止めない。子の処理より先に止める
+  const guard =
+    (handler?: MouseEventHandler<HTMLDivElement>): MouseEventHandler<HTMLDivElement> =>
+    (event) => {
+      if (!props.disabled) return handler?.(event);
+      event.preventDefault();
+      event.stopPropagation();
+    };
   return (
     <Radix.Item
       {...props}
+      onClickCapture={guard(onClickCapture)}
+      onAuxClickCapture={guard(onAuxClickCapture)}
       ref={ref}
       className={classNames('ds-menu-item', danger ? 'ds-menu-item-danger' : undefined, className)}
     />

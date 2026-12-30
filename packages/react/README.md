@@ -265,7 +265,8 @@ cp node_modules/@kumiko-ds/react/dist/templates/ListPage.tsx src/
 - 押したときのことは `onSelect` に書きます。クリックでも Enter・Space でも呼ばれ、メニューは閉じます。閉じたくないときは `event.preventDefault()` を呼びます
 - `danger` は危険な操作の色にします。色だけで伝えないよう「削除」などの文言にし、`MenuSeparator` で分けて最後に置き、確かめの `Dialog` を挟みます。`Dialog` は `Menu` の外に置き、`open` で開きます。閉じると、フォーカスはメニューを開いたボタンに戻ります
 - `align` はボタンのどちらの端にそろえるかです（`start`（既定）・`center`・`end`）。画面に収まらないときは、自動でずれます
-- `Dialog` の中でもそのまま使えます。Esc はメニューだけを閉じます
+- `Dialog` の中でもそのまま使えます。Esc と、覆いを押したときは、メニューだけを閉じます
+- 無効にしたリンクの項目は、押しても移動しません
 - 入れ子のメニュー、チェックの付く項目はありません
 
 ## Dialog
