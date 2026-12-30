@@ -84,6 +84,8 @@ export const TableRow = forwardRef<HTMLTableRowElement, TableRowProps>(function 
 });
 
 export interface TableHeaderCellProps extends Omit<ComponentPropsWithoutRef<'th'>, 'aria-sort'> {
+  /** 何の見出しか。列なら `col`、行なら `row` */
+  scope?: string;
   /** 数の列にする（右寄せ）。同じ列の `TableCell` にも付ける */
   numeric?: boolean;
   /** 今の並び順。並び替えに使っていない列には渡さない */

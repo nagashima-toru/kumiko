@@ -57,6 +57,7 @@ export function FormPage({ owners, onSave, onCancel }: FormPageProps) {
   });
   const [submitted, setSubmitted] = useState(false);
   const [state, setState] = useState<'idle' | 'saving' | 'failed'>('idle');
+  const submitRef = useRef<HTMLButtonElement>(null);
   const fields = useRef<Record<string, HTMLElement | null>>({});
 
   const set = (change: Partial<FormValues>) => setValues((now) => ({ ...now, ...change }));
@@ -68,11 +69,14 @@ export function FormPage({ owners, onSave, onCancel }: FormPageProps) {
     event.preventDefault();
     if (state === 'saving') return;
     setSubmitted(true);
+    setState('idle'); // 前の失敗の文を消す
     const firstError = Object.entries(errors).find(([, error]) => error);
     if (firstError) {
       fields.current[firstError[0]]?.focus();
       return;
     }
+    // 保存中は欄を止めるので、フォーカスを止めないボタンに移しておく
+    submitRef.current?.focus();
     setState('saving');
     try {
       await onSave(values);
@@ -95,60 +99,63 @@ export function FormPage({ owners, onSave, onCancel }: FormPageProps) {
         onSubmit={submit}
         className="grid grid-cols-1 gap-6 rounded-lg border border-border-default bg-surface-default p-inset-md shadow-sm sm:p-inset-lg"
       >
-        <TextField
-          ref={(element) => void (fields.current.name = element)}
-          label="名前"
-          required
-          value={values.name}
-          onChange={(event) => set({ name: event.target.value })}
-          error={errorOf('name')}
-        />
-        <Select
-          ref={(element) => void (fields.current.owner = element)}
-          label="担当"
-          required
-          value={values.owner}
-          onChange={(event) => set({ owner: event.target.value })}
-          error={errorOf('owner')}
-        >
-          <option value="">選んでください</option>
-          {owners.map((owner) => (
-            <option key={owner}>{owner}</option>
-          ))}
-        </Select>
-        <DateField
-          ref={(element) => void (fields.current.dueOn = element)}
-          label="期限"
-          required
-          value={values.dueOn}
-          onValueChange={(dueOn) => set({ dueOn })}
-          error={errorOf('dueOn')}
-        />
-        <RadioGroup
-          label="見せる相手"
-          value={values.scope}
-          onChange={(event) => set({ scope: event.target.value })}
-        >
-          <Radio value="team" label="チームの全員" />
-          <Radio value="owner" label="担当だけ" />
-        </RadioGroup>
-        <FileField
-          ref={(element) => void (fields.current.file = element)}
-          label="添付"
-          hint="10MB まで"
-          onChange={(event) => set({ file: event.target.files?.[0] ?? null })}
-          error={errorOf('file')}
-        />
-        <TextArea
-          label="メモ"
-          value={values.note}
-          onChange={(event) => set({ note: event.target.value })}
-        />
-        <Checkbox
-          label="担当に知らせる"
-          checked={values.notify}
-          onChange={(event) => set({ notify: event.target.checked })}
-        />
+        {/* 保存中に変えた内容は保存されないので、その間は欄を止める */}
+        <fieldset disabled={state === 'saving'} className="contents">
+          <TextField
+            ref={(element) => void (fields.current.name = element)}
+            label="名前"
+            required
+            value={values.name}
+            onChange={(event) => set({ name: event.target.value })}
+            error={errorOf('name')}
+          />
+          <Select
+            ref={(element) => void (fields.current.owner = element)}
+            label="担当"
+            required
+            value={values.owner}
+            onChange={(event) => set({ owner: event.target.value })}
+            error={errorOf('owner')}
+          >
+            <option value="">選んでください</option>
+            {owners.map((owner) => (
+              <option key={owner}>{owner}</option>
+            ))}
+          </Select>
+          <DateField
+            ref={(element) => void (fields.current.dueOn = element)}
+            label="期限"
+            required
+            value={values.dueOn}
+            onValueChange={(dueOn) => set({ dueOn })}
+            error={errorOf('dueOn')}
+          />
+          <RadioGroup
+            label="見せる相手"
+            value={values.scope}
+            onChange={(event) => set({ scope: event.target.value })}
+          >
+            <Radio value="team" label="チームの全員" />
+            <Radio value="owner" label="担当だけ" />
+          </RadioGroup>
+          <FileField
+            ref={(element) => void (fields.current.file = element)}
+            label="添付"
+            hint="10MB まで"
+            onChange={(event) => set({ file: event.target.files?.[0] ?? null })}
+            error={errorOf('file')}
+          />
+          <TextArea
+            label="メモ"
+            value={values.note}
+            onChange={(event) => set({ note: event.target.value })}
+          />
+          <Checkbox
+            label="担当に知らせる"
+            checked={values.notify}
+            onChange={(event) => set({ notify: event.target.checked })}
+          />
+        </fieldset>
 
         {state === 'failed' && (
           <p role="alert" className="text-sm text-status-danger-text">
@@ -159,7 +166,7 @@ export function FormPage({ owners, onSave, onCancel }: FormPageProps) {
           <Button variant="ghost" onClick={onCancel}>
             キャンセル
           </Button>
-          <Button type="submit" variant="primary">
+          <Button ref={submitRef} type="submit" variant="primary">
             {state === 'saving' ? '保存しています…' : '追加する'}
           </Button>
         </div>
