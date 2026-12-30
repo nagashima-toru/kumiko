@@ -237,6 +237,37 @@ cp node_modules/@kumiko-ds/react/dist/templates/ListPage.tsx src/
 - 空のときの文は、`TableBody` に `colSpan` を付けた `TableCell` を 1 つ置いて出します
 - `Table` の `className` は一番外の要素に、残りの props と `ref` は `table` に渡ります。ほかの部品は、同じ役割の要素（`tr`・`th`・`td` など）にすべて渡ります
 
+## Menu
+
+```tsx
+<Menu>
+  <MenuTrigger asChild>
+    <Button size="sm" aria-label={`${file.name}のその他の操作`}>
+      …
+    </Button>
+  </MenuTrigger>
+  <MenuContent align="end">
+    <MenuItem onSelect={copy}>複製</MenuItem>
+    <MenuItem disabled>移動</MenuItem>
+    <MenuItem asChild>
+      <a href="/history">履歴を見る</a>
+    </MenuItem>
+    <MenuSeparator />
+    <MenuItem danger onSelect={() => setConfirming(true)}>
+      削除
+    </MenuItem>
+  </MenuContent>
+</Menu>
+```
+
+- 並べきれない操作を「その他」にまとめるときに使います。2 つまでなら、ボタンをそのまま並べます。値を選ばせるときは `Select` を、設定のオン・オフには `Switch` を使います
+- メニューの名前は、`MenuTrigger` のボタンの名前になります。「…」だけのボタンには、何の操作かが分かる `aria-label` を付けます
+- 押したときのことは `onSelect` に書きます。クリックでも Enter・Space でも呼ばれ、メニューは閉じます。閉じたくないときは `event.preventDefault()` を呼びます
+- `danger` は危険な操作の色にします。色だけで伝えないよう「削除」などの文言にし、`MenuSeparator` で分けて最後に置き、確かめの `Dialog` を挟みます。`Dialog` は `Menu` の外に置き、`open` で開きます。閉じると、フォーカスはメニューを開いたボタンに戻ります
+- `align` はボタンのどちらの端にそろえるかです（`start`（既定）・`center`・`end`）。画面に収まらないときは、自動でずれます
+- `Dialog` の中でもそのまま使えます。Esc はメニューだけを閉じます
+- 入れ子のメニュー、チェックの付く項目はありません
+
 ## Dialog
 
 ```tsx

@@ -5,6 +5,7 @@ export * from './Combobox.js';
 export * from './DateField.js';
 export * from './Dialog.js';
 export * from './FileField.js';
+export * from './Menu.js';
 export * from './RadioGroup.js';
 export * from './Select.js';
 export * from './Switch.js';

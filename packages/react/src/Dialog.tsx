@@ -46,7 +46,10 @@ export const DialogClose = Radix.DialogClose;
  */
 function OpenerKeeper({ openerRef }: { openerRef: MutableRefObject<Element | null> }) {
   useInsertionEffect(() => {
-    openerRef.current = document.activeElement;
+    const active = document.activeElement;
+    // メニューの項目から開いたときは、項目は閉じると消えるので、メニューを開いたボタンを控える
+    const trigger = active?.closest('[role="menu"]')?.getAttribute('aria-labelledby');
+    openerRef.current = (trigger && document.getElementById(trigger)) || active;
   }, [openerRef]);
   return null;
 }
