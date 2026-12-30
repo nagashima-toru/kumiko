@@ -9,6 +9,7 @@
 - [画面を作る前に](https://nagashima-toru.github.io/kumiko/guides/agents.md): 部品の使い分け、禁止事項、配置の要点、入れた版で調べる場所
 - [アプリへの取り込み方](https://nagashima-toru.github.io/kumiko/guides/adopting.md): 取り込みの手順、部品の使い始め方、dark テーマ、アプリ独自の色の決まり、Tailwind の色からの移行表、グラフの色
 - [画面の配置の型](https://nagashima-toru.github.io/kumiko/guides/layout.md): 見出しの操作・一覧のツールバー・絞り込みの欄・一括操作・行ごとの操作・読み込み中・空・エラーの並べ方
+- [画面の確かめ方](https://nagashima-toru.github.io/kumiko/guides/checking.md): スクリーンショット・axe・主要な操作の確認と、うまくいかなかったときの原因の分け方
 
 ## パッケージ
 

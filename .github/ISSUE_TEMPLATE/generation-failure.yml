@@ -1,0 +1,58 @@
+name: 画面の生成がうまくいかなかった
+description: エージェントが作った画面に直しが要ったときに、原因を分けて記録する
+body:
+  - type: markdown
+    attributes:
+      value: |
+        先に[「うまくいかなかったとき」](https://github.com/nagashima-toru/kumiko/blob/main/docs/checking.md#うまくいかなかったとき)の表で、原因を 1 つに決めてください。
+
+        **このリポジトリは公開です。** アプリの画面の画像・業務の情報・実在の人の名前・社内の URL は書かず、作り物の例に置き換えてください。
+  - type: dropdown
+    id: cause
+    attributes:
+      label: 原因
+      description: 表の上から見て、最初に当てはまったもの。「生成結果の問題」は Issue にせず、アプリで直してください
+      options:
+        - 例の誤り（例・テンプレート・一覧が間違っている、版と合わない）
+        - 部品の不具合（正しく使ったのに、正しく動かない）
+        - 部品不足（要る部品・props・トークンが無い）
+        - 指針不足（使い分け・置き方が書いていない）
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: 入れている版
+      placeholder: '@kumiko-ds/react 0.0.2・tokens 0.0.11・docs 0.0.5'
+    validations:
+      required: true
+  - type: textarea
+    id: request
+    attributes:
+      label: 頼んだこと
+      description: エージェントへの頼み方。直したあとに、同じ頼み方で確かめ直します
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: できたものと、正しい形
+      description: 該当するコードを短く。どこを見て作ったか（ガイドの節・テンプレートなど）も分かれば書いてください
+    validations:
+      required: true
+  - type: dropdown
+    id: count
+    attributes:
+      label: 起きた回数
+      description: 部品不足と指針不足は、2 回目から Issue にします
+      options:
+        - 1 回
+        - 2 回
+        - 3 回以上
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: 直す案
+      description: 例を直せないか、lint で検出できないかを先に考えてください
